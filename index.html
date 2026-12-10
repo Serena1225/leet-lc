@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-title" content="LEET 올인원 스튜디오" />
   <title>LEET 언어이해 올인원 AI 코칭 스튜디오</title>
 
-  <!-- Fonts: Pretendard (UI/Analysis) & Noto Serif KR (Passages/Headings) -->
+  <!-- Fonts: Pretendard & Inter (세련된 모던 산세리프) -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -19,8 +19,8 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Pretendard', 'system-ui', '-apple-system', 'sans-serif'],
-            serif: ['"Noto Serif KR"', 'Georgia', 'serif'],
+            sans: ['Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+            serif: ['Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
           },
           colors: {
             paper: '#FAF8F5',
@@ -56,6 +56,8 @@
     body {
       background-color: #FAF8F5;
       color: #1F242D;
+      font-family: 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      letter-spacing: -0.015em;
       line-height: 1.65;
       padding-bottom: var(--sab);
     }
@@ -215,26 +217,38 @@
   <!-- ===================================================================== -->
   <!-- VIEW 1: 연도별 기출 라이브러리 (기본 홈 화면)                             -->
   <!-- ===================================================================== -->
-  <main id="viewLibrary" class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6 animate-fade-in">
-    <!-- 히어로 배너 -->
-    <section class="bg-navy rounded-2xl p-6 sm:p-8 text-white border border-gold/30 flex flex-col lg:flex-row lg:items-center justify-between gap-5 shadow-sm">
-      <div class="space-y-2 max-w-2xl">
-        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gold/20 text-gold-light border border-gold/30">RT독해 · 기준점 · 뼈대 3대 축 연계 코칭</span>
-        <h2 class="font-serif text-xl sm:text-2xl font-bold leading-snug">기출 지문을 직접 읽고 선지까지 분석하면,<br class="hidden sm:inline" /> 뼈대 3대 축 → 1·2·3번 연계 시트로 한눈에 정리합니다.</h2>
-        <p class="text-xs sm:text-sm text-white/75 leading-relaxed">
-          임의 생성 지문은 모두 비웠습니다. 2027~2008(예비) 기출 PDF에서 원문 그대로 지문과 3문항을 추출하거나 직접 등록해 사용해 주세요.
-        </p>
+  <main id="viewLibrary" class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-5 animate-fade-in">
+    <!-- 상단 타이틀 + 기출 PDF 바로 올리기 드롭존 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <!-- 좌측 안내 카드 -->
+      <div class="lg:col-span-7 bg-navy rounded-2xl p-6 sm:p-7 text-white border border-gold/30 flex flex-col justify-between gap-4 shadow-sm">
+        <div class="space-y-2">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gold/20 text-gold-light border border-gold/30">RT독해 · 기준점 · 뼈대 3대 축 연계 코칭</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug">기출 지문을 읽고 선지까지 체크하면,<br class="hidden sm:inline" /> 뼈대 3대 축 → 1·2·3번 연계 시트로 한눈에 정리합니다.</h2>
+          <p class="text-xs sm:text-sm text-white/75 leading-relaxed">
+            임의 지문은 모두 비워두었습니다. 오른쪽 업로드 박스에 기출 PDF를 올리거나 아래 연도별 지문 카드를 눌러 시작하세요.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openSheetLayoutPreview()" class="min-h-[40px] px-4 rounded-xl bg-white/15 hover:bg-white/25 text-gold-light border border-gold/40 font-bold text-xs transition-colors">
+            🗺️ 연계 시트 결과물 미리보기
+          </button>
+          <button onclick="openPhotoModeDirectly()" class="min-h-[40px] px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs transition-colors">
+            📷 굿노트·시험지 사진 바로 판독
+          </button>
+        </div>
       </div>
-      <div class="flex flex-wrap gap-2.5 shrink-0">
-        <button onclick="openPdfExtractModal()" class="min-h-[44px] px-5 rounded-xl bg-gold hover:bg-gold-light text-navy font-extrabold text-xs sm:text-sm transition-colors">
-          📄 기출 PDF에서 지문 추출
-        </button>
-        <button onclick="openSheetLayoutPreview()" class="min-h-[44px] px-4 rounded-xl bg-white/15 hover:bg-white/25 text-gold-light border border-gold/40 font-bold text-xs sm:text-sm transition-colors">
-          🗺️ 연계 시트 레이아웃 보기
-        </button>
-        <button onclick="openPhotoModeDirectly()" class="min-h-[44px] px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs sm:text-sm transition-colors">
-          📷 사진으로 바로 판독
-        </button>
+
+      <!-- 우측: 기출 PDF 직접 업로드 드롭존 (여기에 올리면 바로 추출) -->
+      <div id="mainPdfDropZone" onclick="openPdfExtractModal()" class="lg:col-span-5 bg-white hover:bg-gold-soft/30 rounded-2xl p-6 border-2 border-dashed border-gold/60 hover:border-navy cursor-pointer transition-all flex flex-col items-center justify-center text-center gap-2.5 shadow-2xs">
+        <div class="w-12 h-12 rounded-2xl bg-gold-soft text-navy flex items-center justify-center text-2xl border border-gold/30">📄</div>
+        <div class="space-y-1">
+          <div class="text-sm sm:text-base font-extrabold text-navy tracking-tight">여기에 기출 PDF를 올리세요 (클릭 또는 드래그)</div>
+          <p class="text-xs text-muted">2027~2008(예비) 시험지 PDF를 올리고 <strong class="text-navy">1~3번, 4~6번</strong> 등 문항 번호만 입력하면 원문 그대로 한 화면에 띄워줍니다.</p>
+        </div>
+        <span class="mt-1 inline-flex items-center px-4 py-2 rounded-xl bg-navy text-gold-light text-xs font-extrabold">
+          + 기출 PDF 파일 선택하기
+        </span>
       </div>
     </section>
 
@@ -385,11 +399,11 @@
               <div class="border-b-2 border-navy pb-3 mb-6 flex items-end justify-between">
                 <div>
                   <div id="paperMetaTop" class="text-[11px] font-bold text-gold tracking-wider uppercase">LEET VERBAL REASONING</div>
-                  <h3 id="paperTitle" class="font-serif text-lg font-bold text-navy mt-0.5"></h3>
+                  <h3 id="paperTitle" class="text-lg font-extrabold tracking-tight text-navy mt-0.5"></h3>
                 </div>
-                <span class="text-xs font-serif font-bold text-muted">언어이해</span>
+                <span class="text-xs font-bold text-muted">언어이해</span>
               </div>
-              <div id="paperParagraphs" class="font-serif text-[16.5px] leading-[2.05] space-y-5 text-justify"></div>
+              <div id="paperParagraphs" class="text-[16px] leading-[1.95] tracking-[-0.01em] space-y-5 text-justify"></div>
             </div>
 
             <!-- 2) 사진 배경 Canvas (사진 모드일 때만 표시) -->
@@ -626,7 +640,7 @@
     <div class="bg-white rounded-2xl border border-warmborder shadow-2xl max-w-lg w-full overflow-hidden animate-fade-in">
       <div class="px-5 py-4 bg-paper border-b border-warmborder flex items-center justify-between">
         <div>
-          <h3 class="font-serif text-base font-bold text-navy">📄 기출 PDF에서 지문 · 3문항 원문 추출</h3>
+          <h3 class="text-base font-extrabold tracking-tight text-navy">📄 기출 PDF에서 지문 · 3문항 원문 추출</h3>
           <p class="text-[11px] text-muted">올려주신 PDF에서 지정한 문항 세트를 단 한 글자도 바꾸지 않고 원문 그대로 추출합니다</p>
         </div>
         <button onclick="closePdfExtractModal()" class="w-9 h-9 rounded-xl hover:bg-warmborder/50 text-navy font-bold">✕</button>
@@ -646,6 +660,7 @@
         <div>
           <label class="block font-bold text-navy mb-1">PDF 파일 선택 (시험지 PDF)</label>
           <input id="pdfFileInput" type="file" accept="application/pdf" class="w-full p-2.5 rounded-xl bg-paper border border-warmborder text-xs" />
+          <div id="pdfSelectedFileName" class="hidden mt-1.5 px-3 py-1.5 rounded-lg bg-slateblue-soft text-slateblue font-bold text-[11px]"></div>
         </div>
 
         <div>
@@ -791,6 +806,137 @@
       return lib;
     }
 
+    // =========================================================================
+    // 2. 전역 상태 & 스토리지 유틸
+    // =========================================================================
+    let library = {};
+    let currentYear = '2027';
+    let currentSlot = 1;
+    let currentView = 'library';
+    let leftMode = 'passage'; // 'passage' | 'photo'
+    let photoLoaded = false;
+
+    let strokes = [];
+    let redoStack = [];
+    let activeTool = 'highlighter';
+    let activeColor = HIGHLIGHTER_COLORS[0];
+    let activeSize = 'M';
+    let palmRejection = false;
+    let isDrawing = false;
+    let currentStroke = null;
+    let stageZoom = 1;
+
+    let anchorGateOn = false;
+    let compare5050On = false;
+    let activeQuestionIdx = 0;
+    let userAnswers = [null, null, null];
+    let choiceAnalyses = createEmptyChoiceAnalyses();
+
+    let readSec = 0;
+    let solveSec = 0;
+    let timerPhase = 'read';
+    let timerPaused = true;
+    let timerInterval = null;
+
+    let regTargetYear = '2027';
+    let regTargetSlot = 1;
+    let preloadedPdfFile = null;
+
+    let drawCanvas, drawCtx, photoBgCanvas, photoBgCtx;
+
+    function createEmptyChoiceAnalyses() {
+      return [0, 1, 2].map(() =>
+        [0, 1, 2, 3, 4].map(() => ({ mark: '', evidence: '', trap: '', memo: '' }))
+      );
+    }
+
+    function loadLibrary() {
+      try {
+        const raw = localStorage.getItem(LIB_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const base = buildDefaultLibrary();
+          ALL_LEET_YEARS.forEach(y => {
+            if (Array.isArray(parsed[y])) base[y] = parsed[y];
+          });
+          library = base;
+          return;
+        }
+      } catch {}
+      library = buildDefaultLibrary();
+    }
+
+    function saveLibrary() {
+      try {
+        localStorage.setItem(LIB_KEY, JSON.stringify(library));
+      } catch {
+        showToast('브라우저 저장 공간이 부족합니다. 설정에서 JSON 백업을 권장합니다.', 'error');
+      }
+    }
+
+    // 타이머 제어
+    function formatMMSS(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerDisplays() {
+      document.getElementById('readTimeDisplay').textContent = formatMMSS(readSec);
+      document.getElementById('solveTimeDisplay').textContent = formatMMSS(solveSec);
+    }
+
+    function startTimerLoop() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (timerPaused || currentView !== 'studio') return;
+        if (timerPhase === 'read') readSec++;
+        else solveSec++;
+        updateTimerDisplays();
+      }, 1000);
+    }
+
+    function setTimerPhase(phase) {
+      timerPhase = phase;
+      timerPaused = false;
+      document.getElementById('btnTimerRead').className = phase === 'read'
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-navy text-white transition-all flex items-center gap-1'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-navy hover:bg-white transition-all flex items-center gap-1';
+      document.getElementById('btnTimerSolve').className = phase === 'solve'
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-navy text-white transition-all flex items-center gap-1'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-navy hover:bg-white transition-all flex items-center gap-1';
+      document.getElementById('btnTimerPause').textContent = '⏸';
+    }
+
+    function toggleTimerPause() {
+      timerPaused = !timerPaused;
+      document.getElementById('btnTimerPause').textContent = timerPaused ? '▶' : '⏸';
+    }
+
+    function resetTimers() {
+      readSec = 0;
+      solveSec = 0;
+      updateTimerDisplays();
+    }
+
+    function setLeftMode(mode) {
+      leftMode = mode;
+      const isPassage = mode === 'passage';
+      document.getElementById('modePassageBtn').className = isPassage
+        ? 'min-h-[34px] px-2.5 rounded-lg text-[11px] font-bold bg-navy text-white'
+        : 'min-h-[34px] px-2.5 rounded-lg text-[11px] font-bold text-navy hover:bg-white';
+      document.getElementById('modePhotoBtn').className = !isPassage
+        ? 'min-h-[34px] px-2.5 rounded-lg text-[11px] font-bold bg-navy text-white'
+        : 'min-h-[34px] px-2.5 rounded-lg text-[11px] font-bold text-navy hover:bg-white';
+
+      document.getElementById('photoUploadBar').classList.toggle('hidden', isPassage);
+      document.getElementById('passagePaper').classList.toggle('hidden', !isPassage);
+      document.getElementById('photoBgCanvas').classList.toggle('hidden', isPassage || !photoLoaded);
+      document.getElementById('photoDropEmpty').classList.toggle('hidden', isPassage || photoLoaded);
+      document.getElementById('canvasStage').classList.toggle('hidden', !isPassage && !photoLoaded);
+      setTimeout(syncDrawCanvasSize, 40);
+    }
+
     // Gemini API 지수 백오프 호출 유틸 (gemini-3-flash-preview)
     async function callGeminiWithRetry(payload, maxRetries = 4) {
       const savedKey = localStorage.getItem(API_KEY_STORAGE) || '';
@@ -839,6 +985,92 @@
     // =========================================================================
     // 5. VIEW 1: 연도별 기출 라이브러리
     // =========================================================================
+    function selectYear(y) {
+      currentYear = y;
+      renderYearTabs();
+      renderPassageGrid();
+    }
+
+    function addPassageSlotToCurrentYear() {
+      const list = library[currentYear] || [];
+      if (list.length >= 12) {
+        showToast('한 연도당 최대 12개 지문 슬롯까지 추가할 수 있습니다.', 'info');
+        return;
+      }
+      list.push({
+        slot: list.length + 1,
+        isRegistered: false,
+        domain: '미지정',
+        title: '',
+        paragraphs: [],
+        questions: [],
+        status: '미풀이',
+        lastScore: null,
+        lastReport: null,
+        lastReadSec: 0,
+        lastSolveSec: 0,
+        lastTrapMisses: []
+      });
+      saveLibrary();
+      renderPassageGrid();
+      showToast(`지문 ${String(list.length).padStart(2, '0')} 슬롯이 추가되었습니다.`, 'success');
+    }
+
+    function renderPassageGrid() {
+      const grid = document.getElementById('passageGrid');
+      const list = library[currentYear] || [];
+      grid.innerHTML = list.map(item => {
+        const slotLabel = `지문 ${String(item.slot).padStart(2, '0')}`;
+        if (!item.isRegistered) {
+          return `
+            <div class="bg-white rounded-2xl border border-dashed border-warmborder hover:border-gold p-5 flex flex-col justify-between gap-4 transition-all">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-muted">${currentYear} · ${slotLabel}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-paper text-muted">미등록</span>
+                </div>
+                <div class="text-sm font-bold text-navy pt-1">비어 있는 기출 슬롯</div>
+                <p class="text-xs text-muted">PDF에서 원문을 추출하거나 텍스트를 직접 입력해 등록하세요.</p>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button onclick="openPdfExtractModal('${currentYear}', ${item.slot})" class="min-h-[38px] px-2.5 rounded-xl bg-navy text-gold-light text-xs font-bold hover:bg-navy/90">
+                  📄 PDF 올리기
+                </button>
+                <button onclick="openRegisterModal('${currentYear}', ${item.slot})" class="min-h-[38px] px-2.5 rounded-xl bg-paper hover:bg-gold-soft border border-warmborder text-navy text-xs font-bold">
+                  ✍️ 직접 입력
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        const done = item.status === '풀이완료';
+        return `
+          <div class="bg-white rounded-2xl border border-warmborder hover:border-navy/40 p-5 flex flex-col justify-between gap-4 shadow-2xs transition-all">
+            <div class="space-y-2 cursor-pointer" onclick="openPassageInStudio('${currentYear}', ${item.slot})">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-gold-soft text-gold border border-gold/30">${escapeHtml(item.domain)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${done ? 'bg-slateblue text-white' : 'bg-paper text-muted border border-warmborder'}">
+                  ${done ? `완료 · ${item.lastScore}` : '학습 대기'}
+                </span>
+              </div>
+              <div class="text-[11px] font-bold text-muted">${currentYear}학년도 · ${slotLabel} (${item.questions?.length || 0}문항)</div>
+              <h3 class="text-base font-extrabold text-navy tracking-tight line-clamp-2">${escapeHtml(item.title)}</h3>
+              <p class="text-xs text-muted line-clamp-2">${escapeHtml(item.paragraphs?.[0] || '')}</p>
+            </div>
+            <div class="flex items-center gap-1.5 pt-1 border-t border-warmborder/60">
+              <button onclick="openPassageInStudio('${currentYear}', ${item.slot})" class="flex-1 min-h-[38px] px-3 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy/90">
+                ${done ? '시트·풀이 복습 →' : '실전 풀이 시작 →'}
+              </button>
+              <button onclick="openRegisterModal('${currentYear}', ${item.slot})" class="min-h-[38px] px-2.5 rounded-xl bg-paper hover:bg-warmborder/50 border border-warmborder text-navy text-xs font-bold" title="지문·문항 수정">
+                수정
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderYearTabs() {
       const container = document.getElementById('yearTabsContainer');
       const years = Object.keys(library).sort((a, b) => parseInt(b, 10) - parseInt(a, 10));
@@ -1614,19 +1846,31 @@ ${JSON.stringify(qSummary, null, 2)}`
     // =========================================================================
     // 11-2. 기출 PDF 원문 추출 모달 로직 (단 한 글자도 임의 생성 없이 원문 추출)
     // =========================================================================
-    function openPdfExtractModal() {
+    function openPdfExtractModal(preYear = null, preSlot = null, fileObj = null) {
+      preloadedPdfFile = fileObj || null;
       const ySel = document.getElementById('pdfTargetYear');
       const sSel = document.getElementById('pdfTargetSlot');
+      const targetY = preYear || currentYear;
       ySel.innerHTML = Object.keys(library).sort((a, b) => parseInt(b, 10) - parseInt(a, 10))
-        .map(y => `<option value="${y}" ${y === currentYear ? 'selected' : ''}>${y}학년도</option>`).join('');
-      const updateSlots = () => {
+        .map(y => `<option value="${y}" ${y === targetY ? 'selected' : ''}>${y}학년도</option>`).join('');
+      const updateSlots = (preferredSlot = null) => {
         const list = library[ySel.value] || [];
         sSel.innerHTML = list.map(it =>
-          `<option value="${it.slot}">지문 ${String(it.slot).padStart(2, '0')} ${it.isRegistered ? '(등록됨: ' + it.title.slice(0, 12) + ')' : '(비어있음)'}</option>`
+          `<option value="${it.slot}" ${preferredSlot === it.slot ? 'selected' : ''}>지문 ${String(it.slot).padStart(2, '0')} ${it.isRegistered ? '(등록됨: ' + it.title.slice(0, 12) + ')' : '(비어있음)'}</option>`
         ).join('');
       };
-      ySel.onchange = updateSlots;
-      updateSlots();
+      ySel.onchange = () => updateSlots();
+      updateSlots(preSlot);
+
+      const fileLabel = document.getElementById('pdfSelectedFileName');
+      if (preloadedPdfFile) {
+        fileLabel.textContent = `선택된 PDF: ${preloadedPdfFile.name}`;
+        fileLabel.classList.remove('hidden');
+      } else {
+        document.getElementById('pdfFileInput').value = '';
+        fileLabel.classList.add('hidden');
+      }
+
       document.getElementById('pdfExtractProgress').classList.add('hidden');
       const m = document.getElementById('pdfExtractModal');
       m.classList.remove('hidden'); m.classList.add('flex');
@@ -1638,7 +1882,7 @@ ${JSON.stringify(qSummary, null, 2)}`
     }
 
     async function runPdfExtraction() {
-      const file = document.getElementById('pdfFileInput').files?.[0];
+      const file = document.getElementById('pdfFileInput').files?.[0] || preloadedPdfFile;
       const range = document.getElementById('pdfQuestionRange').value.trim();
       const targetYear = document.getElementById('pdfTargetYear').value;
       const targetSlot = Number(document.getElementById('pdfTargetSlot').value);
@@ -1963,9 +2207,9 @@ ${JSON.stringify(qSummary, null, 2)}`
       ctx.fillStyle = '#FFFDF9';
       ctx.fillRect(0, 0, out.width, out.height);
       ctx.fillStyle = '#1B2436';
-      ctx.font = '700 18px "Noto Serif KR", serif';
+      ctx.font = '800 18px Pretendard, -apple-system, sans-serif';
       ctx.fillText(item.title, 40, 52);
-      ctx.font = '500 16px "Noto Serif KR", serif';
+      ctx.font = '500 16px Pretendard, -apple-system, sans-serif';
       ctx.fillStyle = '#1F242D';
       let y = 96;
       item.paragraphs.forEach((p, idx) => {
@@ -2029,7 +2273,7 @@ ${JSON.stringify(qSummary, null, 2)}`
       if (!q) { box.innerHTML = '<div class="text-xs text-muted">등록된 문항이 없습니다.</div>'; return; }
 
       box.innerHTML = `
-        <div class="font-serif text-sm sm:text-base font-bold text-navy leading-snug pb-2 border-b border-warmborder">${escapeHtml(q.stem)}</div>
+        <div class="text-sm sm:text-base font-extrabold text-navy tracking-tight leading-snug pb-2 border-b border-warmborder">${escapeHtml(q.stem)}</div>
         <div class="space-y-3">
           ${q.choices.map((ch, cIdx) => {
             const isSelected = userAnswers[activeQuestionIdx] === cIdx;
@@ -2084,277 +2328,6 @@ ${JSON.stringify(qSummary, null, 2)}`
         choiceAnalyses[qIdx][cIdx][field] = val;
       }
       if (field === 'mark') renderActiveQuestion();
-    }
-
-    // =========================================================================
-    // 11. Gemini AI 통합 제출 & 샘플 첨삭
-    // =========================================================================
-    async function submitToGeminiAI() {
-      const item = getCurrentPassageItem();
-      const compositedImg = buildCompositedImage();
-      const base64Data = compositedImg.split('base64,')[1];
-      const savedKey = localStorage.getItem(API_KEY_STORAGE) || '';
-
-      const myAnchor = document.getElementById('inputAnchor').value.trim() || '(미입력)';
-      const myPred = document.getElementById('inputPrediction').value.trim() || '(미입력)';
-      const mySkeleton = document.getElementById('inputSkeleton').value.trim() || '(미입력)';
-      const myFlesh = document.getElementById('inputFleshMemo').value.trim() || '(미입력)';
-
-      const qSummary = item.questions.map((q, idx) => ({
-        questionNo: idx + 1,
-        stem: q.stem,
-        correctAnswer: CIRCLED[q.answer],
-        userAnswer: userAnswers[idx] !== null ? CIRCLED[userAnswers[idx]] : '미선택',
-        choiceAnalyses: choiceAnalyses[idx].map((ca, cIdx) => ({
-          choice: CIRCLED[cIdx], text: q.choices[cIdx], ...ca
-        }))
-      }));
-
-      switchRightTab(3);
-      document.getElementById('aiEmptyBox').classList.add('hidden');
-      document.getElementById('aiReportOutput').classList.add('hidden');
-      document.getElementById('aiLoadingBox').classList.remove('hidden');
-      document.getElementById('btnSubmitAI').disabled = true;
-
-      const systemInstruction = `당신은 대한민국 최상위 LEET 언어이해 전문 강사이자 RT독해·기준점·뼈대 코치입니다.
-사용자의 필기 지문 이미지, 기준점/뼈대 메모, 3문항 답안 및 선지별 O/X/△·근거·함정 태그 분석을 종합해 JSON으로 채점·첨삭하세요.`;
-
-      const userPrompt = `[지문 제목] ${item.title} (${item.domain})
-[독해 시간] ${formatMMSS(readSec)} / [풀이 시간] ${formatMMSS(solveSec)}
-[사용자 기준점·뼈대]
-- 기준점: ${myAnchor}
-- 전개 예측: ${myPred}
-- 뼈대 요약: ${mySkeleton}
-- 살/메모: ${myFlesh}
-[3문항 풀이 및 선지분석]
-${JSON.stringify(qSummary, null, 2)}`;
-
-      const responseSchema = {
-        type: "OBJECT",
-        properties: {
-          scores: {
-            type: "OBJECT",
-            properties: {
-              correctCount: { type: "INTEGER" },
-              anchorScore: { type: "INTEGER" },
-              structureScore: { type: "INTEGER" },
-              choiceScore: { type: "INTEGER" },
-              timeDiagnosis: { type: "STRING" }
-            },
-            required: ["correctCount", "anchorScore", "structureScore", "choiceScore", "timeDiagnosis"]
-          },
-          comparison: {
-            type: "OBJECT",
-            properties: {
-              anchor: { type: "OBJECT", properties: { mine: { type: "STRING" }, model: { type: "STRING" }, comment: { type: "STRING" } }, required: ["mine", "model", "comment"] },
-              structure: { type: "OBJECT", properties: { mine: { type: "STRING" }, model: { type: "STRING" }, comment: { type: "STRING" } }, required: ["mine", "model", "comment"] },
-              filtering: { type: "OBJECT", properties: { mine: { type: "STRING" }, model: { type: "STRING" }, comment: { type: "STRING" } }, required: ["mine", "model", "comment"] }
-            },
-            required: ["anchor", "structure", "filtering"]
-          },
-          questionFeedback: {
-            type: "ARRAY",
-            items: {
-              type: "OBJECT",
-              properties: {
-                qNo: { type: "INTEGER" },
-                isCorrect: { type: "BOOLEAN" },
-                userAns: { type: "STRING" },
-                correctAns: { type: "STRING" },
-                missedTrapType: { type: "STRING" },
-                evidenceSentence: { type: "STRING" },
-                comment: { type: "STRING" }
-              },
-              required: ["qNo", "isCorrect", "userAns", "correctAns", "missedTrapType", "evidenceSentence", "comment"]
-            }
-          },
-          rtActionRules: { type: "ARRAY", items: { type: "STRING" } }
-        },
-        required: ["scores", "comparison", "questionFeedback", "rtActionRules"]
-      };
-
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${savedKey}`;
-
-      try {
-        const res = await fetch(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: userPrompt }, { inlineData: { mimeType: 'image/jpeg', data: base64Data } }] }],
-            systemInstruction: { parts: [{ text: systemInstruction }] },
-            generationConfig: { responseMimeType: 'application/json', responseSchema }
-          })
-        });
-        if (!res.ok) throw new Error(`API 오류 (${res.status}) - 우측 상단 설정에서 Gemini API 키를 확인하거나 [샘플 AI 첨삭 결과]를 이용해 주세요.`);
-        const json = await res.json();
-        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!text) throw new Error('응답이 비어 있습니다.');
-        const report = JSON.parse(text);
-        finalizeReportAndSave(report);
-        showToast('AI 통합 채점 및 첨삭이 완료되었습니다!', 'success');
-      } catch (err) {
-        showToast(err.message, 'error');
-        document.getElementById('aiEmptyBox').classList.remove('hidden');
-      } finally {
-        document.getElementById('aiLoadingBox').classList.add('hidden');
-        document.getElementById('btnSubmitAI').disabled = false;
-      }
-    }
-
-    function loadSampleAIFeedback() {
-      const item = getCurrentPassageItem();
-      let correctCount = 0;
-      const qFeedback = item.questions.map((q, idx) => {
-        const uAns = userAnswers[idx];
-        const isCorrect = uAns === q.answer;
-        if (isCorrect) correctCount++;
-        const trapGuess = TRAP_TAGS[idx % TRAP_TAGS.length];
-        return {
-          qNo: idx + 1,
-          isCorrect,
-          userAns: uAns !== null ? CIRCLED[uAns] : '미선택',
-          correctAns: CIRCLED[q.answer],
-          missedTrapType: isCorrect ? '없음' : trapGuess,
-          evidenceSentence: item.paragraphs[Math.min(idx + 1, item.paragraphs.length - 1)] || item.paragraphs[0],
-          comment: isCorrect
-            ? `정답(${CIRCLED[q.answer]})을 정확히 골랐습니다. 지문의 핵심 서술어와 선지 패러프레이징을 잘 대조했습니다.`
-            : `정답은 ${CIRCLED[q.answer]}입니다. 출제자가 자주 쓰는 '${trapGuess}' 함정에 유의하며 지문 근거 문장의 서술어를 다시 대조해 보세요.`
-        };
-      });
-
-      const sampleReport = {
-        scores: {
-          correctCount,
-          anchorScore: 84,
-          structureScore: 88,
-          choiceScore: Math.round((correctCount / 3) * 100) || 68,
-          timeDiagnosis: `독해 ${formatMMSS(readSec)} / 풀이 ${formatMMSS(solveSec)} — 지문 구조 파악에 충분한 시간을 쓰고 선지 판단을 빠르게 가져가는 이상적인 RT독해 리듬을 유지하세요.`
-        },
-        comparison: {
-          anchor: {
-            mine: document.getElementById('inputAnchor').value.trim() || '1문단 첫 문장 기준점 포착',
-            model: item.paragraphs[0],
-            comment: '1문단이 의문문으로 시작할 경우 뒤따르는 평서문의 핵심 서술어를 기준점으로 고정해야 반전 구조가 선명해집니다.'
-          },
-          structure: {
-            mine: document.getElementById('inputSkeleton').value.trim() || '문단별 대립·결론 흐름 정리',
-            model: item.paragraphs.map((p, i) => `[${i+1}] ${p.slice(0, 32)}...`).join(' → '),
-            comment: '문단 간 접속 표지(그러나, 반면, 따라서, 결국)를 중심으로 뼈대를 압축한 점이 좋습니다.'
-          },
-          filtering: {
-            mine: document.getElementById('inputFleshMemo').value.trim() || '구체적 예시·수치 정보 쳐내기',
-            model: '학자명·연도·수치 등 세부 예시는 괄호 처리하고 추상적 원리와 대립 축만 형광펜 유지',
-            comment: '형광펜은 지문 전체의 20% 이내로 절제할 때 선지 근거 회귀 속도가 가장 빨라집니다.'
-          }
-        },
-        questionFeedback: qFeedback,
-        rtActionRules: [
-          '1문단에서 의문문·부정문을 만나면 다음 평서문 서술어를 기준점(Anchor)으로 고정하기',
-          '선지 판정 시 "서술어 변조"와 "인과 뒤집기" 여부를 가장 먼저 체크하기',
-          '독해 시간과 풀이 시간 비율을 5:5 ~ 6:4 범위로 유지하며 지문 이해도를 높이기'
-        ]
-      };
-
-      switchRightTab(3);
-      finalizeReportAndSave(sampleReport);
-      showToast('샘플 AI 통합 리포트가 생성되었습니다!', 'success');
-    }
-
-    function finalizeReportAndSave(report) {
-      const item = getCurrentPassageItem();
-      item.status = '풀이완료';
-      item.lastScore = `${report.scores.correctCount}/3`;
-      item.lastReport = report;
-      item.lastReadSec = readSec;
-      item.lastSolveSec = solveSec;
-      item.lastTrapMisses = (report.questionFeedback || [])
-        .filter(q => !q.isCorrect && q.missedTrapType && q.missedTrapType !== '없음')
-        .map(q => q.missedTrapType);
-
-      saveLibrary();
-      renderAIReport(report);
-    }
-
-    function renderAIReport(r) {
-      document.getElementById('aiEmptyBox').classList.add('hidden');
-      const out = document.getElementById('aiReportOutput');
-      out.classList.remove('hidden');
-
-      out.innerHTML = `
-        <!-- 1. 스코어카드 -->
-        <div class="bg-white rounded-2xl border border-warmborder p-5 space-y-4 shadow-2xs">
-          <div class="flex items-center justify-between">
-            <h3 class="font-serif text-base font-bold text-navy">01. 통합 스코어카드</h3>
-            <span class="px-3 py-1 rounded-full bg-navy text-gold-light text-xs font-extrabold">정답 ${r.scores.correctCount} / 3</span>
-          </div>
-          <div class="grid grid-cols-3 gap-2.5 text-center">
-            <div class="p-3 rounded-xl bg-paper border border-warmborder">
-              <div class="text-[10px] font-bold text-muted">기준점 포착</div>
-              <div class="font-serif text-xl font-bold text-navy mt-0.5">${r.scores.anchorScore}</div>
-            </div>
-            <div class="p-3 rounded-xl bg-paper border border-warmborder">
-              <div class="text-[10px] font-bold text-muted">뼈대 구조화</div>
-              <div class="font-serif text-xl font-bold text-slateblue mt-0.5">${r.scores.structureScore}</div>
-            </div>
-            <div class="p-3 rounded-xl bg-paper border border-warmborder">
-              <div class="text-[10px] font-bold text-muted">선지 판별력</div>
-              <div class="font-serif text-xl font-bold text-gold mt-0.5">${r.scores.choiceScore}</div>
-            </div>
-          </div>
-          <div class="p-3 rounded-xl bg-gold-soft/60 border border-gold/25 text-xs text-charcoal">
-            <span class="font-extrabold text-gold mr-1">⏱ 시간 비율 진단:</span>${escapeHtml(r.scores.timeDiagnosis)}
-          </div>
-        </div>
-
-        <!-- 2. 내 생각 vs AI 해설 1:1 비교 -->
-        <div class="bg-white rounded-2xl border border-warmborder p-5 space-y-3.5 shadow-2xs">
-          <h3 class="font-serif text-base font-bold text-navy">02. 내 생각 vs AI 해설 1:1 비교</h3>
-          ${[
-            { label: '기준점 (Anchor)', data: r.comparison.anchor },
-            { label: '글의 뼈대 (Structure)', data: r.comparison.structure },
-            { label: '강약 조절 (Filtering)', data: r.comparison.filtering }
-          ].map(row => `
-            <div class="rounded-xl border border-warmborder overflow-hidden">
-              <div class="px-3.5 py-2 bg-paper border-b border-warmborder text-xs font-extrabold text-navy">${row.label}</div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-warmborder text-xs">
-                <div class="p-3 bg-white"><div class="text-[10px] font-bold text-muted mb-1">내 생각</div><p class="text-charcoal">${escapeHtml(row.data.mine)}</p></div>
-                <div class="p-3 bg-slateblue-soft/50"><div class="text-[10px] font-bold text-slateblue mb-1">AI 모범 해설</div><p class="font-medium text-navy">${escapeHtml(row.data.model)}</p></div>
-              </div>
-              <div class="px-3.5 py-2 bg-gold-soft/40 border-t border-warmborder text-[11px] text-charcoal">
-                <strong class="text-gold">교정:</strong> ${escapeHtml(row.data.comment)}
-              </div>
-            </div>
-          `).join('')}
-        </div>
-
-        <!-- 3. 문항별 정밀 첨삭 -->
-        <div class="bg-white rounded-2xl border border-warmborder p-5 space-y-3 shadow-2xs">
-          <h3 class="font-serif text-base font-bold text-navy">03. 3문항 & 선지 정밀 첨삭</h3>
-          ${r.questionFeedback.map(q => `
-            <div class="p-3.5 rounded-xl border ${q.isCorrect ? 'border-slateblue/30 bg-slateblue-soft/40' : 'border-burgundy/30 bg-burgundy-soft/40'} space-y-2 text-xs">
-              <div class="flex items-center justify-between">
-                <span class="font-extrabold text-navy">문항 ${q.qNo} · 내 답안 ${escapeHtml(q.userAns)} / 정답 ${escapeHtml(q.correctAns)}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${q.isCorrect ? 'bg-slateblue text-white' : 'bg-burgundy text-white'}">${q.isCorrect ? '정답' : '오답 · ' + escapeHtml(q.missedTrapType)}</span>
-              </div>
-              <p class="text-charcoal leading-relaxed">${escapeHtml(q.comment)}</p>
-              <div class="p-2.5 rounded-lg bg-white border border-warmborder text-[11px] text-muted">
-                <strong class="text-navy">지문 근거:</strong> ${escapeHtml(q.evidenceSentence)}
-              </div>
-            </div>
-          `).join('')}
-        </div>
-
-        <!-- 4. RT독해 길잡이 -->
-        <div class="bg-white rounded-2xl border border-warmborder p-5 space-y-2.5 shadow-2xs">
-          <h3 class="font-serif text-base font-bold text-navy">04. 다음 지문 RT독해 행동 수칙</h3>
-          ${r.rtActionRules.map((rule, i) => `
-            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-paper border border-warmborder cursor-pointer text-xs">
-              <input type="checkbox" class="mt-0.5 w-4 h-4 accent-navy rounded shrink-0" />
-              <span class="font-medium text-charcoal">${i + 1}. ${escapeHtml(rule)}</span>
-            </label>
-          `).join('')}
-        </div>
-      `;
     }
 
     // =========================================================================
@@ -2586,6 +2559,60 @@ ${JSON.stringify(qSummary, null, 2)}`;
       return typeof s === 'string' ? s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;') : '';
     }
     function escapeAttr(s) { return escapeHtml(s).replace(/\n/g, ' '); }
+
+    // =========================================================================
+    // 14. 앱 초기 부팅 (DOMContentLoaded)
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      drawCanvas = document.getElementById('drawCanvas');
+      drawCtx = drawCanvas.getContext('2d');
+      photoBgCanvas = document.getElementById('photoBgCanvas');
+      photoBgCtx = photoBgCanvas.getContext('2d');
+
+      loadLibrary();
+      updateApiKeyStatusDot();
+      renderYearTabs();
+      renderPassageGrid();
+      renderColorPalette();
+      initCanvasDrawing();
+      initPhotoUploadAndPaste();
+      initSplitResizer();
+      startTimerLoop();
+
+      // 메인 화면 PDF 드래그 앤 드롭 업로드 연결
+      const mainDrop = document.getElementById('mainPdfDropZone');
+      mainDrop.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        mainDrop.classList.add('border-navy', 'bg-gold-soft/50');
+      });
+      mainDrop.addEventListener('dragleave', () => {
+        mainDrop.classList.remove('border-navy', 'bg-gold-soft/50');
+      });
+      mainDrop.addEventListener('drop', (e) => {
+        e.preventDefault();
+        mainDrop.classList.remove('border-navy', 'bg-gold-soft/50');
+        const file = e.dataTransfer?.files?.[0];
+        if (file && file.type === 'application/pdf') {
+          openPdfExtractModal(currentYear, null, file);
+        } else {
+          showToast('PDF 파일을 올려주세요.', 'error');
+        }
+      });
+
+      document.getElementById('pdfFileInput').addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        const fileLabel = document.getElementById('pdfSelectedFileName');
+        if (f) {
+          preloadedPdfFile = f;
+          fileLabel.textContent = `선택된 PDF: ${f.name}`;
+          fileLabel.classList.remove('hidden');
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (currentView === 'studio') syncDrawCanvasSize();
+      });
+    });
   </script>
 </body>
 </html>
