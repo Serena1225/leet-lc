@@ -1,4 +1,16 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>LEET 언어이해 RT독해 · 기준점 & 뼈대 AI 코칭 스튜디오</title>
+
+  <!-- Pretendard & Inter 모던 산세리프 폰트 (궁서/명조 완전 배제) -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -12,59 +24,577 @@
             ivory: '#F3FAFA',
             paper: '#E4F4F5',
             navy: '#0A4F57',
-            gold: '#0D9488',
-            'gold-light': '#7CF3E4',
-            'gold-soft': '#D2F6F2',
-            burgundy: '#E11D48',
-            slateblue: '#0E7490',
+            tealcore: '#0D9488',
+            'teal-soft': '#D2F6F2',
+            'teal-bright': '#14B8A6',
+            crimson: '#E11D48',
+            'crimson-dark': '#BE123C',
+            'crimson-soft': '#FFE4E6',
+            slateblue: '#0284C7',
+            'sky-soft': '#E0F2FE',
             warmborder: '#BCE0E4',
             muted: '#48696E',
-            crimson: '#E11D48',
-            'crimson-soft': '#FFE4E6',
           }
         }
       }
-    }
+    };
   </script>
-  <style id="teal-crimson-palette-override">
+
+  <!-- PDF.js (통시험지 PDF 텍스트 추출용) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <style>
+    * {
+      font-family: 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      letter-spacing: -0.015em;
+      box-sizing: border-box;
+    }
+
     body {
-      background-color: #F3FAFA !important;
-      color: #0A4F57 !important;
+      background-color: #F3FAFA;
+      color: #0A4F57;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: #96D3D9 !important;
+      background: #96D3D9;
+      border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #0D9488 !important;
+      background: #0D9488;
     }
+
+    /* 필기 캔버스 터치 제어 */
+    #drawingCanvas {
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* 리트 지문 시험지 박스 스타일 */
+    .exam-passage-box {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F9FEFE 100%);
+      border: 1.5px solid #B4DCE0;
+      box-shadow: 0 8px 24px -8px rgba(10, 79, 87, 0.08);
+    }
+
+    /* 연계 분석 시트 (업로드 참고 이미지 구조 재현) */
     .sheet-paper {
-      background: linear-gradient(180deg, #FFFFFF 0%, #F5FCFC 100%) !important;
-      border-color: #B4DCE0 !important;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F6FCFC 100%);
+      border: 1.5px solid #B4DCE0;
+      box-shadow: 0 12px 30px -10px rgba(10, 79, 87, 0.12);
     }
+
     .axis-1 {
-      background-color: #D2F6F2 !important;
-      color: #0A4F57 !important;
-      border-color: #0D9488 !important;
+      background-color: #D2F6F2;
+      color: #0A4F57;
+      border-color: #0D9488;
     }
     .axis-2 {
-      background-color: #FFE4E6 !important;
-      color: #BE123C !important;
-      border-color: #E11D48 !important;
+      background-color: #FFE4E6;
+      color: #BE123C;
+      border-color: #E11D48;
     }
     .axis-3 {
-      background-color: #E0F2FE !important;
-      color: #0369A1 !important;
-      border-color: #0284C7 !important;
+      background-color: #E0F2FE;
+      color: #0369A1;
+      border-color: #0284C7;
     }
-    .rail-1 { border-left-color: #0D9488 !important; }
-    .rail-2 { border-left-color: #E11D48 !important; }
-    .rail-3 { border-left-color: #0284C7 !important; }
+
+    .rail-1 { border-left: 4px solid #0D9488; }
+    .rail-2 { border-left: 4px solid #E11D48; }
+    .rail-3 { border-left: 4px solid #0284C7; }
+
+    /* 인쇄 / 굿노트 PDF 저장 스타일 */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #printArea {
+        display: block !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+    }
   </style>
-<!-- ... existing code ... -->
-      <!-- 우측: 기출 PDF 통째로 올리기 드롭존 (1개~20개 일괄 자동 분할) -->
-      <div id="mainPdfDropZone" onclick="openPdfBatchModal()" class="lg:col-span-5 bg-gradient-to-br from-white via-gold-soft/40 to-crimson-soft/40 hover:from-gold-soft/60 hover:to-crimson-soft/60 rounded-2xl p-6 border-2 border-dashed border-gold hover:border-crimson cursor-pointer transition-all flex flex-col items-center justify-center text-center gap-3 shadow-xs">
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-navy to-gold text-white flex items-center justify-center text-2xl shadow-xs">📄</div>
-        <span class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-navy via-gold to-crimson text-white text-xs font-extrabold shadow-xs">
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 토스트 알림 -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- 상단 헤더 네비게이션 -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-warmborder px-3 sm:px-5 py-2.5 no-print">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- 브랜드 로고 -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-navy via-tealcore to-crimson text-white flex items-center justify-center font-extrabold text-sm shadow-xs">
+          RT
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold text-navy tracking-tight">LEET RT독해 · 기준점 & 뼈대 스튜디오</h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-soft text-navy border border-tealcore/30">
+              iPad · Apple Pencil
+            </span>
+          </div>
+          <p id="activePassageSubtitle" class="text-[11px] text-muted font-medium truncate max-w-[260px] sm:max-w-[440px]">
+            [RT독해 연습 예시 · 비기출 샘플] 피상적 읽기 vs 조망적 읽기
+          </p>
+        </div>
+      </div>
+
+      <!-- 중앙 메인 뷰 전환 탭 -->
+      <nav class="flex items-center bg-paper p-1 rounded-xl border border-warmborder">
+        <button id="navStudioBtn" onclick="switchMainView('studio')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs font-extrabold transition-all bg-navy text-white shadow-2xs">
+          ✍️ 실전 스튜디오
+        </button>
+        <button id="navLibraryBtn" onclick="switchMainView('library')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs font-bold text-muted hover:text-navy transition-all flex items-center gap-1.5">
+          <span>📚 기출 라이브러리</span>
+          <span id="libraryCountBadge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-crimson-soft text-crimson font-extrabold">0</span>
+        </button>
+        <button id="navDnaBtn" onclick="switchMainView('dna')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs font-bold text-muted hover:text-navy transition-all">
+          🧬 약점 DNA
+        </button>
+      </nav>
+
+      <!-- 우측 타이머 & 빠른 유틸 -->
+      <div class="flex items-center gap-2">
+        <!-- 독해 / 풀이 분리 타이머 -->
+        <div class="hidden lg:flex items-center gap-1.5 bg-paper px-2.5 py-1 rounded-xl border border-warmborder">
+          <button id="timerReadPhaseBtn" onclick="setTimerPhase('read')" class="px-2 py-1 rounded-lg text-[11px] font-extrabold bg-tealcore text-white transition-colors">
+            독해 <span id="readTimeDisplay" class="font-mono">00:00</span>
+          </button>
+          <button id="timerSolvePhaseBtn" onclick="setTimerPhase('solve')" class="px-2 py-1 rounded-lg text-[11px] font-bold text-muted hover:text-navy transition-colors">
+            풀이 <span id="solveTimeDisplay" class="font-mono">00:00</span>
+          </button>
+          <button id="timerToggleBtn" onclick="toggleTimerRunning()" title="타이머 시작/일시정지" class="w-7 h-7 rounded-lg bg-white hover:bg-teal-soft text-navy text-xs font-bold flex items-center justify-center border border-warmborder">
+            ▶
+          </button>
+          <button onclick="resetTimers()" title="타이머 초기화" class="w-7 h-7 rounded-lg bg-white hover:bg-crimson-soft text-crimson text-xs font-bold flex items-center justify-center border border-warmborder">
+            ↺
+          </button>
+        </div>
+
+        <button onclick="toggleCompareSplitMode()" id="compareModeBtn" class="px-3 py-1.5 rounded-xl bg-white hover:bg-teal-soft/60 border border-warmborder text-xs font-bold text-navy transition-colors">
+          ⚖️ 50:50 비교
+        </button>
+        <button onclick="openSettingsModal()" class="w-9 h-9 rounded-xl bg-white hover:bg-paper border border-warmborder text-navy flex items-center justify-center text-sm font-bold" title="설정 및 백업">
+          ⚙️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: 실전 독해 & 선지분석 스튜디오 (기본 메인 화면) -->
+  <!-- ===================================================================== -->
+  <main id="studioView" class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-3 flex flex-col lg:flex-row gap-3 no-print">
+
+    <!-- 좌측 패널: 애플펜슬 필기 & 사진 판독 스튜디오 -->
+    <section id="leftStudioPane" class="w-full lg:w-[48%] flex flex-col bg-white rounded-2xl border border-warmborder shadow-xs overflow-hidden">
+      <!-- 좌측 상단 모드 및 펜슬 툴바 -->
+      <div class="bg-paper/80 border-b border-warmborder p-2.5 flex flex-col gap-2">
+        <!-- 첫째 줄: 소스 모드 전환 & 지문 등록 -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1 bg-white p-1 rounded-xl border border-warmborder">
+            <button id="sourceModeTextBtn" onclick="setLeftSourceMode('text')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-navy text-white transition-all">
+              📄 지문 시험지
+            </button>
+            <button id="sourceModeImageBtn" onclick="setLeftSourceMode('image')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-navy transition-all">
+              🖼️ 사진·캡처 판독
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button onclick="openManualEntryModal()" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-teal-soft/60 border border-warmborder text-[11px] font-bold text-navy">
+              ✏️ 지문 직접 입력
+            </button>
+            <button onclick="openPdfBatchModal()" class="px-2.5 py-1.5 rounded-xl bg-crimson hover:bg-crimson-dark text-white text-[11px] font-bold shadow-2xs">
+              📄 기출 PDF 올리기
+            </button>
+          </div>
+        </div>
+
+        <!-- 둘째 줄: 애플펜슬 도구 팔레트 -->
+        <div class="flex flex-wrap items-center justify-between gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-warmborder">
+          <!-- 도구 선택 -->
+          <div class="flex items-center gap-1">
+            <button id="toolHighlighterBtn" onclick="setPenTool('highlighter')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-teal-soft text-navy border border-tealcore">
+              🖍️ 형광펜
+            </button>
+            <button id="toolPenBtn" onclick="setPenTool('pen')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-navy">
+              ✒️ 만년필
+            </button>
+            <button id="toolEraserBtn" onclick="setPenTool('eraser')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-navy">
+              🧽 지우개
+            </button>
+          </div>
+
+          <!-- 색상 스와치 (청록, 붉은색, 앰버 골드, 스카이 블루) -->
+          <div class="flex items-center gap-1.5">
+            <button onclick="setPenColor('#14B8A6')" data-color="#14B8A6" title="청록 (기준점·핵심)" class="color-swatch w-6 h-6 rounded-full bg-[#14B8A6] ring-2 ring-offset-1 ring-navy"></button>
+            <button onclick="setPenColor('#F43F5E')" data-color="#F43F5E" title="붉은색 (대립·반전·오답함정)" class="color-swatch w-6 h-6 rounded-full bg-[#F43F5E]"></button>
+            <button onclick="setPenColor('#F59E0B')" data-color="#F59E0B" title="골드 옐로우 (화제·전환)" class="color-swatch w-6 h-6 rounded-full bg-[#F59E0B]"></button>
+            <button onclick="setPenColor('#0284C7')" data-color="#0284C7" title="스카이 블루 (태도·action)" class="color-swatch w-6 h-6 rounded-full bg-[#0284C7]"></button>
+          </div>
+
+          <!-- 굵기 & 실행취소 & 애플펜슬 전용 모드 -->
+          <div class="flex items-center gap-1">
+            <button onclick="setPenSize(3)" id="sizeSBtn" class="size-btn w-6 h-6 rounded-md text-[11px] font-bold bg-paper text-navy">S</button>
+            <button onclick="setPenSize(10)" id="sizeMBtn" class="size-btn w-6 h-6 rounded-md text-[11px] font-extrabold bg-navy text-white">M</button>
+            <button onclick="setPenSize(20)" id="sizeLBtn" class="size-btn w-6 h-6 rounded-md text-[11px] font-bold bg-paper text-navy">L</button>
+            <span class="w-px h-4 bg-warmborder mx-0.5"></span>
+            <button onclick="undoCanvas()" title="실행 취소" class="px-2 py-1 rounded-md bg-paper hover:bg-teal-soft text-xs font-bold text-navy">↩</button>
+            <button onclick="clearCanvas()" title="필기 전체 지우기" class="px-2 py-1 rounded-md bg-crimson-soft hover:bg-crimson hover:text-white text-xs font-bold text-crimson">초기화</button>
+            <button id="pencilOnlyBtn" onclick="togglePencilOnlyMode()" title="애플펜슬 전용 모드 (손가락 스크롤 허용)" class="px-2 py-1 rounded-md bg-paper text-[11px] font-bold text-muted">
+              ✏️ 펜전용 OFF
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 좌측 지문 / 사진 + 필기 캔버스 뷰포트 -->
+      <div id="canvasViewport" class="relative flex-1 overflow-y-auto p-3 sm:p-5 bg-ivory/70 min-h-[540px] lg:min-h-[680px]">
+        <!-- 지문/이미지 + 오버레이 캔버스 래퍼 -->
+        <div id="annotatableStage" class="relative mx-auto max-w-[740px] rounded-2xl overflow-hidden">
+
+          <!-- 모드 A: 시험지 지문 텍스트 뷰 -->
+          <div id="passageTextLayer" class="exam-passage-box rounded-2xl p-5 sm:p-7 select-none">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-warmborder">
+              <span id="passageBadgeTag" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-extrabold bg-teal-soft text-navy border border-tealcore/30">
+                [RT독해 연습 예시 · 비기출 샘플]
+              </span>
+              <span id="passageFieldTag" class="text-xs font-bold text-crimson">
+                인문 · 미학 / 조망적 독해 훈련
+              </span>
+            </div>
+            <h2 id="passageMainTitle" class="text-base sm:text-lg font-extrabold text-navy mb-4 leading-snug">
+              피상적 읽기와 조망적 읽기, 그리고 풍경의 발견
+            </h2>
+            <div id="passageParagraphsContainer" class="space-y-4 text-[15px] sm:text-[16px] leading-[1.88] text-[#112A2E] font-normal">
+              <!-- 문단 동적 렌더링 -->
+            </div>
+          </div>
+
+          <!-- 모드 B: 사진 / 굿노트 캡처 업로드 & 판독 뷰 -->
+          <div id="imageUploadLayer" class="hidden exam-passage-box rounded-2xl p-4 min-h-[520px] flex flex-col items-center justify-center">
+            <div id="imageDropPrompt" onclick="document.getElementById('photoFileInput').click()" class="w-full py-14 px-6 border-2 border-dashed border-tealcore hover:border-crimson rounded-2xl bg-paper/40 hover:bg-crimson-soft/20 cursor-pointer transition-all flex flex-col items-center justify-center text-center gap-3">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy to-crimson text-white flex items-center justify-center text-2xl shadow-xs">
+                🖼️
+              </div>
+              <p class="text-sm font-extrabold text-navy">형광펜으로 분석한 지문 사진이나 굿노트 캡처를 올리세요</p>
+              <p class="text-xs text-muted">클릭하여 파일 선택 · 드래그 앤 드롭 · 또는 아이패드에서 복사 후 <span class="font-bold text-crimson">Cmd+V 붙여넣기</span></p>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="px-4 py-2 rounded-xl bg-navy text-white text-xs font-bold">사진 선택하기</span>
+                <button type="button" onclick="event.stopPropagation(); pasteClipboardImage()" class="px-4 py-2 rounded-xl bg-crimson text-white text-xs font-bold">클립보드 붙여넣기</button>
+              </div>
+            </div>
+            <div id="uploadedImageWrapper" class="hidden w-full relative">
+              <div class="flex items-center justify-between mb-2 px-1">
+                <span class="text-xs font-bold text-tealcore">✓ 이미지 로드 완료 (위에서 바로 애플펜슬 추가 필기 가능)</span>
+                <button onclick="resetUploadedPhoto()" class="text-xs font-bold text-crimson hover:underline">다른 사진 올리기</button>
+              </div>
+              <img id="uploadedPhotoImg" alt="업로드된 지문 분석 이미지" class="w-full h-auto rounded-xl block select-none pointer-events-none" />
+            </div>
+            <input type="file" id="photoFileInput" accept="image/*" class="hidden" onchange="handlePhotoFileSelect(event)" />
+          </div>
+
+          <!-- 투명 필기 캔버스 레이어 -->
+          <canvas id="drawingCanvas" class="absolute inset-0 w-full h-full z-10 pointer-events-auto"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 중앙 드래그 리사이저 (데스크톱/아이패드 가로) -->
+    <div id="paneResizer" class="hidden lg:flex w-2 cursor-col-resize items-center justify-center group select-none" title="드래그하여 좌우 비율 조절">
+      <div class="w-1 h-16 rounded-full bg-warmborder group-hover:bg-crimson transition-colors"></div>
+    </div>
+
+    <!-- 우측 패널: 사고 기록 · 3문항 선지분석 · 1:1 비교 · 뼈대 연계 마스터 시트 -->
+    <section id="rightStudioPane" class="w-full lg:flex-1 flex flex-col bg-white rounded-2xl border border-warmborder shadow-xs overflow-hidden">
+      <!-- 우측 4개 핵심 탭 바 -->
+      <div class="bg-paper/80 border-b border-warmborder p-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1">
+          <button id="rTabInputBtn" onclick="switchRightTab('input')" class="right-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-navy text-white shadow-2xs">
+            ① 기준점·뼈대 입력
+          </button>
+          <button id="rTabOptionsBtn" onclick="switchRightTab('options')" class="right-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold text-muted hover:text-navy">
+            ② 3문항 선지분석
+          </button>
+          <button id="rTabCompareBtn" onclick="switchRightTab('compare')" class="right-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold text-muted hover:text-navy">
+            ③ 내 사고 vs AI 해설
+          </button>
+          <button id="rTabSheetBtn" onclick="switchRightTab('sheet')" class="right-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold text-crimson hover:bg-crimson-soft/60">
+            ④ 뼈대·선지 연계 시트
+          </button>
+        </div>
+
+        <button onclick="submitToAiCoach()" id="headerSubmitAiBtn" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-tealcore to-crimson text-white text-xs font-extrabold shadow-xs hover:opacity-95 transition-opacity">
+          🤖 AI 판독 제출
+        </button>
+      </div>
+
+      <!-- 우측 탭 콘텐츠 스크롤 영역 -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+
+        <!-- =============================================================== -->
+        <!-- RIGHT TAB 1: 기준점(서술어) & 본문 뼈대 3대 축 내 사고 기록 -->
+        <!-- =============================================================== -->
+        <div id="rightTab_input" class="space-y-4">
+          <div class="bg-gradient-to-r from-teal-soft/60 to-crimson-soft/40 border border-warmborder rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-navy">RT독해 사고 기록 · 기준점과 뼈대 세우기</h3>
+              <p class="text-xs text-muted mt-0.5">선지를 보기 전에 내가 잡은 기준점(서술어)과 본문 뼈대 3대 축을 먼저 고정하세요.</p>
+            </div>
+            <button onclick="loadSampleAiAnalysis()" class="shrink-0 px-3 py-2 rounded-xl bg-white hover:bg-teal-soft border border-tealcore/40 text-xs font-extrabold text-navy shadow-2xs">
+              ✨ 예시 AI 판독 & 연계 시트 보기
+            </button>
+          </div>
+
+          <!-- 1. 기준점(Anchor) 서술어 포착 -->
+          <div class="bg-white rounded-2xl border border-warmborder p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-extrabold text-navy flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-tealcore"></span>
+                1. 내가 잡은 기준점 문장 & 핵심 서술어 (Anchor)
+              </label>
+              <span class="text-[11px] font-bold text-tealcore">의문문·부정문 뒤 진짜 평서문 서술어 확인</span>
+            </div>
+            <textarea id="userAnchorInput" rows="2" placeholder="예: '적 구도는 풍경 속의 불안을 느끼는 이들에 의해서만 감지될 수 있다.' → 핵심 서술어: 감지될 수 있다 / 보지 못할 뿐 아니라 해석하게 될 것이다" class="w-full rounded-xl border border-warmborder bg-ivory/60 focus:bg-white focus:border-tealcore focus:outline-none p-3 text-xs sm:text-sm text-navy leading-relaxed"></textarea>
+          </div>
+
+          <!-- 2. 내가 세운 본문 뼈대 3대 축 -->
+          <div class="bg-white rounded-2xl border border-warmborder p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-extrabold text-navy flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-crimson"></span>
+                2. 모든 문제를 관통하는 본문 뼈대 3대 축
+              </label>
+              <span class="text-[11px] font-bold text-crimson">1·2·3번 문제 선지가 파생되는 3가지 기준</span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2.5">
+              <div class="flex items-center gap-2">
+                <span class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-extrabold axis-1 border">뼈대 ①</span>
+                <input id="userAxis1Input" type="text" placeholder="예: 관점(바라봄)과 공동구조 형성" class="flex-1 rounded-xl border border-warmborder bg-ivory/60 focus:bg-white focus:border-tealcore focus:outline-none px-3 py-2 text-xs sm:text-sm text-navy" />
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-extrabold axis-2 border">뼈대 ②</span>
+                <input id="userAxis2Input" type="text" placeholder="예: 관점 = 주관의 눈 (회화 · 문학 · 비평의 위계와 재현 불가능성)" class="flex-1 rounded-xl border border-warmborder bg-ivory/60 focus:bg-white focus:border-crimson focus:outline-none px-3 py-2 text-xs sm:text-sm text-navy" />
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-extrabold axis-3 border">뼈대 ③</span>
+                <input id="userAxis3Input" type="text" placeholder="예: 지각(태도)과 실천적 action (불안 감지 및 의심하기)" class="flex-1 rounded-xl border border-warmborder bg-ivory/60 focus:bg-white focus:border-slateblue focus:outline-none px-3 py-2 text-xs sm:text-sm text-navy" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. 정보 강약 조절 & 헷갈린 지점 메모 -->
+          <div class="bg-white rounded-2xl border border-warmborder p-4 space-y-2.5">
+            <label class="text-xs font-extrabold text-navy block">
+              3. 독해 중 쳐낸 '살(예시·부연)' 및 헷갈렸던 논리 연결 메모
+            </label>
+            <textarea id="userMemoInput" rows="2" placeholder="예: 원근법과 리얼리즘 구체 사례는 뼈대 ②의 파생 예시로 묶어 처리함. 다만 3문단에서 '풍경의 눈'과 '주관의 눈' 대비가 헷갈림." class="w-full rounded-xl border border-warmborder bg-ivory/60 focus:bg-white focus:border-tealcore focus:outline-none p-3 text-xs sm:text-sm text-navy leading-relaxed"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+            <button onclick="switchRightTab('options')" class="px-4 py-2.5 rounded-xl bg-navy hover:bg-navy/90 text-white text-xs font-extrabold shadow-xs">
+              다음: ② 3문항 선지분석으로 이동 →
+            </button>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- RIGHT TAB 2: 3문항 선지별 O/X/△ · 뼈대 매핑 · 함정 분석 -->
+        <!-- =============================================================== -->
+        <div id="rightTab_options" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-paper/70 px-4 py-3 rounded-2xl border border-warmborder">
+            <div>
+              <h3 class="text-sm font-extrabold text-navy">지문 연계 3문항 선지 정밀 분석</h3>
+              <p class="text-xs text-muted">각 선지가 본문 뼈대 ①·②·③ 중 어디에서 파생되었는지 연결하고 O/X를 판정하세요.</p>
+            </div>
+            <button onclick="openManualEntryModal()" class="px-3 py-1.5 rounded-xl bg-white border border-warmborder text-xs font-bold text-navy hover:bg-teal-soft/50">
+              문항·선지 텍스트 편집
+            </button>
+          </div>
+
+          <div id="questionsContainer" class="space-y-4">
+            <!-- 문제 1, 2, 3 카드 동적 렌더링 -->
+          </div>
+
+          <div class="bg-gradient-to-r from-navy via-tealcore to-crimson p-4 rounded-2xl text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+            <div>
+              <p class="text-sm font-extrabold">기준점 · 뼈대 · 3문항 선지분석을 모두 마치셨나요?</p>
+              <p class="text-xs text-white/85 mt-0.5">필기 이미지와 사고 기록을 함께 판독해 1:1 비교 리포트와 뼈대 연계 시트를 생성합니다.</p>
+            </div>
+            <button onclick="submitToAiCoach()" class="shrink-0 px-5 py-2.5 rounded-xl bg-white text-navy hover:bg-teal-soft text-xs font-extrabold shadow-xs">
+              🚀 AI 판독 & 연계 시트 생성
+            </button>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- RIGHT TAB 3: 내 사고 vs AI 해설 1:1 비교 & Keep/Fix 코칭 -->
+        <!-- =============================================================== -->
+        <div id="rightTab_compare" class="hidden space-y-4">
+          <div id="compareEmptyNotice" class="hidden bg-paper/60 border border-warmborder rounded-2xl p-6 text-center space-y-3">
+            <p class="text-sm font-extrabold text-navy">아직 AI 판독 리포트가 생성되지 않았습니다.</p>
+            <p class="text-xs text-muted">기준점과 선지분석을 입력한 뒤 [AI 판독 제출]을 누르거나, 샘플 리포트를 먼저 확인해 보세요.</p>
+            <button onclick="loadSampleAiAnalysis()" class="px-4 py-2 rounded-xl bg-tealcore text-white text-xs font-extrabold">
+              ✨ 예시 AI 판독 리포트 불러오기
+            </button>
+          </div>
+
+          <div id="compareContentArea" class="space-y-4">
+            <!-- 상단 종합 스코어카드 -->
+            <div class="bg-gradient-to-r from-navy to-tealcore text-white rounded-2xl p-4 sm:p-5 shadow-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-white/15 text-[11px] font-extrabold">RT독해 논리 사고 진단</span>
+                <span id="aiGradeBadge" class="px-3 py-1 rounded-full bg-crimson text-white text-xs font-extrabold">독해 정합도 A · 조망적 독해 진입</span>
+              </div>
+              <p id="aiOverallSummary" class="text-xs sm:text-sm leading-relaxed text-white/95 font-medium">
+                첫 문장의 '감지될 수 있다'와 조건절 '시도가 없다면 ~ 해석하게 될 것이다'를 정확히 기준점으로 포착했습니다. 특히 지문을 세 축(관점 공동구조 · 주관의 눈 · 태도/action)으로 압축한 시야가 훌륭합니다.
+              </p>
+              <div class="grid grid-cols-3 gap-2.5 mt-4">
+                <div class="bg-white/10 rounded-xl p-2.5 text-center">
+                  <div class="text-[11px] text-white/80">기준점 포착력</div>
+                  <div id="scoreAnchorVal" class="text-base sm:text-lg font-extrabold mt-0.5">92점</div>
+                </div>
+                <div class="bg-white/10 rounded-xl p-2.5 text-center">
+                  <div class="text-[11px] text-white/80">뼈대 3축 구조화</div>
+                  <div id="scoreFrameworkVal" class="text-base sm:text-lg font-extrabold mt-0.5">88점</div>
+                </div>
+                <div class="bg-white/10 rounded-xl p-2.5 text-center">
+                  <div class="text-[11px] text-white/80">선지-뼈대 매핑</div>
+                  <div id="scoreOptionVal" class="text-base sm:text-lg font-extrabold mt-0.5">90점</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 1:1 비교 테이블 (내 생각 vs AI 정석 RT독해) -->
+            <div class="bg-white rounded-2xl border border-warmborder overflow-hidden">
+              <div class="bg-paper px-4 py-2.5 border-b border-warmborder flex items-center justify-between">
+                <h4 class="text-xs font-extrabold text-navy">⚖️ 내 사고 vs AI 정석 RT독해 1:1 대조표</h4>
+                <button onclick="switchRightTab('sheet')" class="text-xs font-extrabold text-crimson hover:underline">
+                  ④ 뼈대·선지 연계 시트 전체 보기 →
+                </button>
+              </div>
+              <div class="divide-y divide-warmborder text-xs">
+                <!-- 행 1: 기준점 -->
+                <div class="grid grid-cols-1 md:grid-cols-12">
+                  <div class="md:col-span-2 bg-ivory p-3 font-extrabold text-navy flex items-center">기준점(서술어)</div>
+                  <div id="cmpUserAnchor" class="md:col-span-5 p-3 text-muted border-t md:border-t-0 md:border-l border-warmborder">입력한 기준점이 여기에 표시됩니다.</div>
+                  <div id="cmpAiAnchor" class="md:col-span-5 p-3 text-navy font-medium bg-teal-soft/25 border-t md:border-t-0 md:border-l border-warmborder">AI 정석 기준점 해설</div>
+                </div>
+                <!-- 행 2: 뼈대 3대 축 -->
+                <div class="grid grid-cols-1 md:grid-cols-12">
+                  <div class="md:col-span-2 bg-ivory p-3 font-extrabold text-navy flex items-center">뼈대 3대 축</div>
+                  <div id="cmpUserFramework" class="md:col-span-5 p-3 text-muted border-t md:border-t-0 md:border-l border-warmborder">입력한 뼈대 3축</div>
+                  <div id="cmpAiFramework" class="md:col-span-5 p-3 text-navy font-medium bg-teal-soft/25 border-t md:border-t-0 md:border-l border-warmborder">AI 정석 뼈대 3축</div>
+                </div>
+                <!-- 행 3: 강약 조절 -->
+                <div class="grid grid-cols-1 md:grid-cols-12">
+                  <div class="md:col-span-2 bg-ivory p-3 font-extrabold text-navy flex items-center">강약·함정 예측</div>
+                  <div id="cmpUserMemo" class="md:col-span-5 p-3 text-muted border-t md:border-t-0 md:border-l border-warmborder">입력한 메모</div>
+                  <div id="cmpAiTrap" class="md:col-span-5 p-3 text-crimson-dark font-medium bg-crimson-soft/25 border-t md:border-t-0 md:border-l border-warmborder">AI 출제자 함정 분석</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- KEEP & FIX 코칭 카드 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="bg-teal-soft/40 border border-tealcore/40 rounded-2xl p-4 space-y-2">
+                <div class="text-xs font-extrabold text-navy flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md bg-tealcore text-white text-[10px]">KEEP</span>
+                  잘 짚어낸 사고 습관
+                </div>
+                <ul id="aiKeepList" class="space-y-1.5 text-xs text-navy leading-relaxed list-disc pl-4"></ul>
+              </div>
+              <div class="bg-crimson-soft/40 border border-crimson/40 rounded-2xl p-4 space-y-2">
+                <div class="text-xs font-extrabold text-crimson-dark flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md bg-crimson text-white text-[10px]">FIX</span>
+                  다음 시험에서 교정할 길잡이
+                </div>
+                <ul id="aiFixList" class="space-y-1.5 text-xs text-crimson-dark leading-relaxed list-disc pl-4"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- RIGHT TAB 4: 본문 뼈대 3대 축 → 1·2·3번 문제 선지 연계 마스터 시트 -->
+        <!-- =============================================================== -->
+        <div id="rightTab_sheet" class="hidden space-y-3">
+          <!-- 시트 상단 액션 바 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-paper px-3.5 py-2.5 rounded-2xl border border-warmborder">
+            <span class="text-xs font-extrabold text-navy">🗺️ 본문 뼈대 → 1·2·3번 문제 선지 연계 분석 시트</span>
+            <div class="flex items-center gap-2">
+              <button onclick="openFullscreenSheetModal()" class="px-3 py-1.5 rounded-xl bg-navy hover:bg-navy/90 text-white text-xs font-bold">
+                🔍 1페이지 전체화면 보기
+              </button>
+              <button onclick="printMasterSheet()" class="px-3 py-1.5 rounded-xl bg-crimson hover:bg-crimson-dark text-white text-xs font-bold">
+                🖨️ 굿노트 PDF 저장
+              </button>
+            </div>
+          </div>
+
+          <!-- 마스터 시트 본체 (전체화면 모달 및 인쇄 시 동일 컴포넌트 재사용) -->
+          <div id="masterSheetContainer" class="sheet-paper rounded-2xl p-5 sm:p-7 space-y-6">
+            <!-- 동적 렌더링 -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: 2027~2008(예비) 기출 라이브러리 & 통시험지 PDF 일괄 등록 -->
+  <!-- ===================================================================== -->
+  <main id="libraryView" class="hidden flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-4 space-y-4 no-print">
+    <!-- 상단 타이틀 + 깔끔한 기출 PDF 올리기 영역 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-warmborder flex flex-col justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-teal-soft text-navy text-xs font-extrabold">2027 ~ 2008(예비)</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-navy">LEET 언어이해 연도별 기출 라이브러리</h2>
+          </div>
+          <p class="text-xs text-muted mt-1.5 leading-relaxed">
+            임의 기출 데이터를 배제한 클린 아카이브입니다. 시험지 PDF(1~20개 일괄 선택 가능)를 올리면 연도를 자동 인식해 지문 10개·30문항 전체를 원문 그대로 분할 등록합니다.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportLibraryJson()" class="px-3 py-1.5 rounded-xl bg-paper hover:bg-teal-soft border border-warmborder text-xs font-bold text-navy">
+            💾 전체 데이터 JSON 백업
+          </button>
+          <button onclick="document.getElementById('importJsonInput').click()" class="px-3 py-1.5 rounded-xl bg-paper hover:bg-teal-soft border border-warmborder text-xs font-bold text-navy">
+            📂 JSON 백업 불러오기
+          </button>
+          <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importLibraryJson(event)" />
+        </div>
+      </div>
+
+      <!-- 우측: 요청하신 간결한 '기출 PDF 올리기' 전용 버튼 박스 -->
+      <div id="mainPdfDropZone" onclick="openPdfBatchModal()" class="lg:col-span-5 bg-gradient-to-br from-white via-teal-soft/40 to-crimson-soft/40 hover:from-teal-soft/60 hover:to-crimson-soft/60 rounded-2xl p-6 border-2 border-dashed border-tealcore hover:border-crimson cursor-pointer transition-all flex flex-col items-center justify-center text-center gap-3 shadow-2xs">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-navy to-crimson text-white flex items-center justify-center text-2xl shadow-xs">
+          📄
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-gradient-to-r from-navy via-tealcore to-crimson text-white text-xs font-extrabold shadow-xs">
           기출 PDF 올리기
         </span>
       </div>
@@ -74,12 +604,1845 @@
     <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div id="yearTabsContainer" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
       <div class="flex items-center gap-2 shrink-0">
-        <button onclick="openPdfBatchModal(currentYear)" class="min-h-[38px] px-3.5 rounded-xl bg-crimson hover:bg-crimson/90 text-white text-xs font-bold flex items-center gap-1 transition-colors shadow-2xs">
+        <button onclick="openPdfBatchModal(currentYear)" class="min-h-[38px] px-3.5 rounded-xl bg-crimson hover:bg-crimson-dark text-white text-xs font-bold flex items-center gap-1 transition-colors shadow-2xs">
           <span>📄 기출 PDF 올리기</span>
         </button>
-        <button onclick="addPassageSlotToCurrentYear()" class="min-h-[38px] px-3.5 rounded-xl bg-white hover:bg-gold-soft/50 border border-warmborder text-xs font-bold text-navy flex items-center gap-1 transition-colors">
+        <button onclick="addPassageSlotToCurrentYear()" class="min-h-[38px] px-3.5 rounded-xl bg-white hover:bg-teal-soft/50 border border-warmborder text-xs font-bold text-navy flex items-center gap-1 transition-colors">
           <span>+ 슬롯 추가</span>
         </button>
       </div>
     </section>
-<!-- ... existing code ... -->
+
+    <!-- 선택된 연도의 지문 슬롯 그리드 -->
+    <section id="passageSlotsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+      <!-- 동적 렌더링 -->
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: 약점 DNA 대시보드 & 학습 아카이브 -->
+  <!-- ===================================================================== -->
+  <main id="dnaView" class="hidden flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-4 space-y-4 no-print">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-3.5">
+      <div class="bg-white rounded-2xl p-4 border border-warmborder">
+        <div class="text-xs font-bold text-muted">AI 판독 완료 지문</div>
+        <div id="dnaCompletedCount" class="text-2xl font-extrabold text-navy mt-1">0지문</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-warmborder">
+        <div class="text-xs font-bold text-muted">평균 기준점 정합도</div>
+        <div id="dnaAvgAnchor" class="text-2xl font-extrabold text-tealcore mt-1">-</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-warmborder">
+        <div class="text-xs font-bold text-muted">평균 뼈대 3축 구조화</div>
+        <div id="dnaAvgFramework" class="text-2xl font-extrabold text-crimson mt-1">-</div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-warmborder">
+        <div class="text-xs font-bold text-muted">주요 오답 함정 유형</div>
+        <div id="dnaTopTrap" class="text-sm font-extrabold text-navy mt-2">데이터 축적 대기중</div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-warmborder p-5 space-y-3">
+      <h3 class="text-sm font-extrabold text-navy">📚 누적 AI 코칭 & 뼈대 연계 시트 아카이브</h3>
+      <div id="dnaHistoryList" class="divide-y divide-warmborder">
+        <!-- 동적 렌더링 -->
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: 통시험지 PDF 일괄 업로드 & 자동 분할 모달 -->
+  <!-- ===================================================================== -->
+  <div id="pdfBatchModal" class="hidden fixed inset-0 z-50 bg-navy/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-warmborder max-w-2xl w-full p-5 sm:p-6 space-y-4 shadow-xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-warmborder pb-3">
+        <h3 class="text-base font-extrabold text-navy">📄 기출 PDF 올리기</h3>
+        <button onclick="closeModal('pdfBatchModal')" class="w-8 h-8 rounded-lg bg-paper hover:bg-crimson-soft text-navy hover:text-crimson font-bold">✕</button>
+      </div>
+
+      <div onclick="document.getElementById('batchPdfInput').click()" class="border-2 border-dashed border-tealcore hover:border-crimson rounded-2xl p-6 text-center cursor-pointer bg-ivory/60 hover:bg-teal-soft/30 transition-all">
+        <div class="text-2xl mb-1">📂</div>
+        <span class="inline-block px-4 py-2 rounded-xl bg-navy text-white text-xs font-extrabold">PDF 파일 선택 (1~20개)</span>
+        <input type="file" id="batchPdfInput" accept="application/pdf" multiple class="hidden" onchange="handleBatchPdfSelection(event)" />
+      </div>
+
+      <div id="selectedPdfQueue" class="flex-1 overflow-y-auto space-y-2 min-h-[100px] max-h-[260px]">
+        <div class="text-xs text-muted text-center py-8">선택된 PDF 파일이 없습니다.</div>
+      </div>
+
+      <div id="pdfBatchProgressWrap" class="hidden space-y-1.5 bg-paper p-3 rounded-xl border border-warmborder">
+        <div class="flex justify-between text-xs font-bold text-navy">
+          <span id="pdfBatchStatusText">추출 준비 중...</span>
+          <span id="pdfBatchPercentText">0%</span>
+        </div>
+        <div class="w-full h-2 bg-white rounded-full overflow-hidden">
+          <div id="pdfBatchProgressBar" class="h-full bg-gradient-to-r from-tealcore to-crimson transition-all" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-warmborder">
+        <button onclick="closeModal('pdfBatchModal')" class="px-4 py-2 rounded-xl bg-paper text-xs font-bold text-navy">닫기</button>
+        <button id="startPdfBatchBtn" onclick="runBatchPdfExtraction()" class="px-5 py-2 rounded-xl bg-crimson hover:bg-crimson-dark text-white text-xs font-extrabold shadow-xs">
+          등록 시작
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: 지문 & 3문항 직접 입력 / 편집 모달 -->
+  <!-- ===================================================================== -->
+  <div id="manualEntryModal" class="hidden fixed inset-0 z-50 bg-navy/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-warmborder max-w-3xl w-full p-5 sm:p-6 space-y-4 shadow-xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-warmborder pb-3">
+        <h3 class="text-base font-extrabold text-navy">✏️ 지문 및 3문항 원문 입력 · 수정</h3>
+        <button onclick="closeModal('manualEntryModal')" class="w-8 h-8 rounded-lg bg-paper hover:bg-crimson-soft text-navy hover:text-crimson font-bold">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto space-y-4 pr-1 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="font-bold text-navy block mb-1">출처 / 연도 라벨</label>
+            <input id="editTagInput" type="text" class="w-full rounded-xl border border-warmborder px-3 py-2 text-navy" />
+          </div>
+          <div>
+            <label class="font-bold text-navy block mb-1">영역 분류</label>
+            <input id="editFieldInput" type="text" class="w-full rounded-xl border border-warmborder px-3 py-2 text-navy" />
+          </div>
+          <div>
+            <label class="font-bold text-navy block mb-1">지문 제목</label>
+            <input id="editTitleInput" type="text" class="w-full rounded-xl border border-warmborder px-3 py-2 text-navy" />
+          </div>
+        </div>
+
+        <div>
+          <label class="font-bold text-navy block mb-1">지문 본문 (빈 줄로 문단 구분)</label>
+          <textarea id="editPassageBodyInput" rows="6" class="w-full rounded-xl border border-warmborder p-3 text-navy leading-relaxed"></textarea>
+        </div>
+
+        <div id="editQuestionsFields" class="space-y-3">
+          <!-- 3문항 편집 폼 동적 생성 -->
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-warmborder">
+        <button onclick="closeModal('manualEntryModal')" class="px-4 py-2 rounded-xl bg-paper text-xs font-bold text-navy">취소</button>
+        <button onclick="saveManualPassageChanges()" class="px-5 py-2 rounded-xl bg-navy text-white text-xs font-extrabold">저장 후 스튜디오 적용</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: 뼈대·선지 연계 마스터 시트 1페이지 전체화면 보기 모달 -->
+  <!-- ===================================================================== -->
+  <div id="fullscreenSheetModal" class="hidden fixed inset-0 z-50 bg-navy/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-5 no-print">
+    <div class="bg-ivory rounded-2xl border border-warmborder max-w-5xl w-full max-h-[94vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="bg-white border-b border-warmborder px-4 py-3 flex items-center justify-between">
+        <span class="text-sm font-extrabold text-navy">🗺️ 조망적 독해 마스터 시트 (1페이지 전체 조망)</span>
+        <div class="flex items-center gap-2">
+          <button onclick="printMasterSheet()" class="px-3.5 py-1.5 rounded-xl bg-crimson text-white text-xs font-bold">🖨️ 굿노트 PDF 저장</button>
+          <button onclick="closeModal('fullscreenSheetModal')" class="w-8 h-8 rounded-lg bg-paper text-navy font-bold">✕</button>
+        </div>
+      </div>
+      <div id="fullscreenSheetBody" class="flex-1 overflow-y-auto p-4 sm:p-7">
+        <!-- 마스터 시트 복제 삽입 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: 설정 (Gemini API 키 & 샘플 초기화) -->
+  <!-- ===================================================================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-navy/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-warmborder max-w-md w-full p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between border-b border-warmborder pb-2.5">
+        <h3 class="text-sm font-extrabold text-navy">⚙️ 스튜디오 설정</h3>
+        <button onclick="closeModal('settingsModal')" class="w-7 h-7 rounded-lg bg-paper text-navy font-bold">✕</button>
+      </div>
+      <div class="space-y-2 text-xs">
+        <label class="font-bold text-navy block">Gemini API Key (선택 사항 · 기본 환경에서는 자동 연결)</label>
+        <input id="customApiKeyInput" type="password" placeholder="비워두면 기본 내장 환경 키가 자동 사용됩니다" class="w-full rounded-xl border border-warmborder px-3 py-2 text-navy" />
+      </div>
+      <div class="flex items-center justify-between pt-2 border-t border-warmborder">
+        <button onclick="resetAllStoredData()" class="px-3 py-2 rounded-xl bg-crimson-soft text-crimson text-xs font-bold">로컬 저장 데이터 초기화</button>
+        <button onclick="saveSettings()" class="px-4 py-2 rounded-xl bg-navy text-white text-xs font-extrabold">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 인쇄 전용 영역 -->
+  <div id="printArea" class="hidden"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 전역 상태 및 비기출 연습 샘플 데이터
+    // =========================================================================
+    const YEARS = [
+      '2027', '2026', '2025', '2024', '2023', '2022', '2021', '2020', '2019', '2018',
+      '2017', '2016', '2015', '2014', '2013', '2012', '2011', '2010', '2009', '2008(예비)'
+    ];
+
+    const TRAP_TAGS = [
+      '정답 근거 일치',
+      '기준점 서술어 왜곡',
+      '뼈대 축 뒤섞기',
+      '인과·조건 전도',
+      '범위 과잉/축소',
+      '재현 가능성 왜곡'
+    ];
+
+    // 실제 기출로 오해되지 않도록 명확히 '비기출 연습 샘플'로 표기한 기본 워크스페이스 데이터
+    const DEMO_PRACTICE_ITEM = {
+      id: 'demo-rt-practice-01',
+      tag: '[RT독해 연습 예시 · 비기출 샘플]',
+      field: '인문 · 미학 / 조망적 독해 훈련',
+      title: '피상적 읽기와 조망적 읽기, 그리고 풍경의 발견',
+      paragraphs: [
+        '시각적 구도는 풍경 속의 불안을 느끼는 이들에 의해서만 감지될 수 있다. 이 미묘한 앞뒷면을 동시에 살피려는 시도가 없다면, 우리는 풍경의 발견이라는 상황을 보지 못할 뿐 아니라 단지 풍경의 눈으로 본 문학만을 쓰고 해석하게 될 것이다. 단순한 대상의 나열은 사물을 고정된 실체로 오인하게 만들지만, 관점의 공동구조를 포착하는 순간 세계는 비로소 해석 가능한 구조로 열린다.',
+        '회화의 원근법이나 문학의 리얼리즘은 흔히 세계를 있는 그대로 재현하려 시도한다. 그러나 눈이라는 감각 기관을 통해 파생된 풍경, 사람, 생각, 문단 사조는 필연적으로 주관의 눈을 매개로 구성된다. 따라서 있는 그대로의 완벽한 재현은 애초에 실패할 수밖에 없으며, 모든 재현의 시도는 구조적 위계성을 드러내는 비평적 시선으로 나아간다.',
+        '결국 지각한다는 것은 눈에 보이는 풍경에 종속되어 수동적으로 받아들이는 정적인 태도가 아니다. 기존의 익숙한 지각 방식을 의심하고, 불안을 느끼며 앞뒷면을 동시에 파악하려는 실천적 태도(action)가 전제될 때 비로소 관점의 공동구조가 새롭게 열리고 세계에 대한 주체적 해석이 가능해진다.'
+      ],
+      questions: [
+        {
+          stem: '윗글의 \'관점(바라봄)\'과 \'공동구조\'에 대한 이해로 가장 적절한 것은?',
+          answer: 1,
+          options: [
+            '관점의 공동구조는 대상에 대한 주체적 시선 형성과 직결된다.',
+            '관점은 공동구조와 무관하게 완전히 개별적으로만 존재한다.',
+            '풍경의 발견은 관점의 부재를 전제로 성립한다.',
+            '공동구조는 세계의 상황을 은폐하는 역할을 한다.',
+            '고립된 관점만이 새로운 공동구조를 창조한다.'
+          ]
+        },
+        {
+          stem: '윗글의 \'주관의 눈(회화·문학·비평)\'에 대한 이해로 적절하지 않은 것은?',
+          answer: 4,
+          options: [
+            '\'풍경의 눈\'은 주관적 해석을 제한하는 피상적 시선이다.',
+            '문학은 단순한 풍경의 눈을 넘어 주관의 눈으로 해석된다.',
+            '회화, 문학, 비평은 모두 주관의 눈을 매개로 파생된다.',
+            '주관의 눈은 \'있는 그대로의 완벽한 재현\'을 가능하게 한다.',
+            '비평은 미묘한 앞뒷면을 동시에 살피는 주관의 눈을 전제한다.'
+          ]
+        },
+        {
+          stem: '윗글의 \'미묘한 앞뒷면을 동시에 살피려는 시도(태도/action)\'에 관한 추론으로 가장 적절한 것은?',
+          answer: 2,
+          options: [
+            '기존의 지각 방식을 그대로 수용하는 정적인 태도이다.',
+            '불안을 느끼고 앞뒷면을 동시에 파악하려는 실천적 action이다.',
+            '상황을 무시하고 눈에 보이는 풍경만 받아들이는 태도이다.',
+            '주관을 배제한 채 객관적 사실만을 기계적으로 따르는 자세이다.',
+            '풍경의 눈에 종속되어 해석을 포기하는 행동이다.'
+          ]
+        }
+      ]
+    };
+
+    const DEMO_AI_RESULT = {
+      gradeBadge: '독해 정합도 A+ · 조망적 독해 완성',
+      overallSummary: '첫 문장의 핵심 서술어 "감지될 수 있다"와 조건절 "시도가 없다면 ~ 해석하게 될 것이다"를 정확히 기준점으로 고정했습니다. 지문 전체를 [① 관점/공동구조], [② 주관의 눈], [③ 지각(태도)/action]의 3대 축으로 압축하여 1·2·3번 모든 선지를 뼈대 내부에서 완벽히 처리했습니다.',
+      scores: { anchor: 95, framework: 92, option: 94 },
+      comparison: {
+        aiAnchor: '핵심 기준점: "시각적 구도는 풍경 속의 불안을 느끼는 이들에 의해서만 감지될 수 있다." → 서술어 [감지될 수 있다] + 조건부 귀결 [보지 못할 뿐 아니라 ~ 해석하게 될 것이다]로 필자의 핵심 문제의식 고정.',
+        aiFramework: '뼈대 ① 관점(바라봄)과 공동구조 / 뼈대 ② 관점 = 주관의 눈 (회화·문학·비평 파생 및 재현 불가능성) / 뼈대 ③ 지각(태도) = 의심하고 앞뒷면을 살피는 실천적 action.',
+        aiTrap: '원근법·리얼리즘 등의 구체 사례는 "있는 그대로 재현 → 실패·재현 불가능"이라는 뼈대 ②의 귀결로 묶어야 하며, 2번 문제 ④번 선지는 바로 이 지점을 정반대로 뒤집어 함정을 만들었습니다.'
+      },
+      keepList: [
+        '명사 나열에 매몰되지 않고 첫 문장의 서술어("감지될 수 있다")를 기준점으로 삼아 글의 방향을 고정했습니다.',
+        '각 문항의 선지를 볼 때 지문으로 무작정 돌아가지 않고 뼈대 3대 축 중 어디에 속하는지 먼저 분류했습니다.'
+      ],
+      fixList: [
+        '2문단의 "눈 → 파생(풍경·사람·생각·문단 사조)" 연결에서 "있는 그대로 재현 → 실패"의 부정 서술어를 화살표 끝에 명확히 표시해 두면 오답 소거 속도가 더 빨라집니다.',
+        '발문의 핵심어("관점", "주관의 눈", "시도")를 보는 순간 각각 뼈대 ①·②·③ 번호를 먼저 매기고 선지로 내려가세요.'
+      ],
+      masterSheet: {
+        lectureHeader: 'RT독해 조망적 읽기 · 본문 뼈대 → 1·2·3번 문제 선지 연계 분석',
+        anchorSentence: '시각적 구도는 풍경 속의 [불안을 느끼는 이들]에 의해서만 [감지될 수 있다]. 이 미묘한 앞뒷면을 동시에 살피려는 시도가 없다면, 우리는 풍경의 발견이라는 상황을 보지 못할 뿐 아니라 단지 풍경의 [눈]으로 본 문학만을 쓰고 해석하게 될 것이다.',
+        anchorMetaNotes: [
+          { label: '기준점 서술어', text: '감지될 수 있다 / 보지 못할 뿐 아니라 해석하게 될 것이다' },
+          { label: '태도/자세 (Meta)', text: '불안을 느끼고 미묘한 앞뒷면을 동시에 살피려는 시도' },
+          { label: '행동 (Action)', text: '단순 수용이 아닌 의심하고 파악하는 실천적 태도' }
+        ],
+        axes: [
+          { num: 1, title: '1. 관점(바라봄) 공동구조', targetQ: '[문제 1]로 출제!' },
+          { num: 2, title: '2. 관점 = 주관 (회화 - 문학 - 비평)', targetQ: '[문제 2]로 출제!' },
+          { num: 3, title: '3. 지각(태도) - action (의심하자)', targetQ: '[문제 3]로 출제!' }
+        ],
+        keyInsight: '1·2·3번 문제 모두 이 3대 뼈대에서만 출제됨! (아무 문장이나 붙여도 3가지 안에 들어옴)',
+        derivationTree: [
+          { branch: '세계 - 눈 → 파생 : 풍경', detail: '원근법(회화)' },
+          { branch: '세계 - 눈 → 파생 : 사람', detail: '리얼리즘(문학) → 구조적 위계성' },
+          { branch: '세계 - 눈 → 파생 : 생각 · 문단 사조', detail: '(있는 그대로 재현?) → 실패, 재현 불가능' }
+        ],
+        problems: [
+          {
+            qNum: 1,
+            axisNum: 1,
+            stem: '윗글의 \'관점(바라봄)\'과 \'공동구조\'에 대한 이해로 가장 적절한 것은?',
+            mappingBadge: '→ [뼈대 ① : 관점 / 공동구조 관련 문항] — 모든 선지가 뼈대 ①에서 파생됨',
+            options: [
+              { num: '①', text: '관점의 공동구조는 대상에 대한 시선 형성과 직결된다.', verdict: '✓ 정답: 뼈대 ①의 핵심', isCorrect: true, note: '뼈대 ① \'관점-공동구조\' 일치' },
+              { num: '②', text: '관점은 공동구조와 무관하게 완전히 개별적으로만 존재한다.', verdict: '✗ 오답: \'공동구조\' 부정', isCorrect: false },
+              { num: '③', text: '풍경의 발견은 관점의 부재를 전제로 한다.', verdict: '✗ 오답: 관점 필요', isCorrect: false },
+              { num: '④', text: '공동구조는 상황을 은폐하는 역할을 한다.', verdict: '✗ 오답: 상황/구조 왜곡', isCorrect: false },
+              { num: '⑤', text: '고립된 관점만이 새로운 공동구조를 창조한다.', verdict: '✗ 오답: 단독 창조 왜곡', isCorrect: false }
+            ]
+          },
+          {
+            qNum: 2,
+            axisNum: 2,
+            stem: '윗글의 \'주관의 눈(회화·문학·비평)\'에 대한 이해로 적절하지 않은 것은?',
+            mappingBadge: '→ [뼈대 ② : 관점 = 주관(회화-문학-비평) 관련 문항] — 주관적 시선임을 묻는 문항',
+            options: [
+              { num: '①', text: '\'풍경의 눈\'은 주관적 해석을 제한하는 시선이다.', verdict: '✓ 본문 부합', isCorrect: false },
+              { num: '②', text: '문학은 단순한 풍경의 눈을 넘어 주관의 눈으로 해석된다.', verdict: '✓ 본문 부합', isCorrect: false },
+              { num: '③', text: '회화, 문학, 비평은 모두 주관의 눈을 매개로 파생된다.', verdict: '✓ 본문 부합', isCorrect: false },
+              { num: '④', text: '주관의 눈은 \'있는 그대로의 완벽한 재현\'을 가능하게 한다.', verdict: '✗ 정답 오답: \'재현 불가능 / 실패\' 뼈대 ②에 위배!', isCorrect: true, note: '뼈대 ② \'재현 불가능\' 개념과 정면 모순!' },
+              { num: '⑤', text: '비평은 미묘한 앞뒷면을 동시에 살피는 주관의 눈을 전제한다.', verdict: '✓ 본문 부합', isCorrect: false }
+            ]
+          },
+          {
+            qNum: 3,
+            axisNum: 3,
+            stem: '윗글의 \'미묘한 앞뒷면을 동시에 살피려는 시도(태도/action)\'에 관한 추론으로 가장 적절한 것은?',
+            mappingBadge: '→ [뼈대 ③ : 지각(태도) - action (의심하자) 관련 문항] — 태도/자세 및 행동(action)의 중요성',
+            options: [
+              { num: '①', text: '기존의 지각 방식을 그대로 수용하는 정적인 태도이다.', verdict: '✗ 오답: 정적 수용 반대', isCorrect: false },
+              { num: '②', text: '불안을 느끼고 앞뒷면을 동시에 파악하려는 실천적 action이다.', verdict: '✓ 정답: 뼈대 ③ \'의심하자/행동\'과 완벽 일치', isCorrect: true, note: '뼈대 ③ \'지각(태도)-action\' 핵심' },
+              { num: '③', text: '상황을 무시하고 눈에 보이는 풍경만 받아들이는 태도이다.', verdict: '✗ 오답: 수동적 태도 왜곡', isCorrect: false },
+              { num: '④', text: '주관을 배제한 채 객관적 사실만을 기계적으로 따르는 자세이다.', verdict: '✗ 오답: 주관 배제 왜곡', isCorrect: false },
+              { num: '⑤', text: '풍경의 눈에 종속되어 해석을 포기하는 행동이다.', verdict: '✗ 오답: 해석 포기 왜곡', isCorrect: false }
+            ]
+          }
+        ],
+        conclusion: '선지(선택지) 분석을 할 때 엉뚱한 개념을 찾는 게 아니라, 본문에서 정리한 [1. 관점/공동구조], [2. 주관(회화-문학-비평)], [3. 지각(태도)/action]이라는 3가지 뼈대 중 어느 것에 해당하는지 분류하면 1·2·3번 문제가 한눈에 풀림!'
+      }
+    };
+
+    // 런타임 상태
+    let currentMainView = 'studio';
+    let currentRightTab = 'input';
+    let leftSourceMode = 'text';
+    let currentYear = '2027';
+    let currentItem = JSON.parse(JSON.stringify(DEMO_PRACTICE_ITEM));
+    let currentAiResult = JSON.parse(JSON.stringify(DEMO_AI_RESULT));
+
+    // 사용자 선지 분석 상태 (3문항 x 5선지)
+    let userOptionStates = createEmptyOptionStates();
+
+    // 연도별 기출 저장소 (초기값: 임의 데이터 없는 깨끗한 빈 슬롯)
+    let libraryStore = loadLibraryStore();
+    let historyStore = loadHistoryStore();
+    let queuedPdfFiles = [];
+
+    // 타이머 상태
+    let timerPhase = 'read';
+    let timerRunning = false;
+    let readSeconds = 0;
+    let solveSeconds = 0;
+    let timerIntervalId = null;
+
+    // 캔버스 드로잉 상태
+    let canvas, ctx;
+    let isDrawing = false;
+    let penTool = 'highlighter';
+    let penColor = '#14B8A6';
+    let penSize = 10;
+    let pencilOnlyMode = false;
+    let strokeHistory = [];
+    let currentStroke = null;
+    let isCompareSplitMode = false;
+
+    function createEmptyOptionStates() {
+      return [0, 1, 2].map(() => ({
+        selectedAnswer: null,
+        options: [0, 1, 2, 3, 4].map(() => ({
+          mark: '',      // 'O' | 'X' | '△' | ''
+          axis: '',      // '뼈대①' | '뼈대②' | '뼈대③' | '함정'
+          trap: ''
+        }))
+      }));
+    }
+
+    function loadLibraryStore() {
+      try {
+        const raw = localStorage.getItem('leet_rt_library_v3');
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      const init = {};
+      YEARS.forEach(y => {
+        init[y] = Array.from({ length: 10 }, (_, idx) => ({
+          slotIndex: idx + 1,
+          filled: false,
+          data: null
+        }));
+      });
+      return init;
+    }
+
+    function saveLibraryStore() {
+      try {
+        localStorage.setItem('leet_rt_library_v3', JSON.stringify(libraryStore));
+        updateLibraryBadge();
+      } catch (e) {}
+    }
+
+    function loadHistoryStore() {
+      try {
+        const raw = localStorage.getItem('leet_rt_history_v3');
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveHistoryStore() {
+      try {
+        localStorage.setItem('leet_rt_history_v3', JSON.stringify(historyStore));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 2. 초기화 & 이벤트 바인딩
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+
+      initCanvas();
+      renderCurrentPassageToStudio();
+      renderOptionAnalysisCards();
+      renderAiComparisonView(currentAiResult);
+      renderMasterSheet(currentAiResult.masterSheet);
+      renderYearTabs();
+      renderPassageSlots();
+      renderDnaDashboard();
+      updateLibraryBadge();
+      setupPaneResizer();
+      setupClipboardPaste();
+
+      // 샘플 입력값 프리필 (사용자가 바로 수정 가능)
+      document.getElementById('userAnchorInput').value = '시각적 구도는 불안을 느끼는 이들에 의해서만 감지될 수 있다 → 서술어: 감지될 수 있다 / 해석하게 될 것이다';
+      document.getElementById('userAxis1Input').value = '관점(바라봄)과 공동구조';
+      document.getElementById('userAxis2Input').value = '관점 = 주관의 눈 (회화 · 문학 · 비평 파생 및 재현 불가능성)';
+      document.getElementById('userAxis3Input').value = '지각(태도) = 의심하고 앞뒷면을 살피는 실천적 action';
+    });
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-crimson text-white'
+        : type === 'success'
+        ? 'bg-navy text-white border border-tealbright'
+        : 'bg-white text-navy border border-warmborder';
+      el.className = `${colors} px-4 py-2.5 rounded-xl text-xs font-extrabold shadow-lg transition-all transform translate-y-0`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 3. 상단 네비게이션 & 우측 탭 & 50:50 비교 모드
+    // =========================================================================
+    function switchMainView(view) {
+      currentMainView = view;
+      ['studio', 'library', 'dna'].forEach(v => {
+        document.getElementById(`${v}View`).classList.toggle('hidden', v !== view);
+        const btn = document.getElementById(`nav${v.charAt(0).toUpperCase() + v.slice(1)}Btn`);
+        if (v === view) {
+          btn.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs font-extrabold transition-all bg-navy text-white shadow-2xs';
+        } else {
+          btn.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs font-bold text-muted hover:text-navy transition-all flex items-center gap-1.5';
+        }
+      });
+      if (view === 'studio') resizeCanvasToStage();
+      if (view === 'library') renderPassageSlots();
+      if (view === 'dna') renderDnaDashboard();
+    }
+
+    function switchRightTab(tab) {
+      currentRightTab = tab;
+      ['input', 'options', 'compare', 'sheet'].forEach(t => {
+        document.getElementById(`rightTab_${t}`).classList.toggle('hidden', t !== tab);
+      });
+
+      const tabButtons = {
+        input: 'rTabInputBtn',
+        options: 'rTabOptionsBtn',
+        compare: 'rTabCompareBtn',
+        sheet: 'rTabSheetBtn'
+      };
+
+      Object.entries(tabButtons).forEach(([key, btnId]) => {
+        const btn = document.getElementById(btnId);
+        if (key === tab) {
+          btn.className = 'right-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-navy text-white shadow-2xs';
+        } else if (key === 'sheet') {
+          btn.className = 'right-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold text-crimson hover:bg-crimson-soft/60';
+        } else {
+          btn.className = 'right-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold text-muted hover:text-navy';
+        }
+      });
+    }
+
+    function toggleCompareSplitMode() {
+      isCompareSplitMode = !isCompareSplitMode;
+      const left = document.getElementById('leftStudioPane');
+      const btn = document.getElementById('compareModeBtn');
+      if (isCompareSplitMode) {
+        left.style.width = '50%';
+        switchRightTab('compare');
+        btn.classList.add('bg-teal-soft', 'border-tealcore');
+        showToast('좌측 필기 지문과 우측 1:1 비교표를 50:50 비율로 맞췄습니다.');
+      } else {
+        left.style.width = '';
+        btn.classList.remove('bg-teal-soft', 'border-tealcore');
+      }
+      setTimeout(resizeCanvasToStage, 60);
+    }
+
+    function setupPaneResizer() {
+      const resizer = document.getElementById('paneResizer');
+      const leftPane = document.getElementById('leftStudioPane');
+      let dragging = false;
+
+      resizer.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        resizer.setPointerCapture(e.pointerId);
+      });
+      resizer.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const containerRect = document.getElementById('studioView').getBoundingClientRect();
+        const percent = ((e.clientX - containerRect.left) / containerRect.width) * 100;
+        if (percent >= 30 && percent <= 70) {
+          leftPane.style.width = `${percent}%`;
+          resizeCanvasToStage();
+        }
+      });
+      resizer.addEventListener('pointerup', () => {
+        dragging = false;
+      });
+    }
+
+    // =========================================================================
+    // 4. 타이머 로직 (독해 / 풀이 분리)
+    // =========================================================================
+    function formatSec(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function setTimerPhase(phase) {
+      timerPhase = phase;
+      const rBtn = document.getElementById('timerReadPhaseBtn');
+      const sBtn = document.getElementById('timerSolvePhaseBtn');
+      if (phase === 'read') {
+        rBtn.className = 'px-2 py-1 rounded-lg text-[11px] font-extrabold bg-tealcore text-white transition-colors';
+        sBtn.className = 'px-2 py-1 rounded-lg text-[11px] font-bold text-muted hover:text-navy transition-colors';
+      } else {
+        rBtn.className = 'px-2 py-1 rounded-lg text-[11px] font-bold text-muted hover:text-navy transition-colors';
+        sBtn.className = 'px-2 py-1 rounded-lg text-[11px] font-extrabold bg-crimson text-white transition-colors';
+      }
+      if (!timerRunning) toggleTimerRunning();
+    }
+
+    function toggleTimerRunning() {
+      timerRunning = !timerRunning;
+      const btn = document.getElementById('timerToggleBtn');
+      btn.textContent = timerRunning ? '❚❚' : '▶';
+      if (timerRunning && !timerIntervalId) {
+        timerIntervalId = setInterval(() => {
+          if (!timerRunning) return;
+          if (timerPhase === 'read') {
+            readSeconds++;
+            document.getElementById('readTimeDisplay').textContent = formatSec(readSeconds);
+          } else {
+            solveSeconds++;
+            document.getElementById('solveTimeDisplay').textContent = formatSec(solveSeconds);
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimers() {
+      timerRunning = false;
+      readSeconds = 0;
+      solveSeconds = 0;
+      document.getElementById('timerToggleBtn').textContent = '▶';
+      document.getElementById('readTimeDisplay').textContent = '00:00';
+      document.getElementById('solveTimeDisplay').textContent = '00:00';
+    }
+
+    // =========================================================================
+    // 5. 좌측 애플펜슬 필기 캔버스 & 사진 업로드/붙여넣기
+    // =========================================================================
+    function initCanvas() {
+      canvas = document.getElementById('drawingCanvas');
+      ctx = canvas.getContext('2d');
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (pencilOnlyMode && e.pointerType !== 'pen') return;
+        isDrawing = true;
+        const pos = getCanvasPos(e);
+        currentStroke = {
+          tool: penTool,
+          color: penColor,
+          size: penSize,
+          points: [pos]
+        };
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!isDrawing || !currentStroke) return;
+        if (pencilOnlyMode && e.pointerType !== 'pen') return;
+        const pos = getCanvasPos(e);
+        currentStroke.points.push(pos);
+        redrawAllStrokes();
+        drawSingleStroke(currentStroke);
+      });
+
+      const endStroke = () => {
+        if (!isDrawing) return;
+        isDrawing = false;
+        if (currentStroke && currentStroke.points.length > 0) {
+          strokeHistory.push(currentStroke);
+        }
+        currentStroke = null;
+        redrawAllStrokes();
+      };
+
+      canvas.addEventListener('pointerup', endStroke);
+      canvas.addEventListener('pointercancel', endStroke);
+      window.addEventListener('resize', resizeCanvasToStage);
+    }
+
+    function getCanvasPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+    }
+
+    function resizeCanvasToStage() {
+      const stage = document.getElementById('annotatableStage');
+      if (!stage || !canvas) return;
+      const w = stage.offsetWidth;
+      const h = stage.offsetHeight;
+      if (w > 0 && h > 0) {
+        canvas.width = w;
+        canvas.height = h;
+        redrawAllStrokes();
+      }
+    }
+
+    function drawSingleStroke(s) {
+      if (!s || s.points.length === 0) return;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (s.tool === 'eraser') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.lineWidth = s.size * 2;
+        ctx.strokeStyle = 'rgba(0,0,0,1)';
+      } else if (s.tool === 'highlighter') {
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.globalAlpha = 0.34;
+        ctx.lineWidth = s.size * 1.8;
+        ctx.strokeStyle = s.color;
+      } else {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 0.95;
+        ctx.lineWidth = Math.max(2, s.size * 0.32);
+        ctx.strokeStyle = s.color;
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(s.points[0].x, s.points[0].y);
+      for (let i = 1; i < s.points.length; i++) {
+        ctx.lineTo(s.points[i].x, s.points[i].y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function redrawAllStrokes() {
+      if (!ctx || !canvas) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      strokeHistory.forEach(drawSingleStroke);
+    }
+
+    function setPenTool(tool) {
+      penTool = tool;
+      ['highlighter', 'pen', 'eraser'].forEach(t => {
+        const btn = document.getElementById(`tool${t.charAt(0).toUpperCase() + t.slice(1)}Btn`);
+        if (t === tool) {
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-teal-soft text-navy border border-tealcore';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-navy';
+        }
+      });
+    }
+
+    function setPenColor(hex) {
+      penColor = hex;
+      if (penTool === 'eraser') setPenTool('highlighter');
+      document.querySelectorAll('.color-swatch').forEach(btn => {
+        if (btn.dataset.color === hex) {
+          btn.classList.add('ring-2', 'ring-offset-1', 'ring-navy');
+        } else {
+          btn.classList.remove('ring-2', 'ring-offset-1', 'ring-navy');
+        }
+      });
+    }
+
+    function setPenSize(sz) {
+      penSize = sz;
+      const map = { 3: 'sizeSBtn', 10: 'sizeMBtn', 20: 'sizeLBtn' };
+      Object.entries(map).forEach(([val, id]) => {
+        const btn = document.getElementById(id);
+        if (Number(val) === sz) {
+          btn.className = 'size-btn w-6 h-6 rounded-md text-[11px] font-extrabold bg-navy text-white';
+        } else {
+          btn.className = 'size-btn w-6 h-6 rounded-md text-[11px] font-bold bg-paper text-navy';
+        }
+      });
+    }
+
+    function undoCanvas() {
+      strokeHistory.pop();
+      redrawAllStrokes();
+    }
+
+    function clearCanvas() {
+      strokeHistory = [];
+      redrawAllStrokes();
+      showToast('필기 레이어를 초기화했습니다.');
+    }
+
+    function togglePencilOnlyMode() {
+      pencilOnlyMode = !pencilOnlyMode;
+      const btn = document.getElementById('pencilOnlyBtn');
+      if (pencilOnlyMode) {
+        canvas.style.touchAction = 'pan-y';
+        btn.className = 'px-2 py-1 rounded-md bg-tealcore text-[11px] font-extrabold text-white';
+        btn.textContent = '✏️ 펜전용 ON';
+        showToast('애플펜슬 전용 모드 ON: 손가락으로는 스크롤하고 펜으로만 필기합니다.');
+      } else {
+        canvas.style.touchAction = 'none';
+        btn.className = 'px-2 py-1 rounded-md bg-paper text-[11px] font-bold text-muted';
+        btn.textContent = '✏️ 펜전용 OFF';
+      }
+    }
+
+    function setLeftSourceMode(mode) {
+      leftSourceMode = mode;
+      const textLayer = document.getElementById('passageTextLayer');
+      const imgLayer = document.getElementById('imageUploadLayer');
+      const tBtn = document.getElementById('sourceModeTextBtn');
+      const iBtn = document.getElementById('sourceModeImageBtn');
+
+      if (mode === 'text') {
+        textLayer.classList.remove('hidden');
+        imgLayer.classList.add('hidden');
+        tBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-navy text-white transition-all';
+        iBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-navy transition-all';
+      } else {
+        textLayer.classList.add('hidden');
+        imgLayer.classList.remove('hidden');
+        tBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-navy transition-all';
+        iBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-crimson text-white transition-all';
+      }
+      setTimeout(resizeCanvasToStage, 40);
+    }
+
+    function handlePhotoFileSelect(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      loadPhotoBlob(file);
+    }
+
+    function loadPhotoBlob(blob) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = document.getElementById('uploadedPhotoImg');
+        img.onload = () => {
+          document.getElementById('imageDropPrompt').classList.add('hidden');
+          document.getElementById('uploadedImageWrapper').classList.remove('hidden');
+          resizeCanvasToStage();
+          showToast('지문 이미지가 로드되었습니다. 위에서 바로 형광펜 필기도 가능합니다.', 'success');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(blob);
+    }
+
+    function resetUploadedPhoto() {
+      document.getElementById('uploadedPhotoImg').src = '';
+      document.getElementById('uploadedImageWrapper').classList.add('hidden');
+      document.getElementById('imageDropPrompt').classList.remove('hidden');
+      resizeCanvasToStage();
+    }
+
+    function setupClipboardPaste() {
+      window.addEventListener('paste', (e) => {
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        for (const item of items) {
+          if (item.type.startsWith('image/')) {
+            const blob = item.getAsFile();
+            if (blob) {
+              setLeftSourceMode('image');
+              loadPhotoBlob(blob);
+            }
+            break;
+          }
+        }
+      });
+    }
+
+    async function pasteClipboardImage() {
+      try {
+        const items = await navigator.clipboard.read();
+        for (const item of items) {
+          const imgType = item.types.find(t => t.startsWith('image/'));
+          if (imgType) {
+            const blob = await item.getType(imgType);
+            setLeftSourceMode('image');
+            loadPhotoBlob(blob);
+            return;
+          }
+        }
+        showToast('클립보드에 복사된 이미지가 없습니다.', 'error');
+      } catch (err) {
+        showToast('키보드 Cmd+V (또는 Ctrl+V)로 바로 붙여넣기 하실 수 있습니다.');
+      }
+    }
+
+    // =========================================================================
+    // 6. 지문 및 3문항 선지분석 UI 렌더링
+    // =========================================================================
+    function renderCurrentPassageToStudio() {
+      document.getElementById('activePassageSubtitle').textContent = `${currentItem.tag} ${currentItem.title}`;
+      document.getElementById('passageBadgeTag').textContent = currentItem.tag;
+      document.getElementById('passageFieldTag').textContent = currentItem.field;
+      document.getElementById('passageMainTitle').textContent = currentItem.title;
+
+      const container = document.getElementById('passageParagraphsContainer');
+      container.innerHTML = currentItem.paragraphs.map((p, idx) => `
+        <p class="relative pl-6">
+          <span class="absolute left-0 top-1 text-[11px] font-extrabold text-tealcore bg-teal-soft px-1.5 py-0.5 rounded">${idx + 1}</span>
+          <span>${escapeHtml(p)}</span>
+        </p>
+      `).join('');
+
+      setTimeout(resizeCanvasToStage, 50);
+    }
+
+    function renderOptionAnalysisCards() {
+      const container = document.getElementById('questionsContainer');
+      const circleNums = ['①', '②', '③', '④', '⑤'];
+
+      container.innerHTML = currentItem.questions.map((q, qIdx) => {
+        const qState = userOptionStates[qIdx];
+        const optionsHtml = q.options.map((optText, oIdx) => {
+          const oState = qState.options[oIdx];
+          const isPickedAns = qState.selectedAnswer === (oIdx + 1);
+
+          return `
+            <div class="p-2.5 rounded-xl border ${isPickedAns ? 'border-crimson bg-crimson-soft/25' : 'border-warmborder bg-ivory/40'} space-y-2">
+              <div class="flex items-start gap-2">
+                <button type="button" onclick="toggleSelectQuestionAnswer(${qIdx}, ${oIdx + 1})" class="shrink-0 w-6 h-6 rounded-full text-xs font-extrabold flex items-center justify-center transition-colors ${isPickedAns ? 'bg-crimson text-white' : 'bg-white border border-warmborder text-navy hover:bg-teal-soft'}">
+                  ${circleNums[oIdx]}
+                </button>
+                <p class="text-xs text-navy leading-relaxed flex-1 pt-0.5">${escapeHtml(optText)}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 pl-8">
+                <!-- O / X / △ 판정 버튼 -->
+                <div class="flex items-center bg-white rounded-lg border border-warmborder p-0.5">
+                  ${['O', 'X', '△'].map(mark => `
+                    <button type="button" onclick="setOptionMark(${qIdx}, ${oIdx}, '${mark}')" class="px-2 py-0.5 rounded text-[11px] font-extrabold ${oState.mark === mark ? (mark === 'O' ? 'bg-tealcore text-white' : mark === 'X' ? 'bg-crimson text-white' : 'bg-amber-500 text-white') : 'text-muted hover:text-navy'}">
+                      ${mark}
+                    </button>
+                  `).join('')}
+                </div>
+
+                <!-- 뼈대 축 연결 선택 -->
+                <select onchange="setOptionAxis(${qIdx}, ${oIdx}, this.value)" class="rounded-lg border border-warmborder bg-white px-2 py-1 text-[11px] font-bold text-navy focus:outline-none">
+                  <option value="" ${oState.axis === '' ? 'selected' : ''}>뼈대 축 연결...</option>
+                  <option value="뼈대 ①" ${oState.axis === '뼈대 ①' ? 'selected' : ''}>뼈대 ① (관점·기준)</option>
+                  <option value="뼈대 ②" ${oState.axis === '뼈대 ②' ? 'selected' : ''}>뼈대 ② (핵심 전개)</option>
+                  <option value="뼈대 ③" ${oState.axis === '뼈대 ③' ? 'selected' : ''}>뼈대 ③ (태도·action)</option>
+                  <option value="뼈대 이탈" ${oState.axis === '뼈대 이탈' ? 'selected' : ''}>뼈대 이탈/외부 개념</option>
+                </select>
+
+                <!-- 오답 함정 태그 -->
+                <select onchange="setOptionTrap(${qIdx}, ${oIdx}, this.value)" class="rounded-lg border border-warmborder bg-white px-2 py-1 text-[11px] font-medium text-muted focus:outline-none">
+                  <option value="" ${oState.trap === '' ? 'selected' : ''}>근거/함정 태그...</option>
+                  ${TRAP_TAGS.map(tag => `<option value="${tag}" ${oState.trap === tag ? 'selected' : ''}>${tag}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white rounded-2xl border border-warmborder p-4 space-y-3 shadow-2xs">
+            <div class="flex items-start justify-between gap-2">
+              <div class="text-xs sm:text-sm font-extrabold text-navy leading-snug">
+                <span class="text-crimson mr-1">[문제 ${qIdx + 1}]</span>
+                ${escapeHtml(q.stem)}
+              </div>
+              <span class="shrink-0 px-2 py-0.5 rounded-md bg-paper text-[11px] font-bold text-navy">
+                내 답: ${qState.selectedAnswer ? circleNums[qState.selectedAnswer - 1] : '미선택'}
+              </span>
+            </div>
+            <div class="space-y-2">
+              ${optionsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleSelectQuestionAnswer(qIdx, ansNum) {
+      userOptionStates[qIdx].selectedAnswer = userOptionStates[qIdx].selectedAnswer === ansNum ? null : ansNum;
+      renderOptionAnalysisCards();
+    }
+
+    function setOptionMark(qIdx, oIdx, mark) {
+      const cur = userOptionStates[qIdx].options[oIdx].mark;
+      userOptionStates[qIdx].options[oIdx].mark = cur === mark ? '' : mark;
+      renderOptionAnalysisCards();
+    }
+
+    function setOptionAxis(qIdx, oIdx, axis) {
+      userOptionStates[qIdx].options[oIdx].axis = axis;
+    }
+
+    function setOptionTrap(qIdx, oIdx, trap) {
+      userOptionStates[qIdx].options[oIdx].trap = trap;
+    }
+
+    // =========================================================================
+    // 7. 1:1 비교 리포트 & 조망적 뼈대-선지 연계 마스터 시트 렌더링
+    // =========================================================================
+    function loadSampleAiAnalysis() {
+      currentAiResult = JSON.parse(JSON.stringify(DEMO_AI_RESULT));
+      renderAiComparisonView(currentAiResult);
+      renderMasterSheet(currentAiResult.masterSheet);
+      switchRightTab('sheet');
+      showToast('예시 RT독해 판독 및 뼈대-선지 연계 시트를 표시했습니다.', 'success');
+    }
+
+    function renderAiComparisonView(res) {
+      if (!res) return;
+      document.getElementById('compareEmptyNotice').classList.add('hidden');
+      document.getElementById('compareContentArea').classList.remove('hidden');
+
+      document.getElementById('aiGradeBadge').textContent = res.gradeBadge || 'RT독해 판독 완료';
+      document.getElementById('aiOverallSummary').textContent = res.overallSummary || '';
+      document.getElementById('scoreAnchorVal').textContent = `${res.scores?.anchor ?? 90}점`;
+      document.getElementById('scoreFrameworkVal').textContent = `${res.scores?.framework ?? 88}점`;
+      document.getElementById('scoreOptionVal').textContent = `${res.scores?.option ?? 90}점`;
+
+      const uAnchor = document.getElementById('userAnchorInput').value.trim() || '(직접 입력한 기준점 없음)';
+      const uAxes = [
+        document.getElementById('userAxis1Input').value.trim(),
+        document.getElementById('userAxis2Input').value.trim(),
+        document.getElementById('userAxis3Input').value.trim()
+      ].filter(Boolean).join(' / ') || '(직접 입력한 뼈대 없음)';
+      const uMemo = document.getElementById('userMemoInput').value.trim() || '(입력 메모 없음)';
+
+      document.getElementById('cmpUserAnchor').textContent = uAnchor;
+      document.getElementById('cmpAiAnchor').textContent = res.comparison?.aiAnchor || '';
+      document.getElementById('cmpUserFramework').textContent = uAxes;
+      document.getElementById('cmpAiFramework').textContent = res.comparison?.aiFramework || '';
+      document.getElementById('cmpUserMemo').textContent = uMemo;
+      document.getElementById('cmpAiTrap').textContent = res.comparison?.aiTrap || '';
+
+      document.getElementById('aiKeepList').innerHTML = (res.keepList || []).map(item => `<li>${escapeHtml(item)}</li>`).join('');
+      document.getElementById('aiFixList').innerHTML = (res.fixList || []).map(item => `<li>${escapeHtml(item)}</li>`).join('');
+    }
+
+    function renderMasterSheet(sheet) {
+      if (!sheet) return;
+      const container = document.getElementById('masterSheetContainer');
+
+      const metaBadgesHtml = (sheet.anchorMetaNotes || []).map(m => `
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-paper border border-warmborder text-[11px]">
+          <span class="font-extrabold text-crimson">${escapeHtml(m.label)}:</span>
+          <span class="font-medium text-navy">${escapeHtml(m.text)}</span>
+        </div>
+      `).join('');
+
+      const axesHtml = (sheet.axes || []).map(ax => {
+        const cls = ax.num === 1 ? 'axis-1' : ax.num === 2 ? 'axis-2' : 'axis-3';
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border ${cls}">
+            <span class="text-xs font-extrabold">${escapeHtml(ax.title)}</span>
+            <span class="text-[11px] font-extrabold">→ ${escapeHtml(ax.targetQ)}</span>
+          </div>
+        `;
+      }).join('');
+
+      const treeHtml = (sheet.derivationTree || []).map(node => `
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-bold text-navy">${escapeHtml(node.branch)}</span>
+          <span class="text-tealcore font-extrabold">→</span>
+          <span class="px-2 py-0.5 rounded bg-paper text-crimson-dark font-bold">${escapeHtml(node.detail)}</span>
+        </div>
+      `).join('');
+
+      const problemsHtml = (sheet.problems || []).map(prob => {
+        const railCls = prob.axisNum === 1 ? 'rail-1' : prob.axisNum === 2 ? 'rail-2' : 'rail-3';
+        const badgeCls = prob.axisNum === 1 ? 'text-tealcore' : prob.axisNum === 2 ? 'text-crimson' : 'text-slateblue';
+
+        const optsHtml = (prob.options || []).map(opt => `
+          <div class="flex flex-wrap items-baseline justify-between gap-2 py-1 px-2 rounded-lg ${opt.isCorrect ? 'bg-amber-100/80 border border-amber-300' : ''}">
+            <div class="text-xs text-navy">
+              <span class="font-extrabold mr-1">${escapeHtml(opt.num)}</span>
+              <span>${escapeHtml(opt.text)}</span>
+              <span class="ml-1.5 font-extrabold ${opt.isCorrect ? 'text-crimson' : 'text-muted'}">(${escapeHtml(opt.verdict)})</span>
+            </div>
+            ${opt.note ? `<span class="text-[11px] font-extrabold text-crimson-dark bg-white px-2 py-0.5 rounded border border-crimson/30">← ${escapeHtml(opt.note)}</span>` : ''}
+          </div>
+        `).join('');
+
+        return `
+          <div class="${railCls} pl-3.5 py-1 space-y-2">
+            <div>
+              <div class="text-xs sm:text-sm font-extrabold text-navy">
+                <span class="text-crimson mr-1">[문제 ${prob.qNum}]</span>
+                ${escapeHtml(prob.stem)}
+              </div>
+              <div class="text-[11px] font-extrabold ${badgeCls} mt-0.5">
+                ${escapeHtml(prob.mappingBadge)}
+              </div>
+            </div>
+            <div class="space-y-1">
+              ${optsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <!-- 시트 헤더 -->
+        <div class="border-b-2 border-navy pb-3 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base sm:text-lg font-extrabold text-navy">${escapeHtml(sheet.lectureHeader)}</h3>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-200/80 text-navy text-xs font-extrabold">
+              ★ [본문 뼈대 → 1·2·3번 문제 선지 연계 분석]
+            </span>
+          </div>
+        </div>
+
+        <!-- 섹션 1: [본문 및 뼈대 분석 (Framework)] -->
+        <div class="space-y-3">
+          <h4 class="text-sm font-extrabold text-navy">[본문 및 뼈대 분석 (Framework)]</h4>
+
+          <!-- 기준점 핵심 문장 박스 -->
+          <div class="bg-white border-2 border-navy/80 rounded-xl p-3.5 space-y-2.5 shadow-2xs">
+            <p class="text-xs sm:text-sm font-bold text-navy leading-relaxed">
+              "${escapeHtml(sheet.anchorSentence)}"
+            </p>
+            <div class="flex flex-wrap gap-1.5">
+              ${metaBadgesHtml}
+            </div>
+          </div>
+
+          <!-- 뼈대 3대 축 + 우측 핵심 깨달음 콜아웃 -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+            <div class="md:col-span-8 space-y-2">
+              <div class="text-xs font-extrabold text-crimson">뼈대 3대 축 (모든 문항의 출제 원천)</div>
+              ${axesHtml}
+            </div>
+            <div class="md:col-span-4 bg-amber-50 border border-amber-300 rounded-xl p-3.5 flex flex-col justify-center gap-1.5">
+              <div class="text-xs font-extrabold text-navy">💡 [핵심 깨달음]</div>
+              <p class="text-xs text-navy leading-relaxed font-semibold">${escapeHtml(sheet.keyInsight)}</p>
+            </div>
+          </div>
+
+          <!-- 개념 파생 트리 -->
+          <div class="bg-white/90 border border-warmborder rounded-xl p-3.5 space-y-1.5">
+            <div class="text-[11px] font-extrabold text-muted">개념 파생 구조 트리</div>
+            ${treeHtml}
+          </div>
+        </div>
+
+        <!-- 섹션 2: [Problem & Option Analysis] -->
+        <div class="space-y-4 pt-2 border-t border-warmborder">
+          <h4 class="text-sm font-extrabold text-navy">[Problem & Option Analysis]</h4>
+          <div class="space-y-4">
+            ${problemsHtml}
+          </div>
+        </div>
+
+        <!-- 하단 노란 형광펜 결론 배너 -->
+        <div class="bg-amber-200/80 border border-amber-400 rounded-xl p-3.5 text-xs sm:text-sm font-extrabold text-navy leading-relaxed">
+          ★ 결론: ${escapeHtml(sheet.conclusion)}
+        </div>
+      `;
+    }
+
+    function openFullscreenSheetModal() {
+      const sheetHtml = document.getElementById('masterSheetContainer').innerHTML;
+      document.getElementById('fullscreenSheetBody').innerHTML = `<div class="sheet-paper rounded-2xl p-6 sm:p-8 space-y-6">${sheetHtml}</div>`;
+      document.getElementById('fullscreenSheetModal').classList.remove('hidden');
+    }
+
+    function printMasterSheet() {
+      const sheetHtml = document.getElementById('masterSheetContainer').innerHTML;
+      const printArea = document.getElementById('printArea');
+      printArea.innerHTML = `<div style="padding: 24px; font-family: Pretendard, sans-serif;">${sheetHtml}</div>`;
+      window.print();
+    }
+
+    // =========================================================================
+    // 8. Gemini AI 판독 제출 (멀티모달 필기 캔버스 + 사고 기록 + 3문항 선지분석)
+    // =========================================================================
+    function getCompositeCanvasBase64() {
+      try {
+        const tempCanvas = document.createElement('canvas');
+        const w = Math.max(600, canvas.width || 700);
+        const h = Math.max(400, canvas.height || 600);
+        tempCanvas.width = w;
+        tempCanvas.height = h;
+        const tCtx = tempCanvas.getContext('2d');
+        tCtx.fillStyle = '#FFFFFF';
+        tCtx.fillRect(0, 0, w, h);
+
+        if (leftSourceMode === 'image') {
+          const img = document.getElementById('uploadedPhotoImg');
+          if (img && img.src && !img.classList.contains('hidden')) {
+            tCtx.drawImage(img, 0, 0, w, h);
+          }
+        } else {
+          // 지문 텍스트 요약 렌더링 후 필기 오버레이 합성
+          tCtx.fillStyle = '#0A4F57';
+          tCtx.font = 'bold 16px Pretendard, sans-serif';
+          tCtx.fillText(currentItem.title, 24, 36);
+          tCtx.font = '13px Pretendard, sans-serif';
+          let y = 66;
+          currentItem.paragraphs.forEach((p, idx) => {
+            const snippet = `[${idx + 1}] ${p.slice(0, 95)}...`;
+            tCtx.fillText(snippet, 24, y);
+            y += 28;
+          });
+        }
+        tCtx.drawImage(canvas, 0, 0, w, h);
+        return tempCanvas.toDataURL('image/png').split(',')[1];
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function callGeminiWithBackoff(payload, retries = 3) {
+      const customKey = localStorage.getItem('leet_rt_custom_api_key') || '';
+      const apiKey = customKey; // 기본 환경에서는 빈 문자열 "" 유지 (Canvas 런타임 자동 주입)
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          return await response.json();
+        } catch (err) {
+          if (attempt === retries) throw err;
+          await new Promise(r => setTimeout(r, Math.pow(2, attempt) * 1000));
+        }
+      }
+    }
+
+    async function submitToAiCoach() {
+      const btn = document.getElementById('headerSubmitAiBtn');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '⏳ AI 판독 중...';
+
+      const userAnchor = document.getElementById('userAnchorInput').value.trim();
+      const userAxes = [
+        document.getElementById('userAxis1Input').value.trim(),
+        document.getElementById('userAxis2Input').value.trim(),
+        document.getElementById('userAxis3Input').value.trim()
+      ];
+      const userMemo = document.getElementById('userMemoInput').value.trim();
+      const compositeBase64 = getCompositeCanvasBase64();
+
+      const promptText = `
+당신은 LEET(법학적성시험) 언어이해 'RT독해(기준점 서술어 포착 · 본문 뼈대 3대 축 · 조망적 읽기)' 최고 전문가입니다.
+학생이 제출한 지문, 필기 이미지, 학생의 기준점·뼈대 기록, 그리고 3문항 선지 분석을 정밀하게 판독하여 다음 시험에서 완벽한 독해를 할 수 있도록 코칭 리포트와 '본문 뼈대 → 1·2·3번 문제 선지 연계 분석 시트'를 JSON으로 생성하세요.
+
+[지문 제목]: ${currentItem.title}
+[지문 본문]:
+${currentItem.paragraphs.map((p, i) => `(${i + 1}) ${p}`).join('\n')}
+
+[3문항 원문]:
+${currentItem.questions.map((q, i) => `[문제 ${i + 1}] ${q.stem}\n${q.options.map((o, j) => `  ${j + 1}) ${o}`).join('\n')}`).join('\n\n')}
+
+[학생의 사고 기록]:
+- 기준점(서술어): ${userAnchor || '미입력'}
+- 뼈대 1축: ${userAxes[0] || '미입력'}
+- 뼈대 2축: ${userAxes[1] || '미입력'}
+- 뼈대 3축: ${userAxes[2] || '미입력'}
+- 메모: ${userMemo || '미입력'}
+- 3문항 선지분석 상태: ${JSON.stringify(userOptionStates)}
+`;
+
+      const parts = [{ text: promptText }];
+      if (compositeBase64) {
+        parts.push({
+          inlineData: {
+            mimeType: 'image/png',
+            data: compositeBase64
+          }
+        });
+      }
+
+      const payload = {
+        contents: [{ role: 'user', parts }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              gradeBadge: { type: 'STRING' },
+              overallSummary: { type: 'STRING' },
+              scores: {
+                type: 'OBJECT',
+                properties: {
+                  anchor: { type: 'NUMBER' },
+                  framework: { type: 'NUMBER' },
+                  option: { type: 'NUMBER' }
+                },
+                required: ['anchor', 'framework', 'option']
+              },
+              comparison: {
+                type: 'OBJECT',
+                properties: {
+                  aiAnchor: { type: 'STRING' },
+                  aiFramework: { type: 'STRING' },
+                  aiTrap: { type: 'STRING' }
+                },
+                required: ['aiAnchor', 'aiFramework', 'aiTrap']
+              },
+              keepList: { type: 'ARRAY', items: { type: 'STRING' } },
+              fixList: { type: 'ARRAY', items: { type: 'STRING' } },
+              masterSheet: {
+                type: 'OBJECT',
+                properties: {
+                  lectureHeader: { type: 'STRING' },
+                  anchorSentence: { type: 'STRING' },
+                  anchorMetaNotes: {
+                    type: 'ARRAY',
+                    items: {
+                      type: 'OBJECT',
+                      properties: {
+                        label: { type: 'STRING' },
+                        text: { type: 'STRING' }
+                      },
+                      required: ['label', 'text']
+                    }
+                  },
+                  axes: {
+                    type: 'ARRAY',
+                    items: {
+                      type: 'OBJECT',
+                      properties: {
+                        num: { type: 'NUMBER' },
+                        title: { type: 'STRING' },
+                        targetQ: { type: 'STRING' }
+                      },
+                      required: ['num', 'title', 'targetQ']
+                    }
+                  },
+                  keyInsight: { type: 'STRING' },
+                  derivationTree: {
+                    type: 'ARRAY',
+                    items: {
+                      type: 'OBJECT',
+                      properties: {
+                        branch: { type: 'STRING' },
+                        detail: { type: 'STRING' }
+                      },
+                      required: ['branch', 'detail']
+                    }
+                  },
+                  problems: {
+                    type: 'ARRAY',
+                    items: {
+                      type: 'OBJECT',
+                      properties: {
+                        qNum: { type: 'NUMBER' },
+                        axisNum: { type: 'NUMBER' },
+                        stem: { type: 'STRING' },
+                        mappingBadge: { type: 'STRING' },
+                        options: {
+                          type: 'ARRAY',
+                          items: {
+                            type: 'OBJECT',
+                            properties: {
+                              num: { type: 'STRING' },
+                              text: { type: 'STRING' },
+                              verdict: { type: 'STRING' },
+                              isCorrect: { type: 'BOOLEAN' },
+                              note: { type: 'STRING' }
+                            },
+                            required: ['num', 'text', 'verdict', 'isCorrect']
+                          }
+                        }
+                      },
+                      required: ['qNum', 'axisNum', 'stem', 'mappingBadge', 'options']
+                    }
+                  },
+                  conclusion: { type: 'STRING' }
+                },
+                required: ['lectureHeader', 'anchorSentence', 'anchorMetaNotes', 'axes', 'keyInsight', 'derivationTree', 'problems', 'conclusion']
+              }
+            },
+            required: ['gradeBadge', 'overallSummary', 'scores', 'comparison', 'keepList', 'fixList', 'masterSheet']
+          }
+        }
+      };
+
+      try {
+        const result = await callGeminiWithBackoff(payload);
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('응답 데이터 비어 있음');
+
+        const parsed = JSON.parse(rawText);
+        currentAiResult = parsed;
+        renderAiComparisonView(parsed);
+        renderMasterSheet(parsed.masterSheet);
+
+        // 누적 아카이브 저장
+        historyStore.unshift({
+          id: Date.now(),
+          date: new Date().toLocaleDateString('ko-KR'),
+          tag: currentItem.tag,
+          title: currentItem.title,
+          item: JSON.parse(JSON.stringify(currentItem)),
+          aiResult: parsed
+        });
+        saveHistoryStore();
+
+        switchRightTab('compare');
+        showToast('AI 판독 리포트와 뼈대-선지 연계 시트가 완성되었습니다!', 'success');
+      } catch (err) {
+        showToast('AI 판독 요청 중 일시적 오류가 발생했습니다. 설정에서 API 키를 확인하거나 다시 시도해 주세요.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    // =========================================================================
+    // 9. 2027~2008(예비) 기출 라이브러리 & 통시험지 PDF 일괄 분할 추출
+    // =========================================================================
+    function updateLibraryBadge() {
+      let totalFilled = 0;
+      YEARS.forEach(y => {
+        (libraryStore[y] || []).forEach(slot => {
+          if (slot.filled) totalFilled++;
+        });
+      });
+      document.getElementById('libraryCountBadge').textContent = totalFilled;
+    }
+
+    function renderYearTabs() {
+      const container = document.getElementById('yearTabsContainer');
+      container.innerHTML = YEARS.map(y => {
+        const filledCount = (libraryStore[y] || []).filter(s => s.filled).length;
+        const active = y === currentYear;
+        return `
+          <button onclick="selectLibraryYear('${y}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 ${active ? 'bg-navy text-white shadow-2xs' : 'bg-white text-muted hover:text-navy border border-warmborder'}">
+            <span>${y}</span>
+            ${filledCount > 0 ? `<span class="px-1.5 rounded-full text-[10px] ${active ? 'bg-crimson text-white' : 'bg-teal-soft text-navy'}">${filledCount}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectLibraryYear(year) {
+      currentYear = year;
+      renderYearTabs();
+      renderPassageSlots();
+    }
+
+    function addPassageSlotToCurrentYear() {
+      const list = libraryStore[currentYear];
+      list.push({ slotIndex: list.length + 1, filled: false, data: null });
+      saveLibraryStore();
+      renderPassageSlots();
+    }
+
+    function renderPassageSlots() {
+      const grid = document.getElementById('passageSlotsGrid');
+      const slots = libraryStore[currentYear] || [];
+
+      grid.innerHTML = slots.map((slot, idx) => {
+        const label = `지문 ${String(slot.slotIndex).padStart(2, '0')}`;
+        if (slot.filled && slot.data) {
+          return `
+            <div class="bg-white rounded-2xl border border-tealcore/50 p-4 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-md transition-shadow">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="px-2 py-0.5 rounded-md bg-teal-soft text-navy text-[11px] font-extrabold">${currentYear} · ${label}</span>
+                  <span class="text-[11px] font-bold text-crimson">${escapeHtml(slot.data.field || '언어이해')}</span>
+                </div>
+                <h4 class="text-sm font-extrabold text-navy line-clamp-2">${escapeHtml(slot.data.title)}</h4>
+                <p class="text-xs text-muted line-clamp-2">${escapeHtml(slot.data.paragraphs?.[0] || '')}</p>
+              </div>
+              <div class="flex items-center gap-2 pt-2 border-t border-warmborder">
+                <button onclick="openSlotInStudio('${currentYear}', ${idx})" class="flex-1 py-2 rounded-xl bg-navy hover:bg-tealcore text-white text-xs font-extrabold transition-colors">
+                  ✍️ 스튜디오에서 풀기
+                </button>
+                <button onclick="deleteSlotData('${currentYear}', ${idx})" class="px-2.5 py-2 rounded-xl bg-crimson-soft text-crimson text-xs font-bold">
+                  비우기
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="bg-white/70 rounded-2xl border border-dashed border-warmborder p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-1">
+              <span class="px-2 py-0.5 rounded-md bg-paper text-muted text-[11px] font-bold">${currentYear} · ${label}</span>
+              <p class="text-xs text-muted pt-1">등록된 기출 원문이 없습니다.</p>
+            </div>
+            <div class="flex items-center gap-2 pt-2">
+              <button onclick="openPdfBatchModal('${currentYear}')" class="flex-1 py-2 rounded-xl bg-crimson-soft hover:bg-crimson hover:text-white text-crimson text-xs font-bold transition-colors">
+                📄 기출 PDF 올리기
+              </button>
+              <button onclick="openSlotManualEditor('${currentYear}', ${idx})" class="px-3 py-2 rounded-xl bg-paper hover:bg-teal-soft text-navy text-xs font-bold">
+                직접 입력
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openSlotInStudio(year, idx) {
+      const slot = libraryStore[year]?.[idx];
+      if (!slot || !slot.data) return;
+      currentItem = JSON.parse(JSON.stringify(slot.data));
+      userOptionStates = createEmptyOptionStates();
+      strokeHistory = [];
+      redrawAllStrokes();
+      renderCurrentPassageToStudio();
+      renderOptionAnalysisCards();
+      switchMainView('studio');
+      switchRightTab('input');
+      showToast(`${year}학년도 ${currentItem.title} 지문을 스튜디오에 열었습니다.`, 'success');
+    }
+
+    function deleteSlotData(year, idx) {
+      libraryStore[year][idx].filled = false;
+      libraryStore[year][idx].data = null;
+      saveLibraryStore();
+      renderYearTabs();
+      renderPassageSlots();
+      showToast('해당 슬롯을 비웠습니다.');
+    }
+
+    // 통시험지 PDF 일괄 업로드 모달
+    function openPdfBatchModal(targetYear) {
+      if (targetYear) currentYear = targetYear;
+      queuedPdfFiles = [];
+      renderPdfQueue();
+      document.getElementById('pdfBatchProgressWrap').classList.add('hidden');
+      document.getElementById('pdfBatchModal').classList.remove('hidden');
+    }
+
+    function detectYearFromFilename(name) {
+      if (name.includes('예비') || name.includes('2008')) return '2008(예비)';
+      for (const y of YEARS) {
+        if (name.includes(y)) return y;
+      }
+      return currentYear;
+    }
+
+    function handleBatchPdfSelection(e) {
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => {
+        queuedPdfFiles.push({
+          file,
+          year: detectYearFromFilename(file.name)
+        });
+      });
+      renderPdfQueue();
+    }
+
+    function renderPdfQueue() {
+      const box = document.getElementById('selectedPdfQueue');
+      if (queuedPdfFiles.length === 0) {
+        box.innerHTML = `<div class="text-xs text-muted text-center py-8">선택된 PDF 파일이 없습니다.</div>`;
+        return;
+      }
+      box.innerHTML = queuedPdfFiles.map((item, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-paper/70 px-3 py-2 rounded-xl border border-warmborder text-xs">
+          <span class="font-bold text-navy truncate flex-1">📄 ${escapeHtml(item.file.name)}</span>
+          <select onchange="queuedPdfFiles[${idx}].year = this.value" class="rounded-lg border border-warmborder bg-white px-2 py-1 font-extrabold text-navy">
+            ${YEARS.map(y => `<option value="${y}" ${y === item.year ? 'selected' : ''}>${y}학년도</option>`).join('')}
+          </select>
+          <button onclick="queuedPdfFiles.splice(${idx}, 1); renderPdfQueue();" class="text-crimson font-bold px-1.5">✕</button>
+        </div>
+      `).join('');
+    }
+
+    async function extractTextFromPdfFile(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullPages = [];
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const pageText = content.items.map(it => it.str).join(' ');
+        fullPages.push(`[Page ${p}]\n${pageText}`);
+      }
+      return fullPages;
+    }
+
+    async function runBatchPdfExtraction() {
+      if (queuedPdfFiles.length === 0) {
+        showToast('먼저 PDF 파일을 선택해 주세요.', 'error');
+        return;
+      }
+
+      const startBtn = document.getElementById('startPdfBatchBtn');
+      const progressWrap = document.getElementById('pdfBatchProgressWrap');
+      const statusText = document.getElementById('pdfBatchStatusText');
+      const percentText = document.getElementById('pdfBatchPercentText');
+      const progressBar = document.getElementById('pdfBatchProgressBar');
+
+      startBtn.disabled = true;
+      progressWrap.classList.remove('hidden');
+
+      const totalSteps = queuedPdfFiles.length * 3;
+      let completedSteps = 0;
+
+      try {
+        for (const item of queuedPdfFiles) {
+          statusText.textContent = `${item.year}학년도 PDF 텍스트 읽는 중...`;
+          const pages = await extractTextFromPdfFile(item.file);
+          const chunkSize = Math.ceil(pages.length / 3);
+          const ranges = ['1~12번', '13~21번', '22~30번'];
+
+          let extractedSets = [];
+
+          for (let partIdx = 0; partIdx < 3; partIdx++) {
+            const sliceText = pages.slice(partIdx * chunkSize, (partIdx + 1) * chunkSize).join('\n\n');
+            statusText.textContent = `${item.year}학년도 (${ranges[partIdx]}) 원문 구조화 중...`;
+
+            if (sliceText.trim().length > 50) {
+              const prompt = `다음은 ${item.year}학년도 LEET 언어이해 시험지 PDF 원문 일부(${ranges[partIdx]})입니다.
+단 한 글자도 임의로 창작하거나 수정하지 말고, 원문 그대로 지문(문단 배열)과 각 지문에 딸린 3문항(발문, 5개 선지, 정답 번호 1~5)을 JSON 배열로 추출하세요.
+
+[시험지 원문]:
+${sliceText}`;
+
+              const payload = {
+                contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                generationConfig: {
+                  responseMimeType: 'application/json',
+                  responseSchema: {
+                    type: 'ARRAY',
+                    items: {
+                      type: 'OBJECT',
+                      properties: {
+                        field: { type: 'STRING' },
+                        title: { type: 'STRING' },
+                        paragraphs: { type: 'ARRAY', items: { type: 'STRING' } },
+                        questions: {
+                          type: 'ARRAY',
+                          items: {
+                            type: 'OBJECT',
+                            properties: {
+                              stem: { type: 'STRING' },
+                              answer: { type: 'NUMBER' },
+                              options: { type: 'ARRAY', items: { type: 'STRING' } }
+                            },
+                            required: ['stem', 'options']
+                          }
+                        }
+                      },
+                      required: ['title', 'paragraphs', 'questions']
+                    }
+                  }
+                }
+              };
+
+              const res = await callGeminiWithBackoff(payload);
+              const jsonText = res?.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (jsonText) {
+                const sets = JSON.parse(jsonText);
+                extractedSets = extractedSets.concat(sets);
+              }
+            }
+
+            completedSteps++;
+            const pct = Math.round((completedSteps / totalSteps) * 100);
+            percentText.textContent = `${pct}%`;
+            progressBar.style.width = `${pct}%`;
+          }
+
+          // 추출된 지문들을 해당 연도 슬롯에 증분 저장
+          if (!libraryStore[item.year]) libraryStore[item.year] = [];
+          extractedSets.forEach((set, idx) => {
+            while (libraryStore[item.year].length <= idx) {
+              libraryStore[item.year].push({ slotIndex: libraryStore[item.year].length + 1, filled: false, data: null });
+            }
+            libraryStore[item.year][idx] = {
+              slotIndex: idx + 1,
+              filled: true,
+              data: {
+                id: `${item.year}-p${idx + 1}`,
+                tag: `[${item.year}학년도 LEET · 지문 ${String(idx + 1).padStart(2, '0')}]`,
+                field: set.field || '언어이해 기출',
+                title: set.title || `${item.year}학년도 지문 ${idx + 1}`,
+                paragraphs: set.paragraphs || [],
+                questions: (set.questions || []).slice(0, 3)
+              }
+            };
+          });
+          saveLibraryStore();
+          currentYear = item.year;
+          renderYearTabs();
+          renderPassageSlots();
+        }
+
+        showToast('기출 PDF 원문 분할 및 저장이 완료되었습니다!', 'success');
+        closeModal('pdfBatchModal');
+      } catch (err) {
+        showToast('PDF 추출 중 오류가 발생했습니다. API 키 연결 또는 PDF 텍스트 상태를 확인해 주세요.', 'error');
+      } finally {
+        startBtn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // 10. 지문 & 3문항 직접 입력/편집 모달
+    // =========================================================================
+    let editingTargetSlot = null;
+
+    function openManualEntryModal() {
+      editingTargetSlot = null;
+      fillManualModalFields(currentItem);
+      document.getElementById('manualEntryModal').classList.remove('hidden');
+    }
+
+    function openSlotManualEditor(year, idx) {
+      editingTargetSlot = { year, idx };
+      const blank = {
+        tag: `[${year}학년도 LEET · 지문 ${String(idx + 1).padStart(2, '0')}]`,
+        field: '언어이해',
+        title: '',
+        paragraphs: [''],
+        questions: [
+          { stem: '', answer: 1, options: ['', '', '', '', ''] },
+          { stem: '', answer: 1, options: ['', '', '', '', ''] },
+          { stem: '', answer: 1, options: ['', '', '', '', ''] }
+        ]
+      };
+      fillManualModalFields(blank);
+      document.getElementById('manualEntryModal').classList.remove('hidden');
+    }
+
+    function fillManualModalFields(item) {
+      document.getElementById('editTagInput').value = item.tag || '';
+      document.getElementById('editFieldInput').value = item.field || '';
+      document.getElementById('editTitleInput').value = item.title || '';
+      document.getElementById('editPassageBodyInput').value = (item.paragraphs || []).join('\n\n');
+
+      const qFields = document.getElementById('editQuestionsFields');
+      qFields.innerHTML = [0, 1, 2].map(i => {
+        const q = item.questions?.[i] || { stem: '', options: ['', '', '', '', ''] };
+        return `
+          <div class="bg-paper/60 p-3 rounded-xl border border-warmborder space-y-2">
+            <label class="font-extrabold text-navy block">[문제 ${i + 1}] 발문</label>
+            <input id="editQStem_${i}" type="text" value="${escapeAttr(q.stem)}" class="w-full rounded-lg border border-warmborder bg-white px-2.5 py-1.5 text-navy" />
+            <div class="grid grid-cols-1 gap-1.5">
+              ${[0, 1, 2, 3, 4].map(o => `
+                <input id="editQOpt_${i}_${o}" type="text" placeholder="선지 ${o + 1}" value="${escapeAttr(q.options?.[o] || '')}" class="w-full rounded-lg border border-warmborder bg-white px-2.5 py-1 text-navy" />
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function saveManualPassageChanges() {
+      const updated = {
+        id: `custom-${Date.now()}`,
+        tag: document.getElementById('editTagInput').value.trim() || '[사용자 등록 지문]',
+        field: document.getElementById('editFieldInput').value.trim() || '언어이해',
+        title: document.getElementById('editTitleInput').value.trim() || '제목 없음',
+        paragraphs: document.getElementById('editPassageBodyInput').value
+          .split(/\n\s*\n/)
+          .map(s => s.trim())
+          .filter(Boolean),
+        questions: [0, 1, 2].map(i => ({
+          stem: document.getElementById(`editQStem_${i}`).value.trim() || `문제 ${i + 1}`,
+          answer: 1,
+          options: [0, 1, 2, 3, 4].map(o => document.getElementById(`editQOpt_${i}_${o}`).value.trim() || `선지 ${o + 1}`)
+        }))
+      };
+
+      if (editingTargetSlot) {
+        const { year, idx } = editingTargetSlot;
+        libraryStore[year][idx] = { slotIndex: idx + 1, filled: true, data: updated };
+        saveLibraryStore();
+        renderYearTabs();
+        renderPassageSlots();
+      }
+
+      currentItem = updated;
+      userOptionStates = createEmptyOptionStates();
+      strokeHistory = [];
+      redrawAllStrokes();
+      renderCurrentPassageToStudio();
+      renderOptionAnalysisCards();
+      closeModal('manualEntryModal');
+      switchMainView('studio');
+      showToast('지문과 3문항이 스튜디오에 적용되었습니다.', 'success');
+    }
+
+    // =========================================================================
+    // 11. 약점 DNA 대시보드 & JSON 백업 / 모달 유틸
+    // =========================================================================
+    function renderDnaDashboard() {
+      document.getElementById('dnaCompletedCount').textContent = `${historyStore.length}지문`;
+      if (historyStore.length > 0) {
+        const avgA = Math.round(historyStore.reduce((acc, h) => acc + (h.aiResult?.scores?.anchor || 85), 0) / historyStore.length);
+        const avgF = Math.round(historyStore.reduce((acc, h) => acc + (h.aiResult?.scores?.framework || 85), 0) / historyStore.length);
+        document.getElementById('dnaAvgAnchor').textContent = `${avgA}점`;
+        document.getElementById('dnaAvgFramework').textContent = `${avgF}점`;
+        document.getElementById('dnaTopTrap').textContent = '서술어 조건 전도 · 뼈대 축 혼동';
+      }
+
+      const list = document.getElementById('dnaHistoryList');
+      if (historyStore.length === 0) {
+        list.innerHTML = `<div class="py-8 text-center text-xs text-muted">아직 저장된 AI 판독 이력이 없습니다. 스튜디오에서 분석을 제출해 보세요.</div>`;
+        return;
+      }
+
+      list.innerHTML = historyStore.map((h, idx) => `
+        <div class="py-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-bold text-tealcore">${escapeHtml(h.date)} · ${escapeHtml(h.tag)}</span>
+            <div class="text-xs sm:text-sm font-extrabold text-navy">${escapeHtml(h.title)}</div>
+          </div>
+          <button onclick="restoreHistoryEntry(${idx})" class="px-3 py-1.5 rounded-xl bg-navy text-white text-xs font-bold">
+            리포트 & 연계 시트 다시 열기
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function restoreHistoryEntry(idx) {
+      const entry = historyStore[idx];
+      if (!entry) return;
+      currentItem = entry.item;
+      currentAiResult = entry.aiResult;
+      renderCurrentPassageToStudio();
+      renderOptionAnalysisCards();
+      renderAiComparisonView(currentAiResult);
+      renderMasterSheet(currentAiResult.masterSheet);
+      switchMainView('studio');
+      switchRightTab('sheet');
+    }
+
+    function exportLibraryJson() {
+      const blob = new Blob([JSON.stringify({ libraryStore, historyStore }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `LEET_RT_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('백업 JSON 파일을 다운로드했습니다.', 'success');
+    }
+
+    function importLibraryJson(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed.libraryStore) libraryStore = parsed.libraryStore;
+          if (parsed.historyStore) historyStore = parsed.historyStore;
+          saveLibraryStore();
+          saveHistoryStore();
+          renderYearTabs();
+          renderPassageSlots();
+          renderDnaDashboard();
+          showToast('백업 데이터를 성공적으로 복원했습니다.', 'success');
+        } catch (err) {
+          showToast('올바른 JSON 백업 파일이 아닙니다.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openSettingsModal() {
+      document.getElementById('customApiKeyInput').value = localStorage.getItem('leet_rt_custom_api_key') || '';
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function saveSettings() {
+      const key = document.getElementById('customApiKeyInput').value.trim();
+      localStorage.setItem('leet_rt_custom_api_key', key);
+      closeModal('settingsModal');
+      showToast('설정이 저장되었습니다.', 'success');
+    }
+
+    function resetAllStoredData() {
+      localStorage.removeItem('leet_rt_library_v3');
+      localStorage.removeItem('leet_rt_history_v3');
+      libraryStore = loadLibraryStore();
+      historyStore = [];
+      updateLibraryBadge();
+      renderYearTabs();
+      renderPassageSlots();
+      renderDnaDashboard();
+      closeModal('settingsModal');
+      showToast('로컬 저장 데이터를 초기화했습니다.');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>
