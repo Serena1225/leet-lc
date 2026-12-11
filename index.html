@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>LEET RT독해 · 20개년 하이브리드 AI 코칭 스튜디오</title>
+  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오</title>
 
   <!-- 모던 산세리프 전용 (Pretendard & Inter) -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -20,18 +20,20 @@
             sans: ['Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
           },
           colors: {
-            canvasbg: '#F3FAFA',
+            aquabg: '#F3FAFA',
+            mintpaper: '#E4F4F5',
             surface: '#FFFFFF',
-            softteal: '#E6F7F6',
+            tealborder: '#CBE4E6',
             tealdark: '#0A4F57',
-            tealmain: '#0D9488',
-            teallight: '#CCFBF1',
+            tealbright: '#0D9488',
+            tealsoft: '#CCFBF1',
             crimson: '#E11D48',
-            crimsondark: '#BE123C',
-            crimsonlight: '#FFF1F2',
-            axisblue: '#2563EB',
-            axisbluelight: '#EFF6FF',
-            line: '#CBE5E6',
+            crimsondeep: '#BE123C',
+            crimsonsoft: '#FFE4E6',
+            amberaxis: '#D97706',
+            ambersoft: '#FEF3C7',
+            blueaxis: '#2563EB',
+            bluesoft: '#EFF6FF',
             ink: '#0F292E',
             muted: '#527176',
           }
@@ -61,25 +63,49 @@
     ::-webkit-scrollbar-thumb { background: #9DD6D8; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #0D9488; }
 
-    #drawingCanvas {
-      touch-action: none;
+    /* iPad Safari 텍스트 선택 돋보기 및 롱프레스 방지 */
+    .pencil-stage {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* 2중 캔버스 레이어 */
+    #highlighterCanvas {
+      mix-blend-mode: multiply;
+      opacity: 0.42;
+      pointer-events: none;
+    }
+    #inkCanvas {
       cursor: crosshair;
+    }
+
+    /* 우측 뼈대 손글씨 노트 도트 그리드 */
+    .dot-grid-bg {
+      background-color: #FFFFFF;
+      background-image: radial-gradient(#CBE4E6 1.2px, transparent 1.2px);
+      background-size: 18px 18px;
     }
 
     .passage-card {
       background: #FFFFFF;
-      border: 1.5px solid #CBE5E6;
+      border: 1.5px solid #CBE4E6;
       box-shadow: 0 8px 24px -10px rgba(10, 79, 87, 0.08);
     }
 
     .master-sheet {
       background: #FFFFFF;
-      border: 1.5px solid #CBE5E6;
+      border: 1.5px solid #CBE4E6;
       box-shadow: 0 10px 28px -12px rgba(10, 79, 87, 0.12);
     }
 
+    .rt-word {
+      display: inline;
+      border-radius: 3px;
+    }
+
     .axis-pill-1 { background: #CCFBF1; color: #0A4F57; border: 1px solid #0D9488; }
-    .axis-pill-2 { background: #FFF1F2; color: #BE123C; border: 1px solid #E11D48; }
+    .axis-pill-2 { background: #FFE4E6; color: #BE123C; border: 1px solid #E11D48; }
     .axis-pill-3 { background: #EFF6FF; color: #1D4ED8; border: 1px solid #2563EB; }
 
     .rail-1 { border-left: 4px solid #0D9488; }
@@ -103,21 +129,20 @@
   <!-- 토스트 알림 -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none no-print"></div>
 
-  <!-- 상단 헤더 -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-line px-3 sm:px-5 py-2.5 no-print">
-    <div class="max-w-[1660px] mx-auto flex flex-wrap items-center justify-between gap-2">
+  <!-- ===================================================================== -->
+  <!-- 상단 헤더 (클린 디자인 · 다운로드 버튼 없음) -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-tealborder px-3 sm:px-5 py-2.5 no-print">
+    <div class="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-2">
       <!-- 브랜드 & 현재 지문 -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-tealdark via-tealmain to-crimson text-white flex items-center justify-center font-extrabold text-sm shadow-xs shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-tealdark via-tealbright to-crimson text-white flex items-center justify-center font-extrabold text-sm shadow-xs shrink-0">
           RT
         </div>
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-extrabold text-tealdark tracking-tight truncate">LEET RT독해 하이브리드 스튜디오</h1>
-            <span class="hidden xl:inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold bg-teallight text-tealdark">
-              PDF + JSON
-            </span>
-          </div>
+          <h1 class="text-sm sm:text-base font-extrabold text-tealdark tracking-tight truncate">
+            LEET RT독해 · 20개년 AI 코칭 스튜디오
+          </h1>
           <p id="activePassageSubtitle" class="text-[11px] text-muted font-semibold truncate max-w-[230px] sm:max-w-[440px]">
             2027학년도 [1~3] 클라이스트 『미하엘 콜하스』와 권리 투쟁
           </p>
@@ -125,36 +150,37 @@
       </div>
 
       <!-- 중앙 3대 뷰 전환 -->
-      <nav class="flex items-center bg-softteal p-1 rounded-xl border border-line">
+      <nav class="flex items-center bg-mintpaper p-1 rounded-xl border border-tealborder">
         <button id="navStudioBtn" onclick="switchMainView('studio')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs font-extrabold bg-tealdark text-white shadow-2xs transition-all">
           ✍️ 실전 스튜디오
         </button>
         <button id="navLibraryBtn" onclick="switchMainView('library')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs font-bold text-muted hover:text-tealdark transition-all flex items-center gap-1.5">
-          <span>📚 20개년 기출(213)</span>
+          <span>📚 기출 20개년</span>
+          <span id="libraryLoadedBadge" class="px-1.5 py-0.5 rounded-full bg-tealsoft text-tealdark text-[10px] font-extrabold">213</span>
         </button>
         <button id="navDnaBtn" onclick="switchMainView('dna')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs font-bold text-muted hover:text-tealdark transition-all">
-          🧭 약점 DNA
+          🧭 약점 DNA & 공부 방향
         </button>
       </nav>
 
-      <!-- 우측 타이머 & 설정 -->
+      <!-- 우측 듀얼 타이머 & 설정 -->
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <div class="hidden xl:flex items-center gap-1 bg-softteal px-2 py-1 rounded-xl border border-line">
-          <button id="timerReadBtn" onclick="setTimerPhase('read')" class="px-2 py-1 rounded-lg text-[11px] font-extrabold bg-tealmain text-white transition-colors">
+        <div class="hidden xl:flex items-center gap-1 bg-mintpaper px-2 py-1 rounded-xl border border-tealborder">
+          <button id="timerReadBtn" onclick="setTimerPhase('read')" class="px-2 py-1 rounded-lg text-[11px] font-extrabold bg-tealbright text-white transition-colors">
             독해 <span id="readTimeDisplay" class="font-mono">00:00</span>
           </button>
           <button id="timerSolveBtn" onclick="setTimerPhase('solve')" class="px-2 py-1 rounded-lg text-[11px] font-bold text-muted hover:text-tealdark transition-colors">
             풀이 <span id="solveTimeDisplay" class="font-mono">00:00</span>
           </button>
-          <button id="timerToggleBtn" onclick="toggleTimerRunning()" class="w-7 h-7 rounded-lg bg-white hover:bg-teallight text-tealdark text-xs font-bold flex items-center justify-center border border-line" title="시작/일시정지">
+          <button id="timerToggleBtn" onclick="toggleTimerRunning()" class="w-7 h-7 rounded-lg bg-white hover:bg-tealsoft text-tealdark text-xs font-bold flex items-center justify-center border border-tealborder" title="시작/일시정지">
             ▶
           </button>
-          <button onclick="resetTimers()" class="w-7 h-7 rounded-lg bg-white hover:bg-crimsonlight text-crimson text-xs font-bold flex items-center justify-center border border-line" title="초기화">
+          <button onclick="resetTimers()" class="w-7 h-7 rounded-lg bg-white hover:bg-crimsonsoft text-crimson text-xs font-bold flex items-center justify-center border border-tealborder" title="초기화">
             ↺
           </button>
         </div>
 
-        <button onclick="openSettingsModal()" class="w-9 h-9 rounded-xl bg-white hover:bg-softteal border border-line text-tealdark flex items-center justify-center text-sm font-bold" title="설정 (API 키 · PDF/JSON 연동)">
+        <button onclick="openSettingsModal()" class="w-9 h-9 rounded-xl bg-white hover:bg-mintpaper border border-tealborder text-tealdark flex items-center justify-center text-sm font-bold" title="설정 (Gemini API 키 · 폴더 연동)">
           ⚙️
         </button>
       </div>
@@ -164,26 +190,26 @@
   <!-- ===================================================================== -->
   <!-- VIEW 1: 실전 스튜디오 (아이패드 가로 2단 분할) -->
   <!-- ===================================================================== -->
-  <main id="studioView" class="flex-1 max-w-[1660px] w-full mx-auto px-3 sm:px-5 py-3 flex flex-col lg:flex-row gap-3 no-print">
+  <main id="studioView" class="flex-1 max-w-[1680px] w-full mx-auto px-3 sm:px-5 py-3 flex flex-col lg:flex-row gap-3 no-print">
 
-    <!-- 좌측: 애플펜슬 필기 스튜디오 (원본 PDF / 디지털 지문 / 사진·캡처) -->
-    <section id="leftStudioPane" class="relative w-full lg:w-[49%] flex flex-col bg-white rounded-2xl border border-line shadow-xs overflow-hidden">
+    <!-- 좌측 50%: 애플펜슬 필기 지문 / PDF / 사진 뷰어 -->
+    <section id="leftStudioPane" class="relative w-full lg:w-[50%] flex flex-col bg-white rounded-2xl border border-tealborder shadow-xs overflow-hidden">
       <!-- 드래그 앤 드롭 오버레이 -->
       <div id="leftDropOverlay" class="hidden absolute inset-0 z-30 bg-tealdark/85 backdrop-blur-xs flex flex-col items-center justify-center text-white p-6 text-center pointer-events-none">
         <div class="w-16 h-16 rounded-2xl bg-crimson text-white flex items-center justify-center text-3xl mb-3 shadow-lg">📄</div>
-        <p class="text-base font-extrabold">PDF 또는 지문 이미지를 놓으세요</p>
+        <p class="text-base font-extrabold">여기에 기출 PDF · JSON · 이미지를 놓으세요</p>
       </div>
 
       <!-- 좌측 상단 툴바 -->
-      <div class="bg-softteal/80 border-b border-line p-2.5 flex flex-col gap-2">
-        <!-- 1행: 뷰 모드 + 줌 + 파일 열기 -->
+      <div class="bg-mintpaper/85 border-b border-tealborder p-2.5 flex flex-col gap-2">
+        <!-- 1행: 뷰 모드 + 줌 + PDF 열기 -->
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-1 bg-white p-1 rounded-xl border border-line">
-            <button id="srcPdfBtn" onclick="setLeftSourceMode('pdf')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-tealdark transition-all">
-              📑 원본 PDF
-            </button>
+          <div class="flex items-center gap-1 bg-white p-1 rounded-xl border border-tealborder">
             <button id="srcTextBtn" onclick="setLeftSourceMode('text')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-tealdark text-white transition-all">
               📄 디지털 지문
+            </button>
+            <button id="srcPdfBtn" onclick="setLeftSourceMode('pdf')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-tealdark transition-all">
+              📑 PDF 시험지
             </button>
             <button id="srcImgBtn" onclick="setLeftSourceMode('image')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-tealdark transition-all">
               🖼️ 사진·캡처
@@ -191,104 +217,81 @@
           </div>
 
           <!-- 확대·축소 (60% ~ 250%) -->
-          <div class="flex items-center gap-1 bg-white px-2 py-1 rounded-xl border border-line">
-            <button type="button" onclick="adjustStageZoom(-0.15)" class="w-7 h-7 rounded-lg bg-softteal hover:bg-teallight text-tealdark text-sm font-extrabold flex items-center justify-center">−</button>
-            <button type="button" onclick="setStageZoom(1.0)" id="zoomPercentBadge" class="px-1.5 py-1 rounded-lg hover:bg-softteal text-xs font-extrabold text-tealdark min-w-[46px] text-center">100%</button>
-            <button type="button" onclick="adjustStageZoom(0.15)" class="w-7 h-7 rounded-lg bg-softteal hover:bg-teallight text-tealdark text-sm font-extrabold flex items-center justify-center">+</button>
-            <span class="w-px h-4 bg-line mx-0.5"></span>
-            <button type="button" onclick="setStageZoom(1.4)" class="px-1.5 py-1 rounded-md bg-canvasbg hover:bg-teallight text-[11px] font-bold text-tealmain">140%</button>
-            <button type="button" onclick="setStageZoom(1.8)" class="px-1.5 py-1 rounded-md bg-canvasbg hover:bg-crimsonlight text-[11px] font-bold text-crimson">180%</button>
+          <div class="flex items-center gap-1 bg-white px-2 py-1 rounded-xl border border-tealborder">
+            <button type="button" onclick="adjustStageZoom(-0.15)" class="w-7 h-7 rounded-lg bg-mintpaper hover:bg-tealsoft text-tealdark text-sm font-extrabold flex items-center justify-center">−</button>
+            <button type="button" onclick="setStageZoom(1.0)" id="zoomPercentBadge" class="px-1.5 py-1 rounded-lg hover:bg-mintpaper text-xs font-extrabold text-tealdark min-w-[46px] text-center">100%</button>
+            <button type="button" onclick="adjustStageZoom(0.15)" class="w-7 h-7 rounded-lg bg-mintpaper hover:bg-tealsoft text-tealdark text-sm font-extrabold flex items-center justify-center">+</button>
+            <span class="w-px h-4 bg-tealborder mx-0.5"></span>
+            <button type="button" onclick="setStageZoom(1.4)" class="px-1.5 py-1 rounded-md bg-aquabg hover:bg-tealsoft text-[11px] font-bold text-tealbright">140%</button>
+            <button type="button" onclick="setStageZoom(1.8)" class="px-1.5 py-1 rounded-md bg-aquabg hover:bg-crimsonsoft text-[11px] font-bold text-crimson">180%</button>
           </div>
 
-          <button onclick="document.getElementById('directPdfInput').click()" class="px-2.5 py-1.5 rounded-xl bg-crimson hover:bg-crimsondark text-white text-[11px] font-extrabold shadow-2xs">
+          <button onclick="document.getElementById('directPdfInput').click()" class="px-2.5 py-1.5 rounded-xl bg-crimson hover:bg-crimsondeep text-white text-[11px] font-extrabold shadow-2xs">
             📂 PDF 열기
           </button>
           <input type="file" id="directPdfInput" accept="application/pdf" class="hidden" onchange="handleDirectPdfSelect(event)" />
         </div>
 
-        <!-- 2행: 애플펜슬 필기 도구 -->
-        <div class="flex flex-wrap items-center justify-between gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-line">
-          <div class="flex items-center gap-1">
-            <button id="toolHighlighterBtn" onclick="setPenTool('highlighter')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-teallight text-tealdark border border-tealmain">
-              🖍️ 형광펜
+        <!-- 2행: RT독해 역할별 형광펜 (자동 추출) -->
+        <div class="flex flex-wrap items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-tealborder">
+          <span class="text-[11px] font-extrabold text-tealdark mr-0.5">형광펜(자동인식):</span>
+          <button id="roleAnchorBtn" onclick="selectLeftTool('hl_anchor')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-tealsoft text-tealdark border-2 border-tealbright transition-all">
+            🎯 기준점
+          </button>
+          <button id="roleAxis1Btn" onclick="selectLeftTool('hl_axis1')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-crimsonsoft/60 text-crimsondeep border border-transparent hover:border-crimson transition-all">
+            🟥 뼈대 1축
+          </button>
+          <button id="roleAxis2Btn" onclick="selectLeftTool('hl_axis2')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-ambersoft/70 text-amberaxis border border-transparent hover:border-amberaxis transition-all">
+            🟨 뼈대 2축
+          </button>
+          <button id="roleAxis3Btn" onclick="selectLeftTool('hl_axis3')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-bluesoft text-blueaxis border border-transparent hover:border-blueaxis transition-all">
+            🟦 뼈대 3축
+          </button>
+        </div>
+
+        <!-- 3행: 자유 필기(만년필 · 지우개) + 굵기 + 펜전용(팜 리젝션) -->
+        <div class="flex flex-wrap items-center justify-between gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-tealborder">
+          <div class="flex items-center gap-1.5">
+            <button id="rolePenBtn" onclick="selectLeftTool('pen')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-tealdark border border-transparent transition-all">
+              ✒️ 만년필
             </button>
-            <button id="toolPenBtn" onclick="setPenTool('pen')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-tealdark">
-              ✒️ 펜
-            </button>
-            <button id="toolEraserBtn" onclick="setPenTool('eraser')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-tealdark">
+            <!-- 만년필 3색 -->
+            <div id="penColorSwatches" class="flex items-center gap-1 pl-0.5">
+              <button type="button" onclick="setLeftPenColor('#0A4F57')" data-pen-color="#0A4F57" title="딥틸" class="w-5 h-5 rounded-full bg-[#0A4F57] ring-2 ring-offset-1 ring-tealdark"></button>
+              <button type="button" onclick="setLeftPenColor('#E11D48')" data-pen-color="#E11D48" title="크림슨" class="w-5 h-5 rounded-full bg-[#E11D48]"></button>
+              <button type="button" onclick="setLeftPenColor('#111827')" data-pen-color="#111827" title="블랙" class="w-5 h-5 rounded-full bg-[#111827]"></button>
+            </div>
+            <button id="roleEraserBtn" onclick="selectLeftTool('eraser')" class="ml-1 px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-crimson border border-transparent transition-all">
               🧽 지우개
             </button>
           </div>
 
-          <!-- 4색 형광펜 / 3색 만년필 스와치 -->
-          <div id="colorSwatchesWrap" class="flex items-center gap-1.5"></div>
-
-          <!-- 굵기 & 실행취소 & 초기화 & 펜전용 -->
           <div class="flex items-center gap-1">
-            <button onclick="setPenSize(4)" id="sizeSBtn" class="size-btn w-6 h-6 rounded-md text-[11px] font-bold bg-softteal text-tealdark">S</button>
-            <button onclick="setPenSize(11)" id="sizeMBtn" class="size-btn w-6 h-6 rounded-md text-[11px] font-extrabold bg-tealdark text-white">M</button>
-            <button onclick="setPenSize(20)" id="sizeLBtn" class="size-btn w-6 h-6 rounded-md text-[11px] font-bold bg-softteal text-tealdark">L</button>
-            <span class="w-px h-4 bg-line mx-0.5"></span>
-            <button onclick="undoCanvas()" title="실행 취소" class="px-2 py-1 rounded-md bg-softteal hover:bg-teallight text-xs font-bold text-tealdark">↩</button>
-            <button onclick="clearCanvas()" title="필기 초기화" class="px-2 py-1 rounded-md bg-crimsonlight hover:bg-crimson hover:text-white text-xs font-bold text-crimson">초기화</button>
-            <button id="pencilOnlyBtn" onclick="togglePencilOnlyMode()" class="px-2 py-1 rounded-md bg-softteal text-[11px] font-bold text-muted">
+            <button onclick="setLeftSize('S')" id="sizeSBtn" class="w-6 h-6 rounded-md text-[11px] font-bold bg-mintpaper text-tealdark">S</button>
+            <button onclick="setLeftSize('M')" id="sizeMBtn" class="w-6 h-6 rounded-md text-[11px] font-extrabold bg-tealdark text-white">M</button>
+            <button onclick="setLeftSize('L')" id="sizeLBtn" class="w-6 h-6 rounded-md text-[11px] font-bold bg-mintpaper text-tealdark">L</button>
+            <span class="w-px h-4 bg-tealborder mx-0.5"></span>
+            <button onclick="undoLeftCanvas()" title="실행 취소" class="px-2 py-1 rounded-md bg-mintpaper hover:bg-tealsoft text-xs font-bold text-tealdark">↩</button>
+            <button onclick="clearLeftCanvas()" title="필기 초기화" class="px-2 py-1 rounded-md bg-crimsonsoft hover:bg-crimson hover:text-white text-xs font-bold text-crimson">초기화</button>
+            <button id="pencilOnlyBtn" onclick="togglePencilOnlyMode()" class="px-2 py-1 rounded-md bg-mintpaper text-[11px] font-bold text-muted">
               ✏️ 펜전용 OFF
             </button>
           </div>
         </div>
       </div>
 
-      <!-- 좌측 뷰포트 -->
-      <div id="canvasViewport" class="relative flex-1 overflow-auto p-3 sm:p-5 bg-canvasbg/80 min-h-[540px] lg:min-h-[680px]">
-        <div id="annotatableStage" class="relative mx-auto w-full max-w-[760px] rounded-2xl overflow-hidden transition-[width] duration-150">
+      <!-- 좌측 스크롤 뷰포트 -->
+      <div id="canvasViewport" class="relative flex-1 overflow-auto p-3 sm:p-5 bg-aquabg/85 min-h-[540px] lg:min-h-[680px]">
+        <div id="annotatableStage" class="pencil-stage relative mx-auto w-full max-w-[760px] rounded-2xl overflow-hidden transition-[width] duration-150">
 
-          <!-- 모드 1: 원본 PDF 뷰어 -->
-          <div id="pdfViewerLayer" class="hidden passage-card rounded-2xl p-3 sm:p-4 min-h-[540px] flex flex-col">
-            <div id="pdfDropPrompt" onclick="document.getElementById('directPdfInput').click()" class="flex-1 my-2 py-16 px-6 border-2 border-dashed border-tealmain hover:border-crimson rounded-2xl bg-softteal/40 hover:bg-crimsonlight/40 cursor-pointer transition-all flex flex-col items-center justify-center text-center gap-3">
-              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-tealdark to-crimson text-white flex items-center justify-center text-2xl shadow-xs">📑</div>
-              <p id="pdfDropTitle" class="text-sm font-extrabold text-tealdark">기출 PDF를 드롭하거나 선택하세요</p>
-              <span class="px-5 py-2.5 rounded-xl bg-crimson text-white text-xs font-extrabold">PDF 파일 선택</span>
-            </div>
-
-            <div id="activePdfWrapper" class="hidden w-full flex flex-col gap-2.5">
-              <!-- PDF 컨트롤 바 (캔버스 위 z-20) -->
-              <div class="relative z-20 flex flex-wrap items-center justify-between gap-2 bg-softteal px-3 py-2 rounded-xl border border-line">
-                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                  <span class="px-2 py-0.5 rounded bg-tealmain text-white text-[10px] font-extrabold shrink-0">PDF</span>
-                  <span id="pdfFileNameLabel" class="text-xs font-extrabold text-tealdark truncate max-w-[130px] sm:max-w-[180px]">2027.pdf</span>
-                  <!-- 이 지문 퀵 페이지 점프 -->
-                  <div id="passageQuickPages" class="flex items-center gap-1 ml-1"></div>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <button type="button" onclick="changePdfPage(-1)" class="px-2 py-1 rounded-lg bg-white hover:bg-teallight border border-line text-xs font-extrabold text-tealdark">◀</button>
-                  <select id="pdfPageSelect" onchange="goToPdfPage(Number(this.value))" class="rounded-lg border border-line bg-white px-2 py-1 text-xs font-extrabold text-tealdark focus:outline-none"></select>
-                  <span id="pdfTotalPagesLabel" class="text-xs font-bold text-muted">/ 15p</span>
-                  <button type="button" onclick="changePdfPage(1)" class="px-2 py-1 rounded-lg bg-white hover:bg-teallight border border-line text-xs font-extrabold text-tealdark">▶</button>
-
-                  <!-- 2단 시험지 스마트 포커스 -->
-                  <div class="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-line ml-1">
-                    <button type="button" onclick="focusPdfColumn('full')" class="px-2 py-0.5 rounded text-[11px] font-bold text-tealdark hover:bg-teallight">전체</button>
-                    <button type="button" onclick="focusPdfColumn('left')" class="px-2 py-0.5 rounded text-[11px] font-bold text-tealmain hover:bg-teallight">좌단 집중</button>
-                    <button type="button" onclick="focusPdfColumn('right')" class="px-2 py-0.5 rounded text-[11px] font-bold text-crimson hover:bg-crimsonlight">우단 집중</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="relative w-full rounded-xl overflow-hidden border border-line bg-white">
-                <canvas id="pdfRenderCanvas" class="w-full h-auto block select-none pointer-events-none"></canvas>
-              </div>
-            </div>
-          </div>
-
-          <!-- 모드 2: 디지털 지문 뷰 -->
-          <div id="passageTextLayer" class="passage-card rounded-2xl p-5 sm:p-7 select-none">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-line">
+          <!-- 모드 A: 디지털 지문 (단어 단위 토큰화 → 형광펜 자동 인식) -->
+          <div id="passageTextLayer" class="passage-card rounded-2xl p-5 sm:p-7">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-tealborder">
               <div class="flex items-center gap-1.5">
-                <span id="passageBadgeTag" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-extrabold bg-teallight text-tealdark">
+                <span id="passageBadgeTag" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-extrabold bg-tealsoft text-tealdark">
                   2027학년도 [1~3]
                 </span>
-                <span id="passagePageTag" class="inline-flex items-center px-2 py-1 rounded-lg text-[11px] font-bold bg-canvasbg text-muted border border-line">
+                <span id="passagePageTag" class="inline-flex items-center px-2 py-1 rounded-lg text-[11px] font-bold bg-aquabg text-muted border border-tealborder">
                   1~2p
                 </span>
               </div>
@@ -297,12 +300,49 @@
             <h2 id="passageMainTitle" class="text-base sm:text-lg font-extrabold text-tealdark mb-4 leading-snug">
               클라이스트 『미하엘 콜하스』와 권리 투쟁
             </h2>
-            <div id="passageParagraphsContainer" class="space-y-4 text-[15px] sm:text-[16px] leading-[1.9] text-ink font-normal"></div>
+            <div id="passageParagraphsContainer" class="space-y-4 text-[15px] sm:text-[16px] leading-[1.95] text-ink font-normal"></div>
           </div>
 
-          <!-- 모드 3: 사진·캡처 뷰 -->
+          <!-- 모드 B: 원본 PDF 뷰어 -->
+          <div id="pdfViewerLayer" class="hidden passage-card rounded-2xl p-3 sm:p-4 min-h-[540px] flex flex-col">
+            <div id="pdfDropPrompt" onclick="document.getElementById('directPdfInput').click()" class="flex-1 my-2 py-16 px-6 border-2 border-dashed border-tealbright hover:border-crimson rounded-2xl bg-mintpaper/40 hover:bg-crimsonsoft/40 cursor-pointer transition-all flex flex-col items-center justify-center text-center gap-3">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-tealdark to-crimson text-white flex items-center justify-center text-2xl shadow-xs">📑</div>
+              <p id="pdfDropTitle" class="text-sm font-extrabold text-tealdark">기출 PDF를 드롭하거나 선택하세요</p>
+              <span class="px-5 py-2.5 rounded-xl bg-crimson text-white text-xs font-extrabold">PDF 파일 선택</span>
+            </div>
+
+            <div id="activePdfWrapper" class="hidden w-full flex flex-col gap-2.5">
+              <!-- PDF 컨트롤 바 (z-20으로 캔버스 위에서 클릭 가능) -->
+              <div class="relative z-20 flex flex-wrap items-center justify-between gap-2 bg-mintpaper px-3 py-2 rounded-xl border border-tealborder">
+                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                  <span class="px-2 py-0.5 rounded bg-tealbright text-white text-[10px] font-extrabold shrink-0">PDF</span>
+                  <span id="pdfFileNameLabel" class="text-xs font-extrabold text-tealdark truncate max-w-[130px] sm:max-w-[180px]">2027.pdf</span>
+                  <div id="passageQuickPages" class="flex items-center gap-1 ml-1"></div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" onclick="changePdfPage(-1)" class="px-2 py-1 rounded-lg bg-white hover:bg-tealsoft border border-tealborder text-xs font-extrabold text-tealdark">◀</button>
+                  <select id="pdfPageSelect" onchange="goToPdfPage(Number(this.value))" class="rounded-lg border border-tealborder bg-white px-2 py-1 text-xs font-extrabold text-tealdark focus:outline-none"></select>
+                  <span id="pdfTotalPagesLabel" class="text-xs font-bold text-muted">/ 15p</span>
+                  <button type="button" onclick="changePdfPage(1)" class="px-2 py-1 rounded-lg bg-white hover:bg-tealsoft border border-tealborder text-xs font-extrabold text-tealdark">▶</button>
+
+                  <div class="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-tealborder ml-1">
+                    <button type="button" onclick="focusPdfColumn('full')" class="px-2 py-0.5 rounded text-[11px] font-bold text-tealdark hover:bg-tealsoft">전체</button>
+                    <button type="button" onclick="focusPdfColumn('left')" class="px-2 py-0.5 rounded text-[11px] font-bold text-tealbright hover:bg-tealsoft">좌단 확대</button>
+                    <button type="button" onclick="focusPdfColumn('right')" class="px-2 py-0.5 rounded text-[11px] font-bold text-crimson hover:bg-crimsonsoft">우단 확대</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="relative w-full rounded-xl overflow-hidden border border-tealborder bg-white">
+                <canvas id="pdfRenderCanvas" class="w-full h-auto block select-none pointer-events-none"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- 모드 C: 사진·캡처 뷰어 -->
           <div id="imageUploadLayer" class="hidden passage-card rounded-2xl p-4 min-h-[520px] flex flex-col items-center justify-center">
-            <div id="imageDropPrompt" onclick="document.getElementById('photoFileInput').click()" class="w-full py-14 px-6 border-2 border-dashed border-tealmain hover:border-crimson rounded-2xl bg-softteal/40 hover:bg-crimsonlight/40 cursor-pointer transition-all flex flex-col items-center justify-center text-center gap-3">
+            <div id="imageDropPrompt" onclick="document.getElementById('photoFileInput').click()" class="w-full py-14 px-6 border-2 border-dashed border-tealbright hover:border-crimson rounded-2xl bg-mintpaper/40 hover:bg-crimsonsoft/40 cursor-pointer transition-all flex flex-col items-center justify-center text-center gap-3">
               <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-tealdark to-crimson text-white flex items-center justify-center text-2xl shadow-xs">🖼️</div>
               <p class="text-sm font-extrabold text-tealdark">지문 사진 업로드 또는 Cmd+V 붙여넣기</p>
               <div class="flex items-center gap-2">
@@ -312,7 +352,7 @@
             </div>
             <div id="uploadedImageWrapper" class="hidden w-full relative">
               <div class="relative z-20 flex items-center justify-between mb-2 px-1">
-                <span class="text-xs font-bold text-tealmain">✓ 이미지 로드 완료</span>
+                <span class="text-xs font-bold text-tealbright">✓ 이미지 로드 완료</span>
                 <button onclick="resetUploadedPhoto()" class="text-xs font-bold text-crimson hover:underline">다른 사진</button>
               </div>
               <img id="uploadedPhotoImg" alt="지문 이미지" class="w-full h-auto rounded-xl block select-none pointer-events-none" />
@@ -320,37 +360,38 @@
             <input type="file" id="photoFileInput" accept="image/*" class="hidden" onchange="handlePhotoFileSelect(event)" />
           </div>
 
-          <!-- 투명 필기 캔버스 -->
-          <canvas id="drawingCanvas" class="absolute inset-0 w-full h-full z-10 pointer-events-auto"></canvas>
+          <!-- 2중 투명 필기 캔버스 레이어 (형광펜 multiply + 잉크 opaque) -->
+          <canvas id="highlighterCanvas" class="absolute inset-0 w-full h-full z-10"></canvas>
+          <canvas id="inkCanvas" class="absolute inset-0 w-full h-full z-[15]"></canvas>
         </div>
       </div>
     </section>
 
     <!-- 중앙 드래그 리사이저 -->
     <div id="paneResizer" class="hidden lg:flex w-2 cursor-col-resize items-center justify-center group select-none">
-      <div class="w-1 h-16 rounded-full bg-line group-hover:bg-crimson transition-colors"></div>
+      <div class="w-1 h-16 rounded-full bg-tealborder group-hover:bg-crimson transition-colors"></div>
     </div>
 
-    <!-- 우측: 4단계 RT독해 AI 코칭 패널 -->
-    <section id="rightStudioPane" class="w-full lg:flex-1 flex flex-col bg-white rounded-2xl border border-line shadow-xs overflow-hidden">
+    <!-- 우측 50%: 타자 없는 표시·손글씨·AI 코칭 패널 -->
+    <section id="rightStudioPane" class="w-full lg:flex-1 flex flex-col bg-white rounded-2xl border border-tealborder shadow-xs overflow-hidden">
       <!-- 4개 탭 헤더 -->
-      <div class="bg-softteal/80 border-b border-line p-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="bg-mintpaper/85 border-b border-tealborder p-2 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1">
           <button id="rTabMarkBtn" onclick="switchRightTab('mark')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-tealdark text-white shadow-2xs">
-            ✍️ 표시 & 제출
+            ① 표시 & 제출
           </button>
           <button id="rTabCompareBtn" onclick="switchRightTab('compare')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-muted hover:text-tealdark">
-            ⚖️ 내 사고 vs AI 분석
+            ② 내 사고 vs AI 분석
           </button>
-          <button id="rTabSheetBtn" onclick="switchRightTab('sheet')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-crimson hover:bg-crimsonlight">
-            🗺️ 뼈대→선지 연계 시트
+          <button id="rTabSheetBtn" onclick="switchRightTab('sheet')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-crimson hover:bg-crimsonsoft">
+            ③ 뼈대→선지 연계 시트
           </button>
           <button id="rTabDirectionBtn" onclick="switchRightTab('direction')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-muted hover:text-tealdark">
-            🧭 맞춤 공부 방향
+            ④ 맞춤 공부 방향
           </button>
         </div>
 
-        <button id="headerSubmitBtn" onclick="submitToAiCoach()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-tealmain to-crimson text-white text-xs font-extrabold shadow-xs hover:opacity-95 transition-opacity">
+        <button id="headerSubmitBtn" onclick="submitToAiCoach()" class="px-3.5 py-1.5 rounded-xl bg-crimson hover:bg-crimsondeep text-white text-xs font-extrabold shadow-xs transition-colors">
           🤖 AI 분석 제출
         </button>
       </div>
@@ -358,59 +399,114 @@
       <!-- 우측 스크롤 콘텐츠 -->
       <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
 
-        <!-- TAB 1: 표시 & 제출 -->
+        <!-- =============================================================== -->
+        <!-- TAB 1: ① 표시 & 제출 (Zero-Typing + Apple Pencil 손글씨 노트) -->
+        <!-- =============================================================== -->
         <div id="rightTab_mark" class="space-y-4">
-          <div class="bg-canvasbg/80 rounded-2xl border border-line p-4 space-y-3">
+
+          <!-- 1) 자동 인식된 기준점 & 뼈대 요약 카드 -->
+          <div class="bg-aquabg rounded-2xl border border-tealborder p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-xs sm:text-sm font-extrabold text-tealdark">1. RT독해 기준점(서술어) & 본문 뼈대 3대 축</h3>
-              <button id="samplePreviewBtn" onclick="loadBuiltInSampleReport()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-teallight border border-tealmain/40 text-[11px] font-extrabold text-tealdark">
-                ✨ 2027 [1~3] 예시 리포트 미리보기
+              <h3 class="text-xs sm:text-sm font-extrabold text-tealdark">1. 형광펜 자동 인식 · 기준점 & 뼈대</h3>
+              <button id="samplePreviewBtn" onclick="loadBuiltInSampleReport()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-tealsoft border border-tealbright/40 text-[11px] font-extrabold text-tealdark">
+                ✨ 2027 [1~3] 예시 리포트 보기
               </button>
             </div>
 
-            <div>
-              <label class="text-[11px] font-extrabold text-tealdark block mb-1">기준점 문장 & 핵심 서술어</label>
-              <input id="userAnchorInput" type="text" placeholder="첫 문장 또는 핵심 기준점 서술어를 적어주세요" class="w-full rounded-xl border border-line bg-white focus:border-tealmain focus:outline-none px-3 py-2 text-xs text-ink" />
+            <!-- 기준점 슬롯 -->
+            <div class="bg-white rounded-xl border border-tealborder p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-tealsoft text-tealdark text-[11px] font-extrabold">🎯 기준점 (청록 형광펜)</span>
+                <button type="button" onclick="toggleManualEdit('anchor')" class="text-[11px] font-bold text-muted hover:text-tealdark">⌨️ 수정</button>
+              </div>
+              <div id="chips_anchor" class="flex flex-wrap gap-1.5 text-xs"></div>
+              <input id="manual_anchor" type="text" placeholder="필요 시 직접 추가 입력" class="hidden w-full rounded-lg border border-tealborder px-2.5 py-1.5 text-xs text-ink focus:border-tealbright focus:outline-none" />
             </div>
 
+            <!-- 뼈대 1·2·3축 슬롯 -->
             <div class="grid grid-cols-1 gap-2">
-              <div class="flex items-center gap-2">
-                <span class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-extrabold axis-pill-1">뼈대 ①</span>
-                <input id="userAxis1Input" type="text" placeholder="뼈대 1축 핵심 개념" class="flex-1 rounded-xl border border-line bg-white focus:border-tealmain focus:outline-none px-3 py-1.5 text-xs text-ink" />
+              <div class="bg-white rounded-xl border border-tealborder p-2.5 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-crimsonsoft text-crimsondeep text-[11px] font-extrabold">🟥 뼈대 1축</span>
+                  <button type="button" onclick="toggleManualEdit('axis1')" class="text-[11px] font-bold text-muted hover:text-crimson">⌨️ 수정</button>
+                </div>
+                <div id="chips_axis1" class="flex flex-wrap gap-1.5 text-xs"></div>
+                <input id="manual_axis1" type="text" placeholder="필요 시 뼈대 1축 직접 추가" class="hidden w-full rounded-lg border border-tealborder px-2.5 py-1.5 text-xs text-ink focus:border-crimson focus:outline-none" />
               </div>
-              <div class="flex items-center gap-2">
-                <span class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-extrabold axis-pill-2">뼈대 ②</span>
-                <input id="userAxis2Input" type="text" placeholder="뼈대 2축 핵심 개념" class="flex-1 rounded-xl border border-line bg-white focus:border-crimson focus:outline-none px-3 py-1.5 text-xs text-ink" />
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-extrabold axis-pill-3">뼈대 ③</span>
-                <input id="userAxis3Input" type="text" placeholder="뼈대 3축 핵심 개념" class="flex-1 rounded-xl border border-line bg-white focus:border-axisblue focus:outline-none px-3 py-1.5 text-xs text-ink" />
-              </div>
-            </div>
 
-            <div>
-              <label class="text-[11px] font-extrabold text-tealdark block mb-1">헷갈린 지점 메모 (선택)</label>
-              <input id="userMemoInput" type="text" placeholder="독해 중 막힌 문장이나 헷갈린 선지 포인트를 기록하세요" class="w-full rounded-xl border border-line bg-white focus:border-tealmain focus:outline-none px-3 py-1.5 text-xs text-ink" />
+              <div class="bg-white rounded-xl border border-tealborder p-2.5 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-ambersoft text-amberaxis text-[11px] font-extrabold">🟨 뼈대 2축</span>
+                  <button type="button" onclick="toggleManualEdit('axis2')" class="text-[11px] font-bold text-muted hover:text-amberaxis">⌨️ 수정</button>
+                </div>
+                <div id="chips_axis2" class="flex flex-wrap gap-1.5 text-xs"></div>
+                <input id="manual_axis2" type="text" placeholder="필요 시 뼈대 2축 직접 추가" class="hidden w-full rounded-lg border border-tealborder px-2.5 py-1.5 text-xs text-ink focus:border-amberaxis focus:outline-none" />
+              </div>
+
+              <div class="bg-white rounded-xl border border-tealborder p-2.5 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-bluesoft text-blueaxis text-[11px] font-extrabold">🟦 뼈대 3축</span>
+                  <button type="button" onclick="toggleManualEdit('axis3')" class="text-[11px] font-bold text-muted hover:text-blueaxis">⌨️ 수정</button>
+                </div>
+                <div id="chips_axis3" class="flex flex-wrap gap-1.5 text-xs"></div>
+                <input id="manual_axis3" type="text" placeholder="필요 시 뼈대 3축 직접 추가" class="hidden w-full rounded-lg border border-tealborder px-2.5 py-1.5 text-xs text-ink focus:border-blueaxis focus:outline-none" />
+              </div>
             </div>
           </div>
 
-          <!-- 2. 문항별 선지 체크 -->
+          <!-- 2) ✍️ 뼈대 손글씨 노트 (Dedicated Apple Pencil Sketchpad) -->
+          <div class="bg-white rounded-2xl border-2 border-tealborder overflow-hidden shadow-2xs">
+            <div class="bg-mintpaper/70 px-3.5 py-2 border-b border-tealborder flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs sm:text-sm font-extrabold text-tealdark">2. ✍️ 뼈대 손글씨 노트</span>
+                <span class="text-[11px] font-semibold text-muted hidden sm:inline">A vs B 대조 · 화살표 · 3대 축 자유 필기</span>
+              </div>
+              <button type="button" id="sketchExpandBtn" onclick="toggleSketchHeight()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-tealsoft border border-tealborder text-[11px] font-extrabold text-tealdark">
+                ↕ 크게 쓰기
+              </button>
+            </div>
+
+            <!-- 미니 펜 툴바 -->
+            <div class="px-3 py-1.5 bg-aquabg/70 border-b border-tealborder flex flex-wrap items-center justify-between gap-1.5">
+              <div class="flex flex-wrap items-center gap-1">
+                <button type="button" id="skPenTeal" onclick="setSketchTool('pen', '#0A4F57')" class="px-2 py-1 rounded-lg text-[11px] font-extrabold bg-tealdark text-white">딥틸 펜</button>
+                <button type="button" id="skPenCrimson" onclick="setSketchTool('pen', '#E11D48')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-white text-crimson border border-tealborder">크림슨 펜</button>
+                <button type="button" id="skPenBlue" onclick="setSketchTool('pen', '#2563EB')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-white text-blueaxis border border-tealborder">블루 펜</button>
+                <button type="button" id="skHighlighter" onclick="setSketchTool('highlighter', '#0D9488')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-white text-tealbright border border-tealborder">형광펜</button>
+                <button type="button" id="skEraser" onclick="setSketchTool('eraser', '#000000')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-white text-muted border border-tealborder">지우개</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="undoSketch()" class="px-2 py-1 rounded-lg bg-white hover:bg-tealsoft border border-tealborder text-[11px] font-bold text-tealdark">↩ 되돌리기</button>
+                <button type="button" onclick="clearSketch()" class="px-2 py-1 rounded-lg bg-crimsonsoft hover:bg-crimson hover:text-white text-[11px] font-bold text-crimson">지우기</button>
+              </div>
+            </div>
+
+            <!-- 도트 그리드 스케치패드 -->
+            <div id="sketchContainer" class="pencil-stage dot-grid-bg relative w-full h-[240px] transition-[height] duration-200">
+              <canvas id="sketchCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+            </div>
+          </div>
+
+          <!-- 3) 문항 선지 분석 (원탭 터치 전용) -->
           <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <h3 class="text-xs sm:text-sm font-extrabold text-tealdark">2. 문항별 정답 & 선지 O/X · 뼈대 · 함정 체크</h3>
-              <span class="text-[11px] font-bold text-muted">번호 클릭 = 최종 정답</span>
+              <h3 class="text-xs sm:text-sm font-extrabold text-tealdark">3. 문항 선지 분석 (원탭 체크)</h3>
+              <span class="text-[11px] font-bold text-muted">번호 탭 = 정답 선택</span>
             </div>
             <div id="questionsContainer" class="space-y-3.5"></div>
           </div>
 
-          <button id="mainSubmitBtn" onclick="submitToAiCoach()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-tealdark via-tealmain to-crimson text-white text-sm font-extrabold shadow-md hover:opacity-95 transition-opacity">
-            🤖 표시 내용 제출 & AI 정밀 분석 받기
+          <!-- Primary CTA -->
+          <button id="mainSubmitBtn" onclick="submitToAiCoach()" class="w-full py-3.5 rounded-2xl bg-crimson hover:bg-crimsondeep text-white text-sm font-extrabold shadow-md transition-colors">
+            🤖 표시·손글씨 제출 & AI 정밀 분석 받기
           </button>
         </div>
 
-        <!-- TAB 2: 내 사고 vs AI 분석 -->
+        <!-- =============================================================== -->
+        <!-- TAB 2: ② 내 사고 vs AI 분석 -->
+        <!-- =============================================================== -->
         <div id="rightTab_compare" class="hidden space-y-4">
-          <div id="compareEmptyState" class="bg-softteal/50 border border-line rounded-2xl p-8 text-center space-y-3">
+          <div id="compareEmptyState" class="bg-mintpaper/50 border border-tealborder rounded-2xl p-8 text-center space-y-3">
             <p class="text-sm font-extrabold text-tealdark">제출된 분석 결과가 없습니다.</p>
             <button onclick="loadBuiltInSampleReport()" class="px-4 py-2 rounded-xl bg-tealdark text-white text-xs font-extrabold">
               ✨ 2027 [1~3] 예시 리포트 미리보기
@@ -418,7 +514,7 @@
           </div>
 
           <div id="compareContentArea" class="hidden space-y-4">
-            <div class="bg-gradient-to-r from-tealdark to-tealmain text-white rounded-2xl p-4 sm:p-5 shadow-xs">
+            <div class="bg-gradient-to-r from-tealdark to-tealbright text-white rounded-2xl p-4 sm:p-5 shadow-xs">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <span class="px-2.5 py-0.5 rounded-lg bg-white/15 text-[11px] font-extrabold">RT독해 정밀 진단</span>
                 <span id="aiGradeBadge" class="px-3 py-1 rounded-full bg-crimson text-white text-xs font-extrabold">A</span>
@@ -426,7 +522,7 @@
               <p id="aiOverallDiagnosis" class="text-xs sm:text-sm leading-relaxed text-white/95 font-medium"></p>
               <div class="grid grid-cols-3 gap-2.5 mt-4">
                 <div class="bg-white/10 rounded-xl p-2.5 text-center">
-                  <div class="text-[11px] text-white/80">기준점 포착력</div>
+                  <div class="text-[11px] text-white/80">기준점 포착</div>
                   <div id="scoreAnchorVal" class="text-lg font-extrabold mt-0.5">-</div>
                 </div>
                 <div class="bg-white/10 rounded-xl p-2.5 text-center">
@@ -434,64 +530,62 @@
                   <div id="scoreFrameworkVal" class="text-lg font-extrabold mt-0.5">-</div>
                 </div>
                 <div class="bg-white/10 rounded-xl p-2.5 text-center">
-                  <div class="text-[11px] text-white/80">선지 연계력</div>
+                  <div class="text-[11px] text-white/80">선지 연계 정확도</div>
                   <div id="scoreOptionVal" class="text-lg font-extrabold mt-0.5">-</div>
                 </div>
               </div>
             </div>
 
             <!-- 1:1 비교표 -->
-            <div class="bg-white rounded-2xl border border-line overflow-hidden">
-              <div class="bg-softteal px-4 py-2.5 border-b border-line flex items-center justify-between">
-                <h4 class="text-xs font-extrabold text-tealdark">⚖️ 내 사고 vs AI 모범 RT독해 1:1 비교</h4>
-                <button onclick="switchRightTab('sheet')" class="text-xs font-extrabold text-crimson hover:underline">🗺️ 연계 시트 보기 →</button>
+            <div class="bg-white rounded-2xl border border-tealborder overflow-hidden">
+              <div class="bg-mintpaper px-4 py-2.5 border-b border-tealborder flex items-center justify-between">
+                <h4 class="text-xs font-extrabold text-tealdark">⚖️ 내가 표시/필기한 내용 vs RT독해 모범 구조</h4>
+                <button onclick="switchRightTab('sheet')" class="text-xs font-extrabold text-crimson hover:underline">③ 연계 시트 보기 →</button>
               </div>
-              <div class="divide-y divide-line text-xs">
+              <div class="divide-y divide-tealborder text-xs">
                 <div class="grid grid-cols-1 md:grid-cols-12">
-                  <div class="md:col-span-2 bg-canvasbg p-3 font-extrabold text-tealdark flex items-center">기준점(서술어)</div>
-                  <div id="cmpUserAnchor" class="md:col-span-5 p-3 text-muted border-t md:border-t-0 md:border-l border-line"></div>
-                  <div id="cmpModelAnchor" class="md:col-span-5 p-3 text-ink font-medium bg-teallight/25 border-t md:border-t-0 md:border-l border-line"></div>
+                  <div class="md:col-span-2 bg-aquabg p-3 font-extrabold text-tealdark flex items-center">기준점(서술어)</div>
+                  <div id="cmpUserAnchor" class="md:col-span-5 p-3 text-muted border-t md:border-t-0 md:border-l border-tealborder"></div>
+                  <div id="cmpModelAnchor" class="md:col-span-5 p-3 text-ink font-medium bg-tealsoft/30 border-t md:border-t-0 md:border-l border-tealborder"></div>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-12">
-                  <div class="md:col-span-2 bg-canvasbg p-3 font-extrabold text-tealdark flex items-center">뼈대 3대 축</div>
-                  <div id="cmpUserAxes" class="md:col-span-5 p-3 text-muted border-t md:border-t-0 md:border-l border-line"></div>
-                  <div id="cmpModelAxes" class="md:col-span-5 p-3 text-ink font-medium bg-teallight/25 border-t md:border-t-0 md:border-l border-line"></div>
+                  <div class="md:col-span-2 bg-aquabg p-3 font-extrabold text-tealdark flex items-center">뼈대 3대 축</div>
+                  <div id="cmpUserAxes" class="md:col-span-5 p-3 text-muted border-t md:border-t-0 md:border-l border-tealborder"></div>
+                  <div id="cmpModelAxes" class="md:col-span-5 p-3 text-ink font-medium bg-tealsoft/30 border-t md:border-t-0 md:border-l border-tealborder"></div>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-12">
-                  <div class="md:col-span-2 bg-canvasbg p-3 font-extrabold text-tealdark flex items-center">뼈 vs 살</div>
-                  <div id="cmpBonesKeep" class="md:col-span-5 p-3 text-tealdark font-medium border-t md:border-t-0 md:border-l border-line"></div>
-                  <div id="cmpFleshCut" class="md:col-span-5 p-3 text-crimsondark font-medium bg-crimsonlight/40 border-t md:border-t-0 md:border-l border-line"></div>
+                  <div class="md:col-span-2 bg-aquabg p-3 font-extrabold text-tealdark flex items-center">뼈 vs 살</div>
+                  <div id="cmpBonesKeep" class="md:col-span-5 p-3 text-tealdark font-medium border-t md:border-t-0 md:border-l border-tealborder"></div>
+                  <div id="cmpFleshCut" class="md:col-span-5 p-3 text-crimsondeep font-medium bg-crimsonsoft/40 border-t md:border-t-0 md:border-l border-tealborder"></div>
                 </div>
               </div>
             </div>
 
             <!-- Keep & Fix -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div class="bg-teallight/35 border border-tealmain/40 rounded-2xl p-4 space-y-2">
-                <div class="text-xs font-extrabold text-tealdark flex items-center gap-1.5">
-                  <span class="px-2 py-0.5 rounded bg-tealmain text-white text-[10px]">KEEP</span>유지할 강점
-                </div>
+              <div class="bg-tealsoft/35 border border-tealbright/40 rounded-2xl p-4 space-y-2">
+                <div class="text-xs font-extrabold text-tealdark">✅ Keep (유지할 강점)</div>
                 <ul id="aiKeepList" class="space-y-1.5 text-xs text-ink leading-relaxed list-disc pl-4"></ul>
               </div>
-              <div class="bg-crimsonlight/60 border border-crimson/40 rounded-2xl p-4 space-y-2">
-                <div class="text-xs font-extrabold text-crimsondark flex items-center gap-1.5">
-                  <span class="px-2 py-0.5 rounded bg-crimson text-white text-[10px]">FIX</span>교정할 습관
-                </div>
-                <ul id="aiFixList" class="space-y-1.5 text-xs text-crimsondark leading-relaxed list-disc pl-4"></ul>
+              <div class="bg-crimsonsoft/50 border border-crimson/40 rounded-2xl p-4 space-y-2">
+                <div class="text-xs font-extrabold text-crimsondeep">🔧 Fix (교정할 습관)</div>
+                <ul id="aiFixList" class="space-y-1.5 text-xs text-crimsondeep leading-relaxed list-disc pl-4"></ul>
               </div>
             </div>
 
             <!-- 문항별 정답 점검 -->
-            <div class="bg-white rounded-2xl border border-line p-4 space-y-2.5">
-              <h4 class="text-xs font-extrabold text-tealdark">✅ 문항별 정답 & 오답 함정 점검</h4>
+            <div class="bg-white rounded-2xl border border-tealborder p-4 space-y-2.5">
+              <h4 class="text-xs font-extrabold text-tealdark">✅ 문항별 정답 & 함정 진단</h4>
               <div id="questionVerdictList" class="space-y-2"></div>
             </div>
           </div>
         </div>
 
-        <!-- TAB 3: 뼈대 → 선지 연계 시트 -->
+        <!-- =============================================================== -->
+        <!-- TAB 3: ③ 뼈대 → 선지 연계 시트 -->
+        <!-- =============================================================== -->
         <div id="rightTab_sheet" class="hidden space-y-3">
-          <div id="sheetEmptyState" class="bg-softteal/50 border border-line rounded-2xl p-8 text-center space-y-3">
+          <div id="sheetEmptyState" class="bg-mintpaper/50 border border-tealborder rounded-2xl p-8 text-center space-y-3">
             <p class="text-sm font-extrabold text-tealdark">분석 제출 후 뼈대→선지 연계 시트가 생성됩니다.</p>
             <button onclick="loadBuiltInSampleReport()" class="px-4 py-2 rounded-xl bg-crimson text-white text-xs font-extrabold">
               ✨ 2027 [1~3] 예시 시트 보기
@@ -499,13 +593,13 @@
           </div>
 
           <div id="sheetContentWrap" class="hidden space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-softteal px-3.5 py-2.5 rounded-2xl border border-line">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-mintpaper px-3.5 py-2.5 rounded-2xl border border-tealborder">
               <span class="text-xs font-extrabold text-tealdark">🗺️ 본문 뼈대 → 전 선지 연계 마스터 시트</span>
               <div class="flex items-center gap-2">
                 <button onclick="openFullscreenSheetModal()" class="px-3 py-1.5 rounded-xl bg-tealdark text-white text-xs font-bold">
                   🔍 1페이지 전체화면 보기
                 </button>
-                <button onclick="printMasterSheet()" class="px-3 py-1.5 rounded-xl bg-crimson hover:bg-crimsondark text-white text-xs font-bold">
+                <button onclick="printMasterSheet()" class="px-3 py-1.5 rounded-xl bg-crimson hover:bg-crimsondeep text-white text-xs font-bold">
                   🖨️ 굿노트 PDF 인쇄
                 </button>
               </div>
@@ -514,9 +608,11 @@
           </div>
         </div>
 
-        <!-- TAB 4: 맞춤 공부 방향 -->
+        <!-- =============================================================== -->
+        <!-- TAB 4: ④ 맞춤 공부 방향 -->
+        <!-- =============================================================== -->
         <div id="rightTab_direction" class="hidden space-y-4">
-          <div id="directionEmptyState" class="bg-softteal/50 border border-line rounded-2xl p-8 text-center space-y-3">
+          <div id="directionEmptyState" class="bg-mintpaper/50 border border-tealborder rounded-2xl p-8 text-center space-y-3">
             <p class="text-sm font-extrabold text-tealdark">분석 제출 후 맞춤 공부 방향과 추천 기출이 제시됩니다.</p>
             <button onclick="loadBuiltInSampleReport()" class="px-4 py-2 rounded-xl bg-tealdark text-white text-xs font-extrabold">
               ✨ 2027 [1~3] 예시 공부 방향 보기
@@ -524,17 +620,17 @@
           </div>
 
           <div id="directionContentArea" class="hidden space-y-4">
-            <div class="bg-crimsonlight/70 border border-crimson/40 rounded-2xl p-4 sm:p-5 space-y-1.5">
-              <div class="text-xs font-extrabold text-crimson">🎯 오늘의 핵심 병목 진단</div>
+            <div class="bg-crimsonsoft/60 border border-crimson/40 rounded-2xl p-4 sm:p-5 space-y-1.5">
+              <div class="text-xs font-extrabold text-crimson">🎯 핵심 독해 병목 진단</div>
               <p id="dirCoreBottleneck" class="text-xs sm:text-sm font-bold text-ink leading-relaxed"></p>
             </div>
 
-            <div class="bg-white border border-line rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="bg-white border border-tealborder rounded-2xl p-4 sm:p-5 space-y-3">
               <h4 class="text-xs sm:text-sm font-extrabold text-tealdark">📌 다음 지문 실전 행동 지침 3가지</h4>
               <div id="dirActionRules" class="space-y-2.5"></div>
             </div>
 
-            <div class="bg-softteal/70 border border-line rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="bg-mintpaper/70 border border-tealborder rounded-2xl p-4 sm:p-5 space-y-3">
               <h4 class="text-xs sm:text-sm font-extrabold text-tealdark">🚀 20개년 기출 추천 다음 훈련 지문</h4>
               <div id="dirRecommendedPassages" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
             </div>
@@ -548,81 +644,77 @@
   <!-- ===================================================================== -->
   <!-- VIEW 2: 20개년 기출 라이브러리 (213지문) -->
   <!-- ===================================================================== -->
-  <main id="libraryView" class="hidden flex-1 max-w-[1660px] w-full mx-auto px-3 sm:px-5 py-4 space-y-4 no-print">
-    <section id="libraryDropHeader" class="bg-white rounded-2xl p-4 sm:p-5 border border-line flex flex-wrap items-center justify-between gap-3">
+  <main id="libraryView" class="hidden flex-1 max-w-[1680px] w-full mx-auto px-3 sm:px-5 py-4 space-y-4 no-print">
+    <section class="bg-white rounded-2xl p-4 sm:p-5 border border-tealborder flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 class="text-base sm:text-lg font-extrabold text-tealdark">LEET 언어이해 20개년 기출 (213지문)</h2>
-        <p class="text-xs text-muted mt-0.5">2027학년도 ~ 2009 예비시험 · PDF 및 JSON 하이브리드 자동 연동</p>
+        <p class="text-xs text-muted mt-0.5">2027학년도 ~ 2009 예비시험 · PDF(`./pdfs/`) 및 JSON(`./data/`) 하이브리드 자동 연동</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button onclick="document.getElementById('batchPdfInput').click()" class="px-4 py-2 rounded-xl bg-crimson hover:bg-crimsondark text-white text-xs font-extrabold shadow-2xs">
+        <button onclick="document.getElementById('importJsonInput').click()" class="px-4 py-2 rounded-xl bg-tealdark hover:bg-tealbright text-white text-xs font-extrabold shadow-2xs">
+          📂 JSON 불러오기 (1~20개)
+        </button>
+        <button onclick="document.getElementById('batchPdfInput').click()" class="px-4 py-2 rounded-xl bg-crimson hover:bg-crimsondeep text-white text-xs font-extrabold shadow-2xs">
           📑 PDF 일괄 등록
         </button>
-        <button onclick="document.getElementById('importJsonInput').click()" class="px-4 py-2 rounded-xl bg-tealdark hover:bg-tealmain text-white text-xs font-extrabold shadow-2xs">
-          📂 JSON 불러오기
-        </button>
-        <input type="file" id="batchPdfInput" accept="application/pdf" multiple class="hidden" onchange="handleBatchPdfUpload(event)" />
         <input type="file" id="importJsonInput" accept=".json" multiple class="hidden" onchange="handleImportJsonFiles(event)" />
+        <input type="file" id="batchPdfInput" accept="application/pdf" multiple class="hidden" onchange="handleBatchPdfUpload(event)" />
       </div>
     </section>
 
-    <!-- 20개 연도 탭 -->
     <section id="yearTabsContainer" class="flex items-center gap-1.5 overflow-x-auto pb-1"></section>
-
-    <!-- 지문 카드 그리드 -->
     <section id="passageCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5"></section>
   </main>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 3: 약점 DNA 대시보드 -->
+  <!-- VIEW 3: 약점 DNA & 공부 방향 대시보드 -->
   <!-- ===================================================================== -->
-  <main id="dnaView" class="hidden flex-1 max-w-[1660px] w-full mx-auto px-3 sm:px-5 py-4 space-y-4 no-print">
+  <main id="dnaView" class="hidden flex-1 max-w-[1680px] w-full mx-auto px-3 sm:px-5 py-4 space-y-4 no-print">
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-      <div class="bg-white rounded-2xl p-4 border border-line">
+      <div class="bg-white rounded-2xl p-4 border border-tealborder">
         <div class="text-xs font-bold text-muted">분석 완료 지문</div>
         <div id="dnaTotalCount" class="text-2xl font-extrabold text-tealdark mt-1">0지문</div>
       </div>
-      <div class="bg-white rounded-2xl p-4 border border-line">
+      <div class="bg-white rounded-2xl p-4 border border-tealborder">
         <div class="text-xs font-bold text-muted">평균 RT독해 점수</div>
-        <div id="dnaAvgScore" class="text-2xl font-extrabold text-tealmain mt-1">-</div>
+        <div id="dnaAvgScore" class="text-2xl font-extrabold text-tealbright mt-1">-</div>
       </div>
-      <div class="bg-white rounded-2xl p-4 border border-line">
+      <div class="bg-white rounded-2xl p-4 border border-tealborder">
         <div class="text-xs font-bold text-muted">평균 독해 : 풀이 시간</div>
         <div id="dnaTimeRatio" class="text-xl font-extrabold text-tealdark mt-1">-</div>
       </div>
-      <div class="bg-white rounded-2xl p-4 border border-line">
+      <div class="bg-white rounded-2xl p-4 border border-tealborder">
         <div class="text-xs font-bold text-muted">자주 속는 함정 TOP 3</div>
         <div id="dnaTopTraps" class="text-xs font-extrabold text-crimson mt-1.5 leading-snug">데이터 축적 대기</div>
       </div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <div class="lg:col-span-5 bg-white rounded-2xl border border-line p-5 space-y-3">
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-tealborder p-5 space-y-3">
         <h3 class="text-sm font-extrabold text-tealdark">📊 영역별 정답률 & 정합도</h3>
         <div id="dnaDomainBars" class="space-y-3"></div>
       </div>
-      <div class="lg:col-span-7 bg-white rounded-2xl border border-line p-5 space-y-3">
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-tealborder p-5 space-y-3">
         <h3 class="text-sm font-extrabold text-tealdark">📚 누적 학습 기록 (이전 분석 다시 열기)</h3>
-        <div id="dnaHistoryList" class="divide-y divide-line"></div>
+        <div id="dnaHistoryList" class="divide-y divide-tealborder"></div>
       </div>
     </div>
   </main>
 
-  <!-- 푸터 -->
-  <footer class="bg-white border-t border-line py-3 px-5 text-center text-[11px] font-semibold text-muted no-print">
-    © Choi Jeehyun
+  <footer class="bg-white border-t border-tealborder py-3 px-5 text-center text-[11px] font-semibold text-muted no-print">
+    LEET RT독해 · 20개년 AI 코칭 스튜디오 (iPad Safari & Apple Pencil Optimized)
   </footer>
 
   <!-- ===================================================================== -->
   <!-- MODAL: 1페이지 전체화면 연계 시트 -->
   <!-- ===================================================================== -->
   <div id="fullscreenSheetModal" class="hidden fixed inset-0 z-50 bg-tealdark/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-5 no-print">
-    <div class="bg-canvasbg rounded-2xl border border-line max-w-5xl w-full max-h-[94vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="bg-white border-b border-line px-4 py-3 flex items-center justify-between">
+    <div class="bg-aquabg rounded-2xl border border-tealborder max-w-5xl w-full max-h-[94vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="bg-white border-b border-tealborder px-4 py-3 flex items-center justify-between">
         <span class="text-sm font-extrabold text-tealdark">🗺️ 본문 뼈대 → 전 선지 연계 시트 (1페이지 전체)</span>
         <div class="flex items-center gap-2">
           <button onclick="printMasterSheet()" class="px-3.5 py-1.5 rounded-xl bg-crimson text-white text-xs font-bold">🖨️ 굿노트 PDF 인쇄</button>
-          <button onclick="closeModal('fullscreenSheetModal')" class="w-8 h-8 rounded-lg bg-softteal text-tealdark font-bold">✕</button>
+          <button onclick="closeModal('fullscreenSheetModal')" class="w-8 h-8 rounded-lg bg-mintpaper text-tealdark font-bold">✕</button>
         </div>
       </div>
       <div id="fullscreenSheetBody" class="flex-1 overflow-y-auto p-4 sm:p-7"></div>
@@ -630,61 +722,54 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL: 설정 (API 키 + GitHub pdfs/ data/ 파일명 규칙 + 일괄 등록) -->
+  <!-- MODAL: 설정 (Gemini API 키 · GitHub 폴더 규칙 · 초기화) -->
   <!-- ===================================================================== -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-tealdark/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl border border-line max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden shadow-xl">
-      <div class="px-5 py-3.5 border-b border-line flex items-center justify-between bg-softteal/60">
-        <h3 class="text-sm font-extrabold text-tealdark">⚙️ 스튜디오 설정 & 데이터 연동</h3>
-        <button onclick="closeModal('settingsModal')" class="w-7 h-7 rounded-lg bg-white text-tealdark font-bold border border-line">✕</button>
+    <div class="bg-white rounded-2xl border border-tealborder max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden shadow-xl">
+      <div class="px-5 py-3.5 border-b border-tealborder flex items-center justify-between bg-mintpaper/60">
+        <h3 class="text-sm font-extrabold text-tealdark">⚙️ 스튜디오 설정</h3>
+        <button onclick="closeModal('settingsModal')" class="w-7 h-7 rounded-lg bg-white text-tealdark font-bold border border-tealborder">✕</button>
       </div>
       <div class="p-5 overflow-y-auto space-y-4 text-xs">
-        <!-- 1) API 키 -->
         <div class="space-y-1.5">
           <label class="font-extrabold text-tealdark block">1. Gemini API Key (GitHub Pages 배포 시 필수)</label>
-          <input id="customApiKeyInput" type="password" placeholder="AIza... 형식의 Gemini API 키 입력" class="w-full rounded-xl border border-line px-3 py-2 text-ink focus:border-tealmain focus:outline-none" />
-          <p class="text-[11px] text-muted">키는 이 기기의 브라우저(localStorage)에만 저장됩니다.</p>
+          <input id="customApiKeyInput" type="password" placeholder="AIza... 형식의 Gemini API 키 입력" class="w-full rounded-xl border border-tealborder px-3 py-2 text-ink focus:border-tealbright focus:outline-none" />
+          <p class="text-[11px] text-muted">키는 이 기기의 브라우저(localStorage)에만 안전하게 저장됩니다.</p>
         </div>
 
-        <!-- 2) GitHub 폴더 파일명 규칙 표 -->
-        <div class="space-y-2 pt-2 border-t border-line">
-          <div class="font-extrabold text-tealdark">2. GitHub Pages 자동 연동 폴더 규칙</div>
-          <div class="overflow-hidden rounded-xl border border-line">
+        <div class="space-y-2 pt-2 border-t border-tealborder">
+          <div class="font-extrabold text-tealdark">2. GitHub Pages 하이브리드 폴더 규칙</div>
+          <div class="overflow-hidden rounded-xl border border-tealborder">
             <table class="w-full text-left border-collapse text-[11px]">
-              <thead class="bg-softteal text-tealdark font-extrabold">
+              <thead class="bg-mintpaper text-tealdark font-extrabold">
                 <tr>
-                  <th class="p-2 border-b border-line">방식</th>
-                  <th class="p-2 border-b border-line">폴더 경로</th>
-                  <th class="p-2 border-b border-line">파일명 규칙</th>
+                  <th class="p-2 border-b border-tealborder">데이터</th>
+                  <th class="p-2 border-b border-tealborder">폴더</th>
+                  <th class="p-2 border-b border-tealborder">파일명</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-line bg-white">
+              <tbody class="divide-y divide-tealborder bg-white">
                 <tr>
-                  <td class="p-2 font-bold text-crimson">방식 1 (PDF)</td>
-                  <td class="p-2 font-mono">./pdfs/</td>
-                  <td class="p-2 font-mono">2027.pdf ~ 2009.pdf, 2009_pre.pdf</td>
-                </tr>
-                <tr>
-                  <td class="p-2 font-bold text-tealmain">방식 2 (JSON)</td>
+                  <td class="p-2 font-bold text-tealbright">디지털 지문 JSON</td>
                   <td class="p-2 font-mono">./data/</td>
                   <td class="p-2 font-mono">2027.json ~ 2009.json, 2009_pre.json</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-bold text-crimson">원본 시험지 PDF</td>
+                  <td class="p-2 font-mono">./pdfs/</td>
+                  <td class="p-2 font-mono">2027.pdf ~ 2009.pdf, 2009_pre.pdf</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <div class="flex flex-wrap gap-2 pt-1">
-            <button onclick="document.getElementById('batchPdfInput').click()" class="flex-1 py-2 rounded-xl bg-crimson hover:bg-crimsondark text-white font-extrabold">📑 PDF 일괄 등록</button>
-            <button onclick="document.getElementById('importJsonInput').click()" class="flex-1 py-2 rounded-xl bg-tealdark hover:bg-tealmain text-white font-extrabold">📂 JSON 불러오기</button>
-          </div>
         </div>
 
-        <!-- 3) 백업 / 초기화 -->
-        <div class="pt-2 border-t border-line flex items-center justify-between gap-2">
-          <button onclick="exportBackupJson()" class="px-3.5 py-2 rounded-xl bg-softteal hover:bg-teallight text-tealdark font-bold">💾 학습 기록 백업</button>
-          <button id="resetConfirmBtn" onclick="handleResetStoredData()" class="px-3.5 py-2 rounded-xl bg-crimsonlight text-crimson font-bold">초기화</button>
+        <div class="pt-2 border-t border-tealborder flex items-center justify-between gap-2">
+          <button onclick="exportBackupJson()" class="px-3.5 py-2 rounded-xl bg-mintpaper hover:bg-tealsoft text-tealdark font-bold">💾 학습 기록 백업</button>
+          <button id="resetConfirmBtn" onclick="handleResetStoredData()" class="px-3.5 py-2 rounded-xl bg-crimsonsoft text-crimson font-bold">초기화</button>
         </div>
       </div>
-      <div class="px-5 py-3 border-t border-line bg-canvasbg flex justify-end">
+      <div class="px-5 py-3 border-t border-tealborder bg-aquabg flex justify-end">
         <button onclick="saveSettings()" class="px-5 py-2 rounded-xl bg-tealdark text-white text-xs font-extrabold">저장</button>
       </div>
     </div>
@@ -695,7 +780,7 @@
 
   <script>
     // =========================================================================
-    // 1. 20개년 전체 213지문 실제 정확 카탈로그 (CATALOG_20Y)
+    // 1. 20개년 전체 213지문 실제 정확 카탈로그
     // =========================================================================
     const CATALOG_20Y = [
       {
@@ -1014,14 +1099,10 @@
     ];
 
     // =========================================================================
-    // 2. 기본 내장 Starter 원문 (2027학년도 [1~3] 「미하엘 콜하스」 실제 원문)
+    // 2. 기본 내장 원문 (2027학년도 [1~3] 「미하엘 콜하스」) & 예시 리포트
     // =========================================================================
     const STARTER_PASSAGE_2027_1_3 = {
-      yearCode: '2027',
-      q: '1~3',
-      qs: [1, 2, 3],
-      pages: [1, 2],
-      cat: '인문·법',
+      yearCode: '2027', q: '1~3', qs: [1, 2, 3], pages: [1, 2], cat: '인문·법',
       title: '클라이스트 『미하엘 콜하스』와 권리 투쟁',
       paragraphs: [
         '클라이스트의 소설 『미하엘 콜하스』(1810)에서 16세기 브란덴부르크의 말 장수 콜하스는 한 떼의 말을 이끌고 작센의 어느 성을 지나다 전에 없던 차단목을 마주한다. 관문지기의 요구에 따라 통행세를 지불하고 지나려 했으나 여행증이 없다는 이유로 지주 귀족 벤첼에게 저지당하자 소유한 말 두 필을 보증 수단으로 남기는 조건으로 통행을 허락받는다. 여행증이 법적 근거가 없음을 뒤늦게 알게 된 그는 벤첼을 처벌할 것과 그간 혹사당해 야위어 버린 말을 회복시킬 것 등을 청원하며 고소장을 여러 차례 제출하지만, 벤첼의 친인척이 개입함으로써 법적 구제는 번번이 좌초된다. 법원은 그를 경미한 사안에 대한 불평꾼으로 치부한다. 능멸당한 권리 회복을 위한 적법한 시도들이 좌절되자 콜하스는 무리를 모아 불의에 대한 폭력적 단죄를 결행한다. 그 과정에서 신학자 루터와 격론을 벌이기도 한다. 법원이 자신에게 사형을 선고하는 동시에 자신이 제시했던 요구를 받아들인 시점에야 콜하스는 복수를 종결하기로 하고 사형대에 기꺼이 오른다.',
@@ -1067,14 +1148,13 @@
       ]
     };
 
-    // 2027 [1~3] 예시 AI 리포트 (API 키 없이도 즉시 4단계 UI 체험)
     const SAMPLE_REPORT_2027_1_3 = {
       grade: 'A',
       overallDiagnosis: '1문단 소설 줄거리를 "적법한 구제 좌절 → 폭력적 단죄"로 압축하고 2문단 괴테 vs 예링, 3문단 사회계약·추방의 법철학을 뼈대로 세운 점이 뛰어납니다. 다만 1문단 배경 시점(16세기)과 집필 시점(1810년) 구분 및 ㉣ 추방의 정확한 서술어 대조를 더 촘촘히 점검하세요.',
       scores: { anchor: 90, framework: 92, option: 88 },
       comparison: {
-        modelAnchor: '1문단: "능멸당한 권리 회복을 위한 적법한 시도들이 좌절되자 콜하스는 폭력적 단죄를 결행한다." / 4문단: "불의와 폐습을 혁파하고 제도를 정비하는 선제적인 개혁의 필요성을 역설한다."',
-        modelAxes: '뼈대 ① 폭력 항거의 대립 평가(괴테: 편집증 vs 예링: 권리 투쟁·인격 수호) / 뼈대 ② 사회계약과 추방(보호 거부 = 복종 의무 소멸, 자연 상태 회귀) / 뼈대 ③ 클라이스트의 집필 의도(유혈 혁명 경계 + 선제적 제도 개혁)',
+        modelAnchor: '1문단: "적법한 시도들이 좌절되자 폭력적 단죄를 결행한다." / 4문단: "제도를 정비하는 선제적인 개혁의 필요성을 역설한다."',
+        modelAxes: '뼈대 1축: 괴테(편집증) vs 예링(권리 투쟁·명예 회복) / 뼈대 2축: 사회계약과 추방(보호 거부 = 복종 의무 소멸) / 뼈대 3축: 클라이스트의 선제적 개혁 의도',
         bonesKeep: '괴테 vs 예링의 대립 구도, 사회계약(보호↔복종)의 상호성, 클라이스트의 개혁 입장',
         fleshCut: '말 두 필·차단목·관문지기·벤첼 친인척 개입 등 세부 서사는 "적법한 구제 좌절" 한 줄로 압축'
       },
@@ -1115,7 +1195,7 @@
             qNum: 1, axisNum: 3, stem: '윗글의 내용과 일치하지 않는 것은?',
             mappingBadge: '→ [뼈대 ②·③ : 집필 배경 & 사회계약·평가 구도 확인]',
             options: [
-              { num: '①', text: '프로이센 개혁 운동은 발간 이전에 시작되었다.', verdict: '✓ 일치 (집필 당시 참여 중)', isCorrect: false },
+              { num: '①', text: '프로이센 개혁 운동은 발간 이전에 시작되었다.', verdict: '✓ 일치', isCorrect: false },
               { num: '②', text: '추방에 대한 콜하스의 입장은 루터를 만난 후에도 변경되지 않았다.', verdict: '✓ 일치', isCorrect: false },
               { num: '③', text: '폭력적 항거에 대해 괴테와 예링이 내린 평은 엇갈렸다.', verdict: '✓ 일치', isCorrect: false },
               { num: '④', text: '클라이스트는 폭력적 혁명에 반대했으나 혁명적 동력에는 동의했다.', verdict: '✓ 일치', isCorrect: false },
@@ -1152,7 +1232,7 @@
         actionRules: [
           '서사·문학이 섞인 법 지문은 1문단 사건을 "원인→좌절→행동" 1줄로 압축하고 2~3문단 학자 대립에 형광펜을 집중하세요.',
           '㉠~㉤ 밑줄 문제는 반드시 해당 밑줄이 포함된 문장의 서술어만 기준으로 삼아 개념 치환 함정을 차단하세요.',
-          '<보기> 적용 문제는 핵심 학자(예링)의 키워드 3개를 미리 적어두고 선지를 O/X 소거하세요.'
+          '<보기> 적용 문제는 핵심 학자(예링)의 키워드 3개를 손글씨 노트에 적어두고 선지를 O/X 소거하세요.'
         ],
         recommendedPassages: [
           { yearCode: '2025', q: '1~3', title: '1830년대 영국 범죄소설(뉴게이트 소설)과 형법 개혁', reason: '동일한 법·문학 융합 구조로 작가별 형법 개혁 관점 대립을 훈련하기 최적입니다.' },
@@ -1161,10 +1241,8 @@
       }
     };
 
-    const TRAP_TAGS = ['개념 치환', '인과 역전', '주어·대상 왜곡', '서술어 정반대', '범위 과잉/축소', '시대·배경 왜곡'];
-
     // =========================================================================
-    // 3. 상태 변수 & 저장소
+    // 3. 상태 변수
     // =========================================================================
     let currentMainView = 'studio';
     let currentRightTab = 'mark';
@@ -1175,18 +1253,18 @@
     let currentReport = null;
 
     let userOptionStates = createEmptyOptionStates(3);
-    let jsonCacheByYear = {};       // { '2027': { '1~3': {...}, ... } }
-    let pdfAvailabilityByYear = {}; // { '2027': 'remote' | 'local' }
+    let jsonCacheByYear = {};
+    let pdfAvailabilityByYear = {};
     let localJsonPacks = loadLocalJsonPacks();
     let historyStore = loadHistoryStore();
 
-    // PDF 뷰어 상태
+    // PDF 상태
     let pdfDoc = null;
     let loadedPdfYearCode = null;
     let pdfFileName = '';
     let pdfCurrentPage = 1;
     let pdfTotalPages = 0;
-    let pdfPageStrokes = {}; // { `${yearCode}_${pageNum}`: [...] }
+    let pdfPageStrokes = {};
     let isRenderingPdf = false;
     let stageZoom = 1.0;
 
@@ -1197,48 +1275,61 @@
     let solveSeconds = 0;
     let timerIntervalId = null;
 
-    // 캔버스 드로잉
-    let canvas, ctx;
-    let isDrawing = false;
-    let penTool = 'highlighter';
-    let penColor = '#F59E0B';
-    let penSize = 11;
+    // 좌측 프로급 애플펜슬 엔진 상태
+    let hlCanvas, hlCtx, inkCanvas, inkCtx;
+    let leftTool = 'hl_anchor'; // hl_anchor | hl_axis1 | hl_axis2 | hl_axis3 | pen | eraser
+    let leftPenColor = '#0A4F57';
+    let leftSizeKey = 'M';
     let pencilOnlyMode = false;
-    let strokeHistory = [];
-    let currentStroke = null;
+    let leftStrokes = [];
+    let activeLeftStroke = null;
+    let isLeftDrawing = false;
+    let leftLastCssPt = null;
+    let leftLastMidPt = null;
+    let isLeftErasing = false;
+    let strokeIdCounter = 1;
+
+    // 우측 뼈대 손글씨 노트 상태
+    let skCanvas, skCtx;
+    let skTool = 'pen'; // pen | highlighter | eraser
+    let skColor = '#0A4F57';
+    let skStrokes = [];
+    let activeSkStroke = null;
+    let isSkDrawing = false;
+    let isSkErasing = false;
+    let skLastCssPt = null;
+    let skLastMidPt = null;
+    let skExpanded = false;
     let resetConfirmPending = false;
 
-    const HIGHLIGHTER_COLORS = [
-      { hex: '#F59E0B', title: '기준점·서술어 (노랑)' },
-      { hex: '#0D9488', title: '뼈대 1축 (청록)' },
-      { hex: '#E11D48', title: '뼈대 2축 (붉은색)' },
-      { hex: '#2563EB', title: '뼈대 3축 (블루)' }
-    ];
-    const PEN_COLORS = [
-      { hex: '#0F292E', title: '다크 슬레이트' },
-      { hex: '#0D9488', title: '청록 만년필' },
-      { hex: '#E11D48', title: '붉은 만년필' }
-    ];
+    const ROLE_CONFIG = {
+      hl_anchor: { slot: 'anchor', label: '🎯 기준점', color: '#0D9488', chipCls: 'bg-tealsoft text-tealdark border-tealbright' },
+      hl_axis1:  { slot: 'axis1',  label: '🟥 뼈대 1축', color: '#E11D48', chipCls: 'bg-crimsonsoft text-crimsondeep border-crimson' },
+      hl_axis2:  { slot: 'axis2',  label: '🟨 뼈대 2축', color: '#F59E0B', chipCls: 'bg-ambersoft text-amberaxis border-amberaxis' },
+      hl_axis3:  { slot: 'axis3',  label: '🟦 뼈대 3축', color: '#2563EB', chipCls: 'bg-bluesoft text-blueaxis border-blueaxis' }
+    };
+
+    const HL_WIDTHS = { S: 14, M: 20, L: 28 };
+    const PEN_WIDTHS = { S: 1.8, M: 2.8, L: 4.5 };
 
     function createEmptyOptionStates(count = 3) {
       return Array.from({ length: Math.max(1, count) }, () => ({
         selectedAnswer: null,
-        note: '',
-        options: [0, 1, 2, 3, 4].map(() => ({ mark: '', axis: '', trap: '' }))
+        options: [0, 1, 2, 3, 4].map(() => ({ mark: '', axis: '' }))
       }));
     }
 
     function loadLocalJsonPacks() {
-      try { return JSON.parse(localStorage.getItem('leet_rt_local_json_v5') || '{}'); } catch (e) { return {}; }
+      try { return JSON.parse(localStorage.getItem('leet_rt_local_json_v6') || '{}'); } catch (e) { return {}; }
     }
     function saveLocalJsonPacks() {
-      try { localStorage.setItem('leet_rt_local_json_v5', JSON.stringify(localJsonPacks)); } catch (e) {}
+      try { localStorage.setItem('leet_rt_local_json_v6', JSON.stringify(localJsonPacks)); } catch (e) {}
     }
     function loadHistoryStore() {
-      try { return JSON.parse(localStorage.getItem('leet_rt_history_v5') || '[]'); } catch (e) { return []; }
+      try { return JSON.parse(localStorage.getItem('leet_rt_history_v6') || '[]'); } catch (e) { return []; }
     }
     function saveHistoryStore() {
-      try { localStorage.setItem('leet_rt_history_v5', JSON.stringify(historyStore)); } catch (e) {}
+      try { localStorage.setItem('leet_rt_history_v6', JSON.stringify(historyStore)); } catch (e) {}
     }
 
     // =========================================================================
@@ -1248,9 +1339,10 @@
       if (window.pdfjsLib) {
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       }
-      initCanvas();
-      renderColorSwatches();
+      initLeftCanvases();
+      initSketchCanvas();
       renderPassageToStudio();
+      renderSemanticChips();
       renderQuestionMarkingCards();
       renderYearTabs();
       renderLibraryPassageCards();
@@ -1259,7 +1351,6 @@
       setupClipboardPaste();
       setupDragAndDrop();
 
-      // 백그라운드에서 IndexedDB 로컬 PDF 및 ./data/2027.json 존재 여부 확인
       await refreshLocalPdfIndex();
       await fetchYearJson('2027');
       renderYearTabs();
@@ -1272,16 +1363,603 @@
       const cls = type === 'error'
         ? 'bg-crimson text-white'
         : type === 'success'
-        ? 'bg-tealdark text-white border border-tealmain'
-        : 'bg-white text-tealdark border border-line';
+        ? 'bg-tealdark text-white border border-tealbright'
+        : 'bg-white text-tealdark border border-tealborder';
       el.className = `${cls} px-4 py-2.5 rounded-xl text-xs font-extrabold shadow-lg transition-opacity`;
       el.textContent = msg;
       box.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 3000);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 2800);
     }
 
     // =========================================================================
-    // 5. 네비게이션 · 탭 · 리사이저 · 타이머
+    // 5. 프로급 애플펜슬 엔진 (좌측 2중 캔버스 + Safari 스크롤 차단 + 240Hz 베지어)
+    // =========================================================================
+    function getDpr() { return Math.min(window.devicePixelRatio || 1, 2); }
+
+    function attachSafariTouchGuard(el, getPenOnlyFn) {
+      const handler = (e) => {
+        if (getPenOnlyFn()) {
+          const hasStylus = e.touches && Array.from(e.touches).some(t => t.touchType === 'stylus');
+          if (hasStylus) e.preventDefault();
+        } else {
+          e.preventDefault();
+        }
+      };
+      el.addEventListener('touchstart', handler, { passive: false });
+      el.addEventListener('touchmove', handler, { passive: false });
+    }
+
+    function initLeftCanvases() {
+      hlCanvas = document.getElementById('highlighterCanvas');
+      hlCtx = hlCanvas.getContext('2d');
+      inkCanvas = document.getElementById('inkCanvas');
+      inkCtx = inkCanvas.getContext('2d');
+
+      // iPad Safari 세로 긋기/원 그리기 시 스크롤 간섭 완전 차단
+      attachSafariTouchGuard(inkCanvas, () => pencilOnlyMode);
+
+      inkCanvas.addEventListener('pointerdown', e => {
+        if (pencilOnlyMode && e.pointerType !== 'pen') return;
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        inkCanvas.setPointerCapture(e.pointerId);
+
+        const rect = inkCanvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        if (leftTool === 'eraser') {
+          isLeftErasing = true;
+          eraseLeftStrokeAt(x, y, rect.width, rect.height);
+          return;
+        }
+
+        isLeftDrawing = true;
+        const isHl = leftTool.startsWith('hl_');
+        const cfg = ROLE_CONFIG[leftTool];
+        const baseW = isHl ? HL_WIDTHS[leftSizeKey] : PEN_WIDTHS[leftSizeKey];
+        const press = (e.pointerType === 'pen' && e.pressure > 0) ? e.pressure : 0.5;
+
+        activeLeftStroke = {
+          id: strokeIdCounter++,
+          layer: isHl ? 'hl' : 'ink',
+          role: isHl ? leftTool : 'pen',
+          color: isHl ? cfg.color : leftPenColor,
+          width: baseW,
+          baseStageW: Math.max(300, rect.width),
+          capturedText: '',
+          points: [{ nx: x / rect.width, ny: y / rect.height, p: press }]
+        };
+        leftLastCssPt = { x, y, p: press };
+        leftLastMidPt = { x, y };
+
+        // 점 찍기(한글 점·받침·마침표) 즉시 표시
+        const targetCtx = isHl ? hlCtx : inkCtx;
+        targetCtx.save();
+        targetCtx.fillStyle = activeLeftStroke.color;
+        targetCtx.beginPath();
+        targetCtx.arc(x, y, Math.max(1, baseW * 0.45), 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.restore();
+      });
+
+      inkCanvas.addEventListener('pointermove', e => {
+        if (!isLeftDrawing && !isLeftErasing) return;
+        if (pencilOnlyMode && e.pointerType !== 'pen') return;
+
+        const rect = inkCanvas.getBoundingClientRect();
+        const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+
+        for (const ev of events) {
+          const x = ev.clientX - rect.left;
+          const y = ev.clientY - rect.top;
+
+          if (isLeftErasing) {
+            eraseLeftStrokeAt(x, y, rect.width, rect.height);
+            continue;
+          }
+
+          const dx = x - leftLastCssPt.x;
+          const dy = y - leftLastCssPt.y;
+          if (dx * dx + dy * dy < 1.44) continue; // 1.2px 최소 거리로 미세 곡선 보존
+
+          const press = (ev.pointerType === 'pen' && ev.pressure > 0) ? ev.pressure : 0.5;
+          const midX = (leftLastCssPt.x + x) * 0.5;
+          const midY = (leftLastCssPt.y + y) * 0.5;
+
+          // 증분 베지어 렌더링 (전체 clearRect 없이 즉시 그리기 → 제로 랙)
+          const isHl = activeLeftStroke.layer === 'hl';
+          const targetCtx = isHl ? hlCtx : inkCtx;
+          const segWidth = isHl
+            ? activeLeftStroke.width
+            : activeLeftStroke.width * (0.65 + press * 0.7);
+
+          targetCtx.save();
+          targetCtx.lineCap = 'round';
+          targetCtx.lineJoin = 'round';
+          targetCtx.strokeStyle = activeLeftStroke.color;
+          targetCtx.lineWidth = segWidth;
+          targetCtx.beginPath();
+          targetCtx.moveTo(leftLastMidPt.x, leftLastMidPt.y);
+          targetCtx.quadraticCurveTo(leftLastCssPt.x, leftLastCssPt.y, midX, midY);
+          targetCtx.stroke();
+          targetCtx.restore();
+
+          activeLeftStroke.points.push({ nx: x / rect.width, ny: y / rect.height, p: press });
+          leftLastCssPt = { x, y, p: press };
+          leftLastMidPt = { x: midX, y: midY };
+        }
+      });
+
+      const finishLeft = () => {
+        if (isLeftErasing) {
+          isLeftErasing = false;
+          return;
+        }
+        if (!isLeftDrawing || !activeLeftStroke) return;
+        isLeftDrawing = false;
+
+        // 역할별 형광펜인 경우 디지털 지문에서 단어 자동 추출!
+        if (activeLeftStroke.layer === 'hl' && leftSourceMode === 'text') {
+          activeLeftStroke.capturedText = extractHighlightedWords(activeLeftStroke);
+        }
+
+        leftStrokes.push(activeLeftStroke);
+        activeLeftStroke = null;
+        persistCurrentPageStrokes();
+        renderSemanticChips();
+      };
+
+      inkCanvas.addEventListener('pointerup', finishLeft);
+      inkCanvas.addEventListener('pointercancel', finishLeft);
+      window.addEventListener('resize', () => {
+        applyStageZoomLayout();
+        resizeSketchCanvas();
+      });
+    }
+
+    // 디지털 지문 내 형광펜 궤적과 교차하는 단어(.rt-word) 자동 추출
+    function extractHighlightedWords(stroke) {
+      const stageRect = inkCanvas.getBoundingClientRect();
+      if (stageRect.width <= 0 || stageRect.height <= 0) return '';
+
+      const pts = stroke.points.map(pt => ({
+        x: stageRect.left + pt.nx * stageRect.width,
+        y: stageRect.top + pt.ny * stageRect.height
+      }));
+      if (pts.length === 0) return '';
+
+      // 스트로크 전체 바운딩 박스 사전 필터링
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      const pad = Math.max(8, stroke.width * 0.55);
+      pts.forEach(p => {
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.y > maxY) maxY = p.y;
+      });
+      minX -= pad; maxX += pad; minY -= pad; maxY += pad;
+
+      const words = document.querySelectorAll('#passageParagraphsContainer .rt-word');
+      const matched = [];
+      words.forEach(el => {
+        const r = el.getBoundingClientRect();
+        if (r.right < minX || r.left > maxX || r.bottom < minY || r.top > maxY) return;
+        const expanded = { left: r.left - 2, right: r.right + 2, top: r.top - pad * 0.5, bottom: r.bottom + pad * 0.5 };
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          if (p.x >= expanded.left && p.x <= expanded.right && p.y >= expanded.top && p.y <= expanded.bottom) {
+            matched.push({
+              p: Number(el.dataset.p),
+              w: Number(el.dataset.w),
+              text: el.textContent
+            });
+            break;
+          }
+        }
+      });
+
+      if (matched.length === 0) return '';
+      let result = matched[0].text;
+      for (let i = 1; i < matched.length; i++) {
+        const prev = matched[i - 1];
+        const cur = matched[i];
+        if (cur.p === prev.p && cur.w - prev.w <= 3) result += ' ' + cur.text;
+        else result += ' · ' + cur.text;
+      }
+      return result.trim();
+    }
+
+    function eraseLeftStrokeAt(cssX, cssY, cssW, cssH) {
+      const hitRadius = 14;
+      let removed = false;
+      for (let i = leftStrokes.length - 1; i >= 0; i--) {
+        const st = leftStrokes[i];
+        const hit = st.points.some(pt => {
+          const px = pt.nx * cssW;
+          const py = pt.ny * cssH;
+          return ((px - cssX) ** 2 + (py - cssY) ** 2) <= hitRadius * hitRadius;
+        });
+        if (hit) {
+          leftStrokes.splice(i, 1);
+          removed = true;
+          break;
+        }
+      }
+      if (removed) {
+        persistCurrentPageStrokes();
+        redrawAllLeftStrokes();
+        renderSemanticChips();
+      }
+    }
+
+    function resizeLeftCanvases() {
+      const st = document.getElementById('annotatableStage');
+      if (!st || !hlCanvas || !inkCanvas) return;
+      const w = st.offsetWidth;
+      const h = st.offsetHeight;
+      if (w <= 0 || h <= 0) return;
+
+      const dpr = getDpr();
+      [hlCanvas, inkCanvas].forEach(c => {
+        c.width = Math.round(w * dpr);
+        c.height = Math.round(h * dpr);
+        c.style.width = `${w}px`;
+        c.style.height = `${h}px`;
+      });
+      hlCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      inkCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      redrawAllLeftStrokes();
+    }
+
+    function drawFullStrokeOnCtx(cCtx, st, cssW, cssH) {
+      if (!st || st.points.length === 0) return;
+      const scaleF = cssW / (st.baseStageW || cssW || 700);
+      const isHl = st.layer === 'hl';
+      cCtx.save();
+      cCtx.lineCap = 'round';
+      cCtx.lineJoin = 'round';
+      cCtx.strokeStyle = st.color;
+      cCtx.fillStyle = st.color;
+
+      if (st.points.length === 1) {
+        const p0 = st.points[0];
+        cCtx.beginPath();
+        cCtx.arc(p0.nx * cssW, p0.ny * cssH, Math.max(1, st.width * scaleF * 0.45), 0, Math.PI * 2);
+        cCtx.fill();
+        cCtx.restore();
+        return;
+      }
+
+      let prevX = st.points[0].nx * cssW;
+      let prevY = st.points[0].ny * cssH;
+      let midX = prevX, midY = prevY;
+
+      for (let i = 1; i < st.points.length; i++) {
+        const pt = st.points[i];
+        const x = pt.nx * cssW;
+        const y = pt.ny * cssH;
+        const nMidX = (prevX + x) * 0.5;
+        const nMidY = (prevY + y) * 0.5;
+
+        cCtx.lineWidth = isHl
+          ? st.width * scaleF
+          : st.width * scaleF * (0.65 + (pt.p || 0.5) * 0.7);
+        cCtx.beginPath();
+        cCtx.moveTo(midX, midY);
+        cCtx.quadraticCurveTo(prevX, prevY, nMidX, nMidY);
+        cCtx.stroke();
+
+        prevX = x; prevY = y;
+        midX = nMidX; midY = nMidY;
+      }
+      cCtx.restore();
+    }
+
+    function redrawAllLeftStrokes() {
+      const st = document.getElementById('annotatableStage');
+      if (!st || !hlCtx || !inkCtx) return;
+      const w = st.offsetWidth;
+      const h = st.offsetHeight;
+      hlCtx.clearRect(0, 0, w, h);
+      inkCtx.clearRect(0, 0, w, h);
+      leftStrokes.forEach(s => {
+        drawFullStrokeOnCtx(s.layer === 'hl' ? hlCtx : inkCtx, s, w, h);
+      });
+    }
+
+    function selectLeftTool(tool) {
+      leftTool = tool;
+      const btns = {
+        hl_anchor: ['roleAnchorBtn', 'bg-tealsoft text-tealdark border-2 border-tealbright font-extrabold', 'bg-tealsoft/50 text-tealdark border border-transparent font-bold'],
+        hl_axis1:  ['roleAxis1Btn',  'bg-crimsonsoft text-crimsondeep border-2 border-crimson font-extrabold', 'bg-crimsonsoft/60 text-crimsondeep border border-transparent font-bold'],
+        hl_axis2:  ['roleAxis2Btn',  'bg-ambersoft text-amberaxis border-2 border-amberaxis font-extrabold', 'bg-ambersoft/70 text-amberaxis border border-transparent font-bold'],
+        hl_axis3:  ['roleAxis3Btn',  'bg-bluesoft text-blueaxis border-2 border-blueaxis font-extrabold', 'bg-bluesoft text-blueaxis border border-transparent font-bold'],
+        pen:       ['rolePenBtn',    'bg-tealdark text-white border border-tealdark font-extrabold', 'text-muted hover:text-tealdark border border-transparent font-bold'],
+        eraser:    ['roleEraserBtn', 'bg-crimson text-white border border-crimson font-extrabold', 'text-muted hover:text-crimson border border-transparent font-bold']
+      };
+      Object.entries(btns).forEach(([k, [id, activeCls, idleCls]]) => {
+        const el = document.getElementById(id);
+        el.className = `px-2.5 py-1 rounded-lg text-xs transition-all ${k === tool ? activeCls : idleCls} ${k === 'eraser' ? 'ml-1' : ''}`;
+      });
+    }
+
+    function setLeftPenColor(hex) {
+      leftPenColor = hex;
+      selectLeftTool('pen');
+      document.querySelectorAll('#penColorSwatches button').forEach(b => {
+        b.classList.toggle('ring-2', b.dataset.penColor === hex);
+        b.classList.toggle('ring-offset-1', b.dataset.penColor === hex);
+        b.classList.toggle('ring-tealdark', b.dataset.penColor === hex);
+      });
+    }
+
+    function setLeftSize(k) {
+      leftSizeKey = k;
+      ['S', 'M', 'L'].forEach(sz => {
+        document.getElementById(`size${sz}Btn`).className = sz === k
+          ? 'w-6 h-6 rounded-md text-[11px] font-extrabold bg-tealdark text-white'
+          : 'w-6 h-6 rounded-md text-[11px] font-bold bg-mintpaper text-tealdark';
+      });
+    }
+
+    function togglePencilOnlyMode() {
+      pencilOnlyMode = !pencilOnlyMode;
+      const btn = document.getElementById('pencilOnlyBtn');
+      inkCanvas.style.touchAction = pencilOnlyMode ? 'pan-x pan-y' : 'none';
+      btn.className = pencilOnlyMode
+        ? 'px-2 py-1 rounded-md bg-tealbright text-[11px] font-extrabold text-white'
+        : 'px-2 py-1 rounded-md bg-mintpaper text-[11px] font-bold text-muted';
+      btn.textContent = pencilOnlyMode ? '✏️ 펜전용 ON' : '✏️ 펜전용 OFF';
+      showToast(pencilOnlyMode ? '펜전용 ON: 손가락 스크롤 + 애플펜슬 필기' : '펜전용 OFF: 손가락·펜 모두 필기');
+    }
+
+    function persistCurrentPageStrokes() {
+      if (leftSourceMode === 'pdf' && loadedPdfYearCode) {
+        pdfPageStrokes[`${loadedPdfYearCode}_${pdfCurrentPage}`] = [...leftStrokes];
+      }
+    }
+    function undoLeftCanvas() {
+      leftStrokes.pop();
+      persistCurrentPageStrokes();
+      redrawAllLeftStrokes();
+      renderSemanticChips();
+    }
+    function clearLeftCanvas() {
+      leftStrokes = [];
+      persistCurrentPageStrokes();
+      redrawAllLeftStrokes();
+      renderSemanticChips();
+      showToast('필기를 초기화했습니다.');
+    }
+
+    function removeStrokeById(id) {
+      leftStrokes = leftStrokes.filter(s => s.id !== id);
+      persistCurrentPageStrokes();
+      redrawAllLeftStrokes();
+      renderSemanticChips();
+    }
+
+    // 우측 자동 인식 칩 렌더링
+    function renderSemanticChips() {
+      const slots = [
+        { role: 'hl_anchor', id: 'chips_anchor', hint: '좌측 지문에서 청록 형광펜(🎯 기준점)으로 문장·서술어를 그으면 자동 입력됩니다' },
+        { role: 'hl_axis1',  id: 'chips_axis1',  hint: '🟥 뼈대 1축 형광펜으로 그으면 자동 추출됩니다' },
+        { role: 'hl_axis2',  id: 'chips_axis2',  hint: '🟨 뼈대 2축 형광펜으로 그으면 자동 추출됩니다' },
+        { role: 'hl_axis3',  id: 'chips_axis3',  hint: '🟦 뼈대 3축 형광펜으로 그으면 자동 추출됩니다' }
+      ];
+
+      slots.forEach(({ role, id, hint }) => {
+        const box = document.getElementById(id);
+        const cfg = ROLE_CONFIG[role];
+        const matched = leftStrokes.filter(s => s.role === role);
+
+        if (matched.length === 0) {
+          box.innerHTML = `<span class="text-[11px] text-muted">${hint}</span>`;
+          return;
+        }
+
+        if (leftSourceMode !== 'text') {
+          box.innerHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ${cfg.chipCls} text-[11px] font-extrabold">📑 ${leftSourceMode === 'pdf' ? 'PDF' : '사진'} 위 ${cfg.label} ${matched.length}획 표시됨 — AI가 이미지로 직접 판독</span>`;
+          return;
+        }
+
+        const chips = matched.map((st, idx) => {
+          const label = st.capturedText || `형광펜 표시 #${idx + 1}`;
+          return `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ${cfg.chipCls} text-[11px] font-bold">
+              <span>${escapeHtml(label)}</span>
+              <button type="button" onclick="removeStrokeById(${st.id})" class="font-extrabold hover:opacity-70">×</button>
+            </span>
+          `;
+        });
+        box.innerHTML = chips.join('');
+      });
+    }
+
+    function toggleManualEdit(slot) {
+      const inp = document.getElementById(`manual_${slot}`);
+      inp.classList.toggle('hidden');
+      if (!inp.classList.contains('hidden')) inp.focus();
+    }
+
+    function getCollectedSlotText(role, slot) {
+      const texts = leftStrokes.filter(s => s.role === role && s.capturedText).map(s => s.capturedText);
+      const manual = document.getElementById(`manual_${slot}`).value.trim();
+      if (manual) texts.push(manual);
+      return texts.join(' / ');
+    }
+
+    // =========================================================================
+    // 6. 우측 ✍️ 뼈대 손글씨 노트 (동일 프로급 애플펜슬 엔진)
+    // =========================================================================
+    function initSketchCanvas() {
+      skCanvas = document.getElementById('sketchCanvas');
+      skCtx = skCanvas.getContext('2d');
+      skCanvas.style.touchAction = 'none';
+      attachSafariTouchGuard(skCanvas, () => false);
+
+      skCanvas.addEventListener('pointerdown', e => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        skCanvas.setPointerCapture(e.pointerId);
+        const rect = skCanvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        if (skTool === 'eraser') {
+          isSkErasing = true;
+          eraseSketchAt(x, y, rect.width, rect.height);
+          return;
+        }
+
+        isSkDrawing = true;
+        const isHl = skTool === 'highlighter';
+        const press = (e.pointerType === 'pen' && e.pressure > 0) ? e.pressure : 0.5;
+        activeSkStroke = {
+          layer: isHl ? 'hl' : 'ink',
+          color: skColor,
+          width: isHl ? 16 : 2.5,
+          baseStageW: Math.max(300, rect.width),
+          points: [{ nx: x / rect.width, ny: y / rect.height, p: press }]
+        };
+        skLastCssPt = { x, y, p: press };
+        skLastMidPt = { x, y };
+
+        skCtx.save();
+        skCtx.globalAlpha = isHl ? 0.3 : 1;
+        skCtx.fillStyle = skColor;
+        skCtx.beginPath();
+        skCtx.arc(x, y, isHl ? 7 : 1.3, 0, Math.PI * 2);
+        skCtx.fill();
+        skCtx.restore();
+      });
+
+      skCanvas.addEventListener('pointermove', e => {
+        if (!isSkDrawing && !isSkErasing) return;
+        const rect = skCanvas.getBoundingClientRect();
+        const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+
+        for (const ev of events) {
+          const x = ev.clientX - rect.left;
+          const y = ev.clientY - rect.top;
+
+          if (isSkErasing) {
+            eraseSketchAt(x, y, rect.width, rect.height);
+            continue;
+          }
+
+          const dx = x - skLastCssPt.x;
+          const dy = y - skLastCssPt.y;
+          if (dx * dx + dy * dy < 1.44) continue;
+
+          const press = (ev.pointerType === 'pen' && ev.pressure > 0) ? ev.pressure : 0.5;
+          const midX = (skLastCssPt.x + x) * 0.5;
+          const midY = (skLastCssPt.y + y) * 0.5;
+          const isHl = activeSkStroke.layer === 'hl';
+
+          skCtx.save();
+          skCtx.globalAlpha = isHl ? 0.28 : 1;
+          skCtx.lineCap = 'round';
+          skCtx.lineJoin = 'round';
+          skCtx.strokeStyle = activeSkStroke.color;
+          skCtx.lineWidth = isHl ? activeSkStroke.width : activeSkStroke.width * (0.65 + press * 0.7);
+          skCtx.beginPath();
+          skCtx.moveTo(skLastMidPt.x, skLastMidPt.y);
+          skCtx.quadraticCurveTo(skLastCssPt.x, skLastCssPt.y, midX, midY);
+          skCtx.stroke();
+          skCtx.restore();
+
+          activeSkStroke.points.push({ nx: x / rect.width, ny: y / rect.height, p: press });
+          skLastCssPt = { x, y, p: press };
+          skLastMidPt = { x: midX, y: midY };
+        }
+      });
+
+      const finishSk = () => {
+        if (isSkErasing) { isSkErasing = false; return; }
+        if (!isSkDrawing || !activeSkStroke) return;
+        isSkDrawing = false;
+        skStrokes.push(activeSkStroke);
+        activeSkStroke = null;
+      };
+      skCanvas.addEventListener('pointerup', finishSk);
+      skCanvas.addEventListener('pointercancel', finishSk);
+
+      resizeSketchCanvas();
+    }
+
+    function resizeSketchCanvas() {
+      const box = document.getElementById('sketchContainer');
+      if (!box || !skCanvas) return;
+      const w = box.clientWidth;
+      const h = box.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      const dpr = getDpr();
+      skCanvas.width = Math.round(w * dpr);
+      skCanvas.height = Math.round(h * dpr);
+      skCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      redrawAllSketchStrokes();
+    }
+
+    function redrawAllSketchStrokes() {
+      const box = document.getElementById('sketchContainer');
+      if (!box || !skCtx) return;
+      const w = box.clientWidth;
+      const h = box.clientHeight;
+      skCtx.clearRect(0, 0, w, h);
+      skStrokes.forEach(s => {
+        skCtx.save();
+        if (s.layer === 'hl') skCtx.globalAlpha = 0.28;
+        drawFullStrokeOnCtx(skCtx, s, w, h);
+        skCtx.restore();
+      });
+    }
+
+    function eraseSketchAt(cssX, cssY, cssW, cssH) {
+      let removed = false;
+      for (let i = skStrokes.length - 1; i >= 0; i--) {
+        if (skStrokes[i].points.some(pt => ((pt.nx * cssW - cssX) ** 2 + (pt.ny * cssH - cssY) ** 2) <= 196)) {
+          skStrokes.splice(i, 1);
+          removed = true;
+          break;
+        }
+      }
+      if (removed) redrawAllSketchStrokes();
+    }
+
+    function setSketchTool(tool, color) {
+      skTool = tool;
+      skColor = color;
+      const map = {
+        skPenTeal: tool === 'pen' && color === '#0A4F57',
+        skPenCrimson: tool === 'pen' && color === '#E11D48',
+        skPenBlue: tool === 'pen' && color === '#2563EB',
+        skHighlighter: tool === 'highlighter',
+        skEraser: tool === 'eraser'
+      };
+      Object.entries(map).forEach(([id, active]) => {
+        const el = document.getElementById(id);
+        if (active) {
+          el.className = 'px-2 py-1 rounded-lg text-[11px] font-extrabold bg-tealdark text-white';
+        } else {
+          const textCol = id === 'skPenCrimson' ? 'text-crimson' : id === 'skPenBlue' ? 'text-blueaxis' : id === 'skHighlighter' ? 'text-tealbright' : 'text-muted';
+          el.className = `px-2 py-1 rounded-lg text-[11px] font-bold bg-white ${textCol} border border-tealborder`;
+        }
+      });
+    }
+
+    function toggleSketchHeight() {
+      skExpanded = !skExpanded;
+      const box = document.getElementById('sketchContainer');
+      box.style.height = skExpanded ? '400px' : '240px';
+      document.getElementById('sketchExpandBtn').textContent = skExpanded ? '↕ 기본 크기' : '↕ 크게 쓰기';
+      setTimeout(resizeSketchCanvas, 220);
+    }
+
+    function undoSketch() { skStrokes.pop(); redrawAllSketchStrokes(); }
+    function clearSketch() { skStrokes = []; redrawAllSketchStrokes(); }
+
+    // =========================================================================
+    // 7. 네비게이션 · 줌 · 타이머 · 리사이저
     // =========================================================================
     function switchMainView(view) {
       currentMainView = view;
@@ -1289,10 +1967,10 @@
         document.getElementById(`${v}View`).classList.toggle('hidden', v !== view);
         const btn = document.getElementById(`nav${v.charAt(0).toUpperCase() + v.slice(1)}Btn`);
         btn.className = v === view
-          ? 'px-3 sm:px-4 py-1.5 rounded-lg text-xs font-extrabold bg-tealdark text-white shadow-2xs transition-all'
+          ? 'px-3 sm:px-4 py-1.5 rounded-lg text-xs font-extrabold bg-tealdark text-white shadow-2xs transition-all flex items-center gap-1.5'
           : 'px-3 sm:px-4 py-1.5 rounded-lg text-xs font-bold text-muted hover:text-tealdark transition-all flex items-center gap-1.5';
       });
-      if (view === 'studio') setTimeout(applyStageZoomLayout, 50);
+      if (view === 'studio') setTimeout(() => { applyStageZoomLayout(); resizeSketchCanvas(); }, 60);
       if (view === 'library') { renderYearTabs(); renderLibraryPassageCards(); }
       if (view === 'dna') renderDnaDashboard();
     }
@@ -1306,95 +1984,10 @@
       Object.entries(map).forEach(([k, id]) => {
         const btn = document.getElementById(id);
         if (k === tab) btn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-tealdark text-white shadow-2xs';
-        else if (k === 'sheet') btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold text-crimson hover:bg-crimsonlight';
+        else if (k === 'sheet') btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold text-crimson hover:bg-crimsonsoft';
         else btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold text-muted hover:text-tealdark';
       });
-    }
-
-    function setupPaneResizer() {
-      const resizer = document.getElementById('paneResizer');
-      const leftPane = document.getElementById('leftStudioPane');
-      let dragging = false;
-      resizer.addEventListener('pointerdown', e => { dragging = true; resizer.setPointerCapture(e.pointerId); });
-      resizer.addEventListener('pointermove', e => {
-        if (!dragging) return;
-        const rect = document.getElementById('studioView').getBoundingClientRect();
-        const pct = ((e.clientX - rect.left) / rect.width) * 100;
-        if (pct >= 30 && pct <= 70) {
-          leftPane.style.width = `${pct}%`;
-          applyStageZoomLayout();
-        }
-      });
-      resizer.addEventListener('pointerup', () => { dragging = false; });
-    }
-
-    function formatSec(s) {
-      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-    }
-    function setTimerPhase(phase) {
-      timerPhase = phase;
-      document.getElementById('timerReadBtn').className = phase === 'read' ? 'px-2 py-1 rounded-lg text-[11px] font-extrabold bg-tealmain text-white transition-colors' : 'px-2 py-1 rounded-lg text-[11px] font-bold text-muted hover:text-tealdark transition-colors';
-      document.getElementById('timerSolveBtn').className = phase === 'solve' ? 'px-2 py-1 rounded-lg text-[11px] font-extrabold bg-crimson text-white transition-colors' : 'px-2 py-1 rounded-lg text-[11px] font-bold text-muted hover:text-tealdark transition-colors';
-      if (!timerRunning) toggleTimerRunning();
-    }
-    function toggleTimerRunning() {
-      timerRunning = !timerRunning;
-      document.getElementById('timerToggleBtn').textContent = timerRunning ? '❚❚' : '▶';
-      if (timerRunning && !timerIntervalId) {
-        timerIntervalId = setInterval(() => {
-          if (!timerRunning) return;
-          if (timerPhase === 'read') {
-            readSeconds++;
-            document.getElementById('readTimeDisplay').textContent = formatSec(readSeconds);
-          } else {
-            solveSeconds++;
-            document.getElementById('solveTimeDisplay').textContent = formatSec(solveSeconds);
-          }
-        }, 1000);
-      }
-    }
-    function resetTimers() {
-      timerRunning = false; readSeconds = 0; solveSeconds = 0;
-      document.getElementById('timerToggleBtn').textContent = '▶';
-      document.getElementById('readTimeDisplay').textContent = '00:00';
-      document.getElementById('solveTimeDisplay').textContent = '00:00';
-    }
-
-    // =========================================================================
-    // 6. 애플펜슬 필기 캔버스 & 확대·축소 (정규화 0..1 좌표)
-    // =========================================================================
-    function renderColorSwatches() {
-      const list = penTool === 'pen' ? PEN_COLORS : HIGHLIGHTER_COLORS;
-      if (!list.some(c => c.hex === penColor)) penColor = list[0].hex;
-      document.getElementById('colorSwatchesWrap').innerHTML = list.map(c => `
-        <button type="button" onclick="setPenColor('${c.hex}')" title="${c.title}"
-          class="w-6 h-6 rounded-full transition-transform ${penColor === c.hex ? 'ring-2 ring-offset-1 ring-tealdark scale-110' : ''}"
-          style="background-color:${c.hex};"></button>
-      `).join('');
-    }
-    function setPenTool(t) {
-      penTool = t;
-      ['highlighter', 'pen', 'eraser'].forEach(k => {
-        const b = document.getElementById(`tool${k.charAt(0).toUpperCase() + k.slice(1)}Btn`);
-        b.className = k === t
-          ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-teallight text-tealdark border border-tealmain'
-          : 'px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-tealdark';
-      });
-      renderColorSwatches();
-    }
-    function setPenColor(hex) {
-      penColor = hex;
-      if (penTool === 'eraser') setPenTool('highlighter');
-      else renderColorSwatches();
-    }
-    function setPenSize(sz) {
-      penSize = sz;
-      const m = { 4: 'sizeSBtn', 11: 'sizeMBtn', 20: 'sizeLBtn' };
-      Object.entries(m).forEach(([v, id]) => {
-        document.getElementById(id).className = Number(v) === sz
-          ? 'size-btn w-6 h-6 rounded-md text-[11px] font-extrabold bg-tealdark text-white'
-          : 'size-btn w-6 h-6 rounded-md text-[11px] font-bold bg-softteal text-tealdark';
-      });
+      if (tab === 'mark') setTimeout(resizeSketchCanvas, 50);
     }
 
     function adjustStageZoom(d) { setStageZoom(stageZoom + d); }
@@ -1416,121 +2009,72 @@
         st.style.maxWidth = 'none';
         st.style.width = `${Math.round(base * stageZoom)}px`;
       }
-      resizeCanvasToStage();
-      setTimeout(resizeCanvasToStage, 160);
-    }
-
-    function initCanvas() {
-      canvas = document.getElementById('drawingCanvas');
-      ctx = canvas.getContext('2d');
-      canvas.addEventListener('pointerdown', e => {
-        if (pencilOnlyMode && e.pointerType !== 'pen') return;
-        isDrawing = true;
-        currentStroke = { tool: penTool, color: penColor, size: penSize, baseWidth: Math.max(300, canvas.width), points: [getNormPos(e)] };
-      });
-      canvas.addEventListener('pointermove', e => {
-        if (!isDrawing || !currentStroke) return;
-        if (pencilOnlyMode && e.pointerType !== 'pen') return;
-        currentStroke.points.push(getNormPos(e));
-        redrawAllStrokes();
-        drawStroke(currentStroke);
-      });
-      const finish = () => {
-        if (!isDrawing) return;
-        isDrawing = false;
-        if (currentStroke && currentStroke.points.length > 0) {
-          strokeHistory.push(currentStroke);
-          persistCurrentPageStrokes();
-        }
-        currentStroke = null;
-        redrawAllStrokes();
-      };
-      canvas.addEventListener('pointerup', finish);
-      canvas.addEventListener('pointercancel', finish);
-      window.addEventListener('resize', applyStageZoomLayout);
-    }
-
-    function getNormPos(e) {
-      const r = canvas.getBoundingClientRect();
-      return { nx: (e.clientX - r.left) / Math.max(1, r.width), ny: (e.clientY - r.top) / Math.max(1, r.height) };
-    }
-    function resizeCanvasToStage() {
-      const st = document.getElementById('annotatableStage');
-      if (!st || !canvas) return;
-      if (st.offsetWidth > 0 && st.offsetHeight > 0) {
-        canvas.width = st.offsetWidth;
-        canvas.height = st.offsetHeight;
-        redrawAllStrokes();
-      }
-    }
-    function drawStroke(s) {
-      if (!s || s.points.length === 0) return;
-      ctx.save();
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      const sf = canvas.width / (s.baseWidth || canvas.width || 700);
-      const sz = s.size * sf;
-      if (s.tool === 'eraser') {
-        ctx.globalCompositeOperation = 'destination-out';
-        ctx.lineWidth = sz * 2;
-        ctx.strokeStyle = 'rgba(0,0,0,1)';
-      } else if (s.tool === 'highlighter') {
-        ctx.globalCompositeOperation = 'multiply';
-        ctx.globalAlpha = 0.35;
-        ctx.lineWidth = sz * 1.8;
-        ctx.strokeStyle = s.color;
-      } else {
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = 0.95;
-        ctx.lineWidth = Math.max(2, sz * 0.3);
-        ctx.strokeStyle = s.color;
-      }
-      ctx.beginPath();
-      ctx.moveTo(s.points[0].nx * canvas.width, s.points[0].ny * canvas.height);
-      for (let i = 1; i < s.points.length; i++) {
-        ctx.lineTo(s.points[i].nx * canvas.width, s.points[i].ny * canvas.height);
-      }
-      ctx.stroke();
-      ctx.restore();
-    }
-    function redrawAllStrokes() {
-      if (!ctx || !canvas) return;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      strokeHistory.forEach(drawStroke);
-    }
-    function persistCurrentPageStrokes() {
-      if (leftSourceMode === 'pdf' && loadedPdfYearCode) {
-        pdfPageStrokes[`${loadedPdfYearCode}_${pdfCurrentPage}`] = [...strokeHistory];
-      }
-    }
-    function undoCanvas() { strokeHistory.pop(); persistCurrentPageStrokes(); redrawAllStrokes(); }
-    function clearCanvas() { strokeHistory = []; persistCurrentPageStrokes(); redrawAllStrokes(); showToast('필기를 초기화했습니다.'); }
-    function togglePencilOnlyMode() {
-      pencilOnlyMode = !pencilOnlyMode;
-      const btn = document.getElementById('pencilOnlyBtn');
-      canvas.style.touchAction = pencilOnlyMode ? 'pan-x pan-y' : 'none';
-      btn.className = pencilOnlyMode ? 'px-2 py-1 rounded-md bg-tealmain text-[11px] font-extrabold text-white' : 'px-2 py-1 rounded-md bg-softteal text-[11px] font-bold text-muted';
-      btn.textContent = pencilOnlyMode ? '✏️ 펜전용 ON' : '✏️ 펜전용 OFF';
+      resizeLeftCanvases();
+      setTimeout(resizeLeftCanvases, 160);
     }
 
     function setLeftSourceMode(mode) {
       leftSourceMode = mode;
-      document.getElementById('pdfViewerLayer').classList.toggle('hidden', mode !== 'pdf');
       document.getElementById('passageTextLayer').classList.toggle('hidden', mode !== 'text');
+      document.getElementById('pdfViewerLayer').classList.toggle('hidden', mode !== 'pdf');
       document.getElementById('imageUploadLayer').classList.toggle('hidden', mode !== 'image');
 
-      document.getElementById('srcPdfBtn').className = mode === 'pdf' ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-crimson text-white transition-all' : 'px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-tealdark transition-all';
       document.getElementById('srcTextBtn').className = mode === 'text' ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-tealdark text-white transition-all' : 'px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-tealdark transition-all';
-      document.getElementById('srcImgBtn').className = mode === 'image' ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-tealmain text-white transition-all' : 'px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-tealdark transition-all';
+      document.getElementById('srcPdfBtn').className = mode === 'pdf' ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-crimson text-white transition-all' : 'px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-tealdark transition-all';
+      document.getElementById('srcImgBtn').className = mode === 'image' ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-tealbright text-white transition-all' : 'px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-tealdark transition-all';
+      renderSemanticChips();
       setTimeout(applyStageZoomLayout, 50);
     }
 
+    function setupPaneResizer() {
+      const resizer = document.getElementById('paneResizer');
+      const leftPane = document.getElementById('leftStudioPane');
+      let dragging = false;
+      resizer.addEventListener('pointerdown', e => { dragging = true; resizer.setPointerCapture(e.pointerId); });
+      resizer.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const rect = document.getElementById('studioView').getBoundingClientRect();
+        const pct = ((e.clientX - rect.left) / rect.width) * 100;
+        if (pct >= 30 && pct <= 70) {
+          leftPane.style.width = `${pct}%`;
+          applyStageZoomLayout();
+          resizeSketchCanvas();
+        }
+      });
+      resizer.addEventListener('pointerup', () => { dragging = false; });
+    }
+
+    function formatSec(s) { return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+    function setTimerPhase(phase) {
+      timerPhase = phase;
+      document.getElementById('timerReadBtn').className = phase === 'read' ? 'px-2 py-1 rounded-lg text-[11px] font-extrabold bg-tealbright text-white transition-colors' : 'px-2 py-1 rounded-lg text-[11px] font-bold text-muted hover:text-tealdark transition-colors';
+      document.getElementById('timerSolveBtn').className = phase === 'solve' ? 'px-2 py-1 rounded-lg text-[11px] font-extrabold bg-crimson text-white transition-colors' : 'px-2 py-1 rounded-lg text-[11px] font-bold text-muted hover:text-tealdark transition-colors';
+      if (!timerRunning) toggleTimerRunning();
+    }
+    function toggleTimerRunning() {
+      timerRunning = !timerRunning;
+      document.getElementById('timerToggleBtn').textContent = timerRunning ? '❚❚' : '▶';
+      if (timerRunning && !timerIntervalId) {
+        timerIntervalId = setInterval(() => {
+          if (!timerRunning) return;
+          if (timerPhase === 'read') { readSeconds++; document.getElementById('readTimeDisplay').textContent = formatSec(readSeconds); }
+          else { solveSeconds++; document.getElementById('solveTimeDisplay').textContent = formatSec(solveSeconds); }
+        }, 1000);
+      }
+    }
+    function resetTimers() {
+      timerRunning = false; readSeconds = 0; solveSeconds = 0;
+      document.getElementById('timerToggleBtn').textContent = '▶';
+      document.getElementById('readTimeDisplay').textContent = '00:00';
+      document.getElementById('solveTimeDisplay').textContent = '00:00';
+    }
+
     // =========================================================================
-    // 7. 하이브리드 엔진: 방식 1 (./pdfs/ + IndexedDB) & 방식 2 (./data/ + 로컬 JSON)
+    // 8. 하이브리드 데이터 로더 (PDF + JSON)
     // =========================================================================
     function openPdfDb() {
       return new Promise((resolve, reject) => {
-        const req = indexedDB.open('leet_rt_hybrid_pdfs_v5', 1);
+        const req = indexedDB.open('leet_rt_hybrid_pdfs_v6', 1);
         req.onupgradeneeded = e => {
           const db = e.target.result;
           if (!db.objectStoreNames.contains('pdfs')) db.createObjectStore('pdfs', { keyPath: 'yearCode' });
@@ -1563,10 +2107,7 @@
         const tx = db.transaction('pdfs', 'readonly');
         const req = tx.objectStore('pdfs').getAllKeys();
         await new Promise(resolve => {
-          req.onsuccess = () => {
-            (req.result || []).forEach(k => { pdfAvailabilityByYear[k] = 'local'; });
-            resolve();
-          };
+          req.onsuccess = () => { (req.result || []).forEach(k => { pdfAvailabilityByYear[k] = 'local'; }); resolve(); };
           req.onerror = () => resolve();
         });
       } catch (e) {}
@@ -1581,26 +2122,6 @@
       return currentLibYearCode;
     }
 
-    async function fetchYearJson(yearCode) {
-      if (jsonCacheByYear[yearCode]) return jsonCacheByYear[yearCode];
-      if (localJsonPacks[yearCode]) {
-        jsonCacheByYear[yearCode] = localJsonPacks[yearCode];
-        return jsonCacheByYear[yearCode];
-      }
-      try {
-        const res = await fetch(`./data/${yearCode}.json`);
-        if (res.ok) {
-          const raw = await res.json();
-          const map = normalizeJsonYearPack(raw);
-          if (Object.keys(map).length > 0) {
-            jsonCacheByYear[yearCode] = map;
-            return map;
-          }
-        }
-      } catch (e) {}
-      return null;
-    }
-
     function normalizeJsonYearPack(raw) {
       const map = {};
       const list = Array.isArray(raw) ? raw : (Array.isArray(raw.passages) ? raw.passages : Object.values(raw));
@@ -1612,38 +2133,40 @@
       return map;
     }
 
+    async function fetchYearJson(yearCode) {
+      if (jsonCacheByYear[yearCode]) return jsonCacheByYear[yearCode];
+      if (localJsonPacks[yearCode]) { jsonCacheByYear[yearCode] = localJsonPacks[yearCode]; return jsonCacheByYear[yearCode]; }
+      try {
+        const res = await fetch(`./data/${yearCode}.json`);
+        if (res.ok) {
+          const map = normalizeJsonYearPack(await res.json());
+          if (Object.keys(map).length > 0) { jsonCacheByYear[yearCode] = map; return map; }
+        }
+      } catch (e) {}
+      return null;
+    }
+
     async function resolvePdfForYear(yearCode, targetPage = 1) {
       const yObj = CATALOG_20Y.find(y => y.code === yearCode);
       if (!yObj) return false;
-
-      // 이미 같은 연도 PDF가 메모리에 로드되어 있으면 바로 해당 페이지로 이동
       if (pdfDoc && loadedPdfYearCode === yearCode) {
-        setLeftSourceMode('pdf');
         await goToPdfPage(targetPage);
         return true;
       }
-
-      // 1) ./pdfs/{pdfFile} 자동 fetch 시도
       try {
         const res = await fetch(`./pdfs/${yObj.pdfFile}`);
         if (res.ok) {
-          const buf = await res.arrayBuffer();
           pdfAvailabilityByYear[yearCode] = 'remote';
-          await loadPdfBufferIntoViewer(buf, yObj.pdfFile, yearCode, targetPage);
+          await loadPdfBufferIntoViewer(await res.arrayBuffer(), yObj.pdfFile, yearCode, targetPage);
           return true;
         }
       } catch (e) {}
-
-      // 2) IndexedDB 로컬 PDF 폴백
       const rec = await getPdfFromDb(yearCode);
       if (rec && rec.blob) {
-        const buf = await rec.blob.arrayBuffer();
         pdfAvailabilityByYear[yearCode] = 'local';
-        await loadPdfBufferIntoViewer(buf, rec.fileName, yearCode, targetPage);
+        await loadPdfBufferIntoViewer(await rec.blob.arrayBuffer(), rec.fileName, yearCode, targetPage);
         return true;
       }
-
-      // 3) 둘 다 없을 때
       document.getElementById('pdfDropPrompt').classList.remove('hidden');
       document.getElementById('activePdfWrapper').classList.add('hidden');
       document.getElementById('pdfDropTitle').textContent = `${yObj.label} (${yObj.pdfFile})을 드롭하거나 선택하세요`;
@@ -1667,11 +2190,10 @@
         const sel = document.getElementById('pdfPageSelect');
         sel.innerHTML = Array.from({ length: pdfTotalPages }, (_, i) => `<option value="${i + 1}">${i + 1}p</option>`).join('');
         sel.value = String(pdfCurrentPage);
-
         renderQuickPageButtons();
         await renderPdfPage(pdfCurrentPage);
       } catch (err) {
-        showToast('PDF 파일을 렌더링할 수 없습니다.', 'error');
+        showToast('PDF 렌더링 중 오류가 발생했습니다.', 'error');
       }
     }
 
@@ -1681,7 +2203,7 @@
       const pages = [];
       for (let p = p1; p <= p2; p++) pages.push(p);
       box.innerHTML = `<span class="text-[11px] font-bold text-muted">이 지문:</span>` + pages.map(p => `
-        <button type="button" onclick="goToPdfPage(${p})" class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${pdfCurrentPage === p ? 'bg-crimson text-white' : 'bg-white text-tealdark border border-line hover:bg-teallight'}">${p}p</button>
+        <button type="button" onclick="goToPdfPage(${p})" class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${pdfCurrentPage === p ? 'bg-crimson text-white' : 'bg-white text-tealdark border border-tealborder hover:bg-tealsoft'}">${p}p</button>
       `).join('');
     }
 
@@ -1702,8 +2224,9 @@
         applyStageZoomLayout();
 
         const key = `${loadedPdfYearCode}_${pageNum}`;
-        strokeHistory = pdfPageStrokes[key] ? [...pdfPageStrokes[key]] : [];
-        redrawAllStrokes();
+        leftStrokes = pdfPageStrokes[key] ? [...pdfPageStrokes[key]] : [];
+        redrawAllLeftStrokes();
+        renderSemanticChips();
       } finally {
         isRenderingPdf = false;
       }
@@ -1712,7 +2235,6 @@
     async function goToPdfPage(p) {
       if (!pdfDoc) return;
       const clamped = Math.min(Math.max(1, p), pdfTotalPages);
-      if (clamped === pdfCurrentPage && loadedPdfYearCode === activeMeta.yearCode) return;
       persistCurrentPageStrokes();
       await renderPdfPage(clamped);
     }
@@ -1731,9 +2253,8 @@
       const yc = detectYearCodeFromFilename(f.name);
       await savePdfToDb(yc, f);
       pdfAvailabilityByYear[yc] = 'local';
-      const targetP = (yc === activeMeta.yearCode && activeMeta.pages) ? activeMeta.pages[0] : 1;
       setLeftSourceMode('pdf');
-      await loadPdfBufferIntoViewer(await f.arrayBuffer(), f.name, yc, targetP);
+      await loadPdfBufferIntoViewer(await f.arrayBuffer(), f.name, yc, yc === activeMeta.yearCode ? activeMeta.pages[0] : 1);
       renderYearTabs();
       showToast(`${f.name} 로드 완료`, 'success');
     }
@@ -1748,7 +2269,7 @@
       }
       renderYearTabs();
       renderLibraryPassageCards();
-      showToast(`${files.length}개 기출 PDF가 등록되었습니다.`, 'success');
+      showToast(`${files.length}개 기출 PDF 등록 완료`, 'success');
     }
 
     async function handleImportJsonFiles(e) {
@@ -1757,9 +2278,8 @@
       let loadedCount = 0;
       for (const f of files) {
         try {
-          const text = await f.text();
-          const raw = JSON.parse(text);
-          const yc = raw.yearCode || detectYearCodeFromFilename(f.name);
+          const raw = JSON.parse(await f.text());
+          const yc = raw.year || raw.yearCode || detectYearCodeFromFilename(f.name);
           const map = normalizeJsonYearPack(raw);
           if (Object.keys(map).length > 0) {
             localJsonPacks[yc] = { ...(localJsonPacks[yc] || {}), ...map };
@@ -1771,7 +2291,7 @@
       saveLocalJsonPacks();
       renderYearTabs();
       renderLibraryPassageCards();
-      showToast(`${loadedCount}개 연도 JSON 데이터팩을 불러왔습니다.`, 'success');
+      showToast(`${loadedCount}개 연도 JSON 불러오기 완료`, 'success');
     }
 
     function setupDragAndDrop() {
@@ -1846,7 +2366,7 @@
     }
 
     // =========================================================================
-    // 8. 지문 & 문항 표시 카드 렌더링 + 하이브리드 지문 열기
+    // 9. 지문 열기 & 단어 토큰화 렌더링 & 원탭 선지 카드
     // =========================================================================
     async function openCatalogPassage(yearCode, qRange) {
       const yObj = CATALOG_20Y.find(y => y.code === yearCode);
@@ -1856,61 +2376,53 @@
 
       activeMeta = { yearCode, label: yObj.label, ...pMeta };
 
-      // 1) JSON 데이터 조회 (./data/{yearCode}.json 또는 로컬 JSON 또는 2027 1~3 Starter)
       const yJson = await fetchYearJson(yearCode);
       let loadedTextData = yJson && yJson[qRange] ? yJson[qRange] : null;
-      if (!loadedTextData && yearCode === '2027' && qRange === '1~3') {
-        loadedTextData = STARTER_PASSAGE_2027_1_3;
-      }
+      if (!loadedTextData && yearCode === '2027' && qRange === '1~3') loadedTextData = STARTER_PASSAGE_2027_1_3;
 
-      if (loadedTextData) {
-        currentPassageData = {
-          yearCode, q: qRange, qs: pMeta.qs, pages: pMeta.pages, cat: pMeta.cat, title: pMeta.title,
-          paragraphs: loadedTextData.paragraphs || [],
-          questions: loadedTextData.questions || buildSkeletonQuestions(pMeta.qs)
-        };
-      } else {
-        currentPassageData = {
-          yearCode, q: qRange, qs: pMeta.qs, pages: pMeta.pages, cat: pMeta.cat, title: pMeta.title,
-          paragraphs: [],
-          questions: buildSkeletonQuestions(pMeta.qs)
-        };
-      }
+      currentPassageData = loadedTextData
+        ? { yearCode, q: qRange, qs: pMeta.qs, pages: pMeta.pages, cat: pMeta.cat, title: pMeta.title, paragraphs: loadedTextData.paragraphs || [], questions: loadedTextData.questions || buildSkeletonQuestions(pMeta.qs) }
+        : { yearCode, q: qRange, qs: pMeta.qs, pages: pMeta.pages, cat: pMeta.cat, title: pMeta.title, paragraphs: [], questions: buildSkeletonQuestions(pMeta.qs) };
 
-      // 2) 스튜디오 상태 초기화
       userOptionStates = createEmptyOptionStates(currentPassageData.questions.length);
-      document.getElementById('userAnchorInput').value = '';
-      document.getElementById('userAxis1Input').value = '';
-      document.getElementById('userAxis2Input').value = '';
-      document.getElementById('userAxis3Input').value = '';
-      document.getElementById('userMemoInput').value = '';
+      leftStrokes = [];
+      skStrokes = [];
+      ['anchor', 'axis1', 'axis2', 'axis3'].forEach(s => { document.getElementById(`manual_${s}`).value = ''; });
 
       renderPassageToStudio();
+      renderSemanticChips();
       renderQuestionMarkingCards();
+      redrawAllSketchStrokes();
       switchMainView('studio');
       switchRightTab('mark');
 
-      // 3) PDF 자동 연동 시도 (방식 1)
-      const hasPdf = await resolvePdfForYear(yearCode, pMeta.pages[0]);
-      if (hasPdf) {
-        setLeftSourceMode('pdf');
-        showToast(`${yObj.label} [${qRange}] (${pMeta.pages[0]}p) 열람 완료`, 'success');
-      } else if (loadedTextData) {
+      if (loadedTextData) {
         setLeftSourceMode('text');
-        strokeHistory = [];
-        redrawAllStrokes();
+        redrawAllLeftStrokes();
+        showToast(`${yObj.label} [${qRange}] 디지털 지문 로드 완료`, 'success');
       } else {
+        const hasPdf = await resolvePdfForYear(yearCode, pMeta.pages[0]);
         setLeftSourceMode('pdf');
-        showToast(`${yObj.pdfFile}을 드롭하거나 선택하면 ${pMeta.pages[0]}p가 바로 열립니다.`);
+        if (hasPdf) showToast(`${yObj.label} [${qRange}] (${pMeta.pages[0]}p) PDF 로드 완료`, 'success');
       }
     }
 
     function buildSkeletonQuestions(qs) {
       return (qs || [1, 2, 3]).map(n => ({
         num: n,
-        stem: `${n}번 문항 (좌측 원본 PDF를 보며 정답 및 선지 O/X · 뼈대 축을 체크하세요)`,
+        stem: `${n}번 문항 (좌측 원본 PDF를 보며 정답 및 선지 O/X · 뼈대 축을 원탭 체크하세요)`,
         options: ['①번 선지', '②번 선지', '③번 선지', '④번 선지', '⑤번 선지']
       }));
+    }
+
+    function tokenizeParagraphHtml(text, pIdx) {
+      const tokens = String(text).split(/(\s+)/);
+      let wIdx = 0;
+      return tokens.map(tok => {
+        if (!tok) return '';
+        if (/^\s+$/.test(tok)) return tok;
+        return `<span class="rt-word" data-p="${pIdx}" data-w="${wIdx++}">${escapeHtml(tok)}</span>`;
+      }).join('');
     }
 
     function renderPassageToStudio() {
@@ -1927,16 +2439,16 @@
       if (currentPassageData.paragraphs && currentPassageData.paragraphs.length > 0) {
         cont.innerHTML = currentPassageData.paragraphs.map((p, idx) => `
           <p class="relative pl-7">
-            <span class="absolute left-0 top-1 text-[11px] font-extrabold text-tealdark bg-teallight px-1.5 py-0.5 rounded">${idx + 1}</span>
-            <span>${escapeHtml(p)}</span>
+            <span class="absolute left-0 top-1 text-[11px] font-extrabold text-tealdark bg-tealsoft px-1.5 py-0.5 rounded">${idx + 1}</span>
+            <span>${tokenizeParagraphHtml(p, idx)}</span>
           </p>
         `).join('');
       } else {
         cont.innerHTML = `
-          <div class="py-10 text-center space-y-3 bg-canvasbg rounded-xl border border-dashed border-line">
+          <div class="py-10 text-center space-y-3 bg-aquabg rounded-xl border border-dashed border-tealborder">
             <p class="text-xs font-extrabold text-tealdark">이 지문의 디지털 텍스트(JSON)가 아직 연결되지 않았습니다.</p>
             <div class="flex flex-wrap justify-center gap-2">
-              <button onclick="setLeftSourceMode('pdf')" class="px-4 py-2 rounded-xl bg-crimson text-white text-xs font-extrabold">📑 원본 PDF로 보기</button>
+              <button onclick="setLeftSourceMode('pdf')" class="px-4 py-2 rounded-xl bg-crimson text-white text-xs font-extrabold">📑 PDF 시험지로 보기</button>
               <button onclick="document.getElementById('importJsonInput').click()" class="px-4 py-2 rounded-xl bg-tealdark text-white text-xs font-extrabold">📂 JSON 불러오기</button>
             </div>
           </div>
@@ -1956,7 +2468,7 @@
       cont.innerHTML = qs.map((q, qIdx) => {
         const st = userOptionStates[qIdx];
         const boxHtml = q.box ? `
-          <div class="bg-canvasbg border border-line rounded-xl p-3 text-xs text-ink leading-relaxed whitespace-pre-line">
+          <div class="bg-aquabg border border-tealborder rounded-xl p-3 text-xs text-ink leading-relaxed whitespace-pre-line">
             <div class="font-extrabold text-tealdark mb-1">&lt;보기&gt;</div>
             ${escapeHtml(q.box)}
           </div>
@@ -1966,45 +2478,39 @@
           const os = st.options[oIdx];
           const picked = st.selectedAnswer === (oIdx + 1);
           return `
-            <div class="p-2.5 rounded-xl border ${picked ? 'border-crimson bg-crimsonlight/40' : 'border-line bg-white'} space-y-1.5">
+            <div class="p-2.5 rounded-xl border ${picked ? 'border-crimson bg-crimsonsoft/35' : 'border-tealborder bg-white'} space-y-1.5">
               <div class="flex items-start gap-2">
-                <button type="button" onclick="pickAnswer(${qIdx}, ${oIdx + 1})" class="shrink-0 w-6 h-6 rounded-full text-xs font-extrabold flex items-center justify-center transition-colors ${picked ? 'bg-crimson text-white' : 'bg-softteal text-tealdark hover:bg-teallight'}">
+                <button type="button" onclick="pickAnswer(${qIdx}, ${oIdx + 1})" class="shrink-0 w-7 h-7 rounded-full text-xs font-extrabold flex items-center justify-center transition-colors ${picked ? 'bg-crimson text-white' : 'bg-mintpaper text-tealdark hover:bg-tealsoft'}">
                   ${circles[oIdx]}
                 </button>
-                <p class="text-xs text-ink leading-relaxed flex-1 pt-0.5">${escapeHtml(opt)}</p>
+                <p class="text-xs text-ink leading-relaxed flex-1 pt-1">${escapeHtml(opt)}</p>
               </div>
-              <div class="flex flex-wrap items-center gap-1.5 pl-8">
-                <div class="flex items-center bg-canvasbg rounded-lg border border-line p-0.5">
+              <div class="flex flex-wrap items-center gap-1.5 pl-9">
+                <div class="flex items-center bg-aquabg rounded-lg border border-tealborder p-0.5">
                   ${['O', 'X', '△'].map(m => `
-                    <button type="button" onclick="toggleOptMark(${qIdx}, ${oIdx}, '${m}')" class="px-2 py-0.5 rounded text-[11px] font-extrabold ${os.mark === m ? (m === 'O' ? 'bg-tealmain text-white' : m === 'X' ? 'bg-crimson text-white' : 'bg-amber-500 text-white') : 'text-muted hover:text-tealdark'}">${m}</button>
+                    <button type="button" onclick="toggleOptMark(${qIdx}, ${oIdx}, '${m}')" class="px-2.5 py-0.5 rounded text-[11px] font-extrabold ${os.mark === m ? (m === 'O' ? 'bg-tealbright text-white' : m === 'X' ? 'bg-crimson text-white' : 'bg-amberaxis text-white') : 'text-muted hover:text-tealdark'}">${m}</button>
                   `).join('')}
                 </div>
-                <select onchange="userOptionStates[${qIdx}].options[${oIdx}].axis = this.value" class="rounded-lg border border-line bg-white px-2 py-0.5 text-[11px] font-bold text-tealdark focus:outline-none">
-                  <option value="" ${os.axis === '' ? 'selected' : ''}>뼈대 축</option>
-                  <option value="뼈대1" ${os.axis === '뼈대1' ? 'selected' : ''}>뼈대 ①</option>
-                  <option value="뼈대2" ${os.axis === '뼈대2' ? 'selected' : ''}>뼈대 ②</option>
-                  <option value="뼈대3" ${os.axis === '뼈대3' ? 'selected' : ''}>뼈대 ③</option>
-                </select>
-                <select onchange="userOptionStates[${qIdx}].options[${oIdx}].trap = this.value" class="rounded-lg border border-line bg-white px-2 py-0.5 text-[11px] font-bold text-crimson focus:outline-none">
-                  <option value="" ${os.trap === '' ? 'selected' : ''}>함정 태그</option>
-                  ${TRAP_TAGS.map(t => `<option value="${t}" ${os.trap === t ? 'selected' : ''}>${t}</option>`).join('')}
-                </select>
+                <div class="flex items-center bg-aquabg rounded-lg border border-tealborder p-0.5">
+                  ${['1축', '2축', '3축'].map(ax => `
+                    <button type="button" onclick="toggleOptAxis(${qIdx}, ${oIdx}, '${ax}')" class="px-2 py-0.5 rounded text-[11px] font-extrabold ${os.axis === ax ? (ax === '1축' ? 'bg-crimson text-white' : ax === '2축' ? 'bg-amberaxis text-white' : 'bg-blueaxis text-white') : 'text-muted hover:text-tealdark'}">${ax}</button>
+                  `).join('')}
+                </div>
               </div>
             </div>
           `;
         }).join('');
 
         return `
-          <div class="bg-white rounded-2xl border border-line p-4 space-y-2.5 shadow-2xs">
+          <div class="bg-white rounded-2xl border border-tealborder p-4 space-y-2.5 shadow-2xs">
             <div class="flex items-start justify-between gap-2">
               <div class="text-xs sm:text-sm font-extrabold text-tealdark leading-snug">${escapeHtml(q.stem)}</div>
-              <span class="shrink-0 px-2 py-0.5 rounded-md ${st.selectedAnswer ? 'bg-crimson text-white' : 'bg-softteal text-muted'} text-[11px] font-extrabold">
-                ${st.selectedAnswer ? `내 답 ${circles[st.selectedAnswer - 1]}` : '미선택'}
+              <span class="shrink-0 px-2.5 py-0.5 rounded-md ${st.selectedAnswer ? 'bg-crimson text-white' : 'bg-mintpaper text-muted'} text-[11px] font-extrabold">
+                ${st.selectedAnswer ? `정답 ${circles[st.selectedAnswer - 1]}` : '미선택'}
               </span>
             </div>
             ${boxHtml}
             <div class="space-y-1.5">${optsHtml}</div>
-            <input type="text" value="${escapeAttr(st.note)}" onchange="userOptionStates[${qIdx}].note = this.value" placeholder="판단 근거 메모 (선택)" class="w-full rounded-xl border border-line bg-canvasbg/60 px-3 py-1.5 text-[11px] text-ink focus:bg-white focus:border-tealmain focus:outline-none" />
           </div>
         `;
       }).join('');
@@ -2015,20 +2521,24 @@
       renderQuestionMarkingCards();
     }
     function toggleOptMark(qIdx, oIdx, m) {
-      const cur = userOptionStates[qIdx].options[oIdx].mark;
-      userOptionStates[qIdx].options[oIdx].mark = cur === m ? '' : m;
+      userOptionStates[qIdx].options[oIdx].mark = userOptionStates[qIdx].options[oIdx].mark === m ? '' : m;
+      renderQuestionMarkingCards();
+    }
+    function toggleOptAxis(qIdx, oIdx, ax) {
+      userOptionStates[qIdx].options[oIdx].axis = userOptionStates[qIdx].options[oIdx].axis === ax ? '' : ax;
       renderQuestionMarkingCards();
     }
 
     // =========================================================================
-    // 9. Gemini AI 정밀 분석 제출 (gemini-2.5-flash)
+    // 10. 멀티모달 AI 정밀 분석 제출 (좌측 필기 합성 + 우측 손글씨 노트 이미지 동시 전송)
     // =========================================================================
-    function getCompositeImageBase64() {
+    function getLeftCompositeBase64() {
       try {
-        const tmp = document.createElement('canvas');
-        const ow = Math.max(600, canvas.width || 700);
-        const oh = Math.max(400, canvas.height || 600);
+        const st = document.getElementById('annotatableStage');
+        const ow = Math.max(600, st.offsetWidth || 700);
+        const oh = Math.max(400, st.offsetHeight || 600);
         const sc = Math.min(1, 1024 / ow);
+        const tmp = document.createElement('canvas');
         tmp.width = Math.round(ow * sc);
         tmp.height = Math.round(oh * sc);
         const tc = tmp.getContext('2d');
@@ -2046,13 +2556,35 @@
           tc.font = 'bold 16px Pretendard, sans-serif';
           tc.fillText(`${activeMeta.yearCode} [${activeMeta.q}] ${activeMeta.title}`, 20, 32);
         }
-        tc.drawImage(canvas, 0, 0, tmp.width, tmp.height);
-        return tmp.toDataURL('image/jpeg', 0.72).split(',')[1];
+
+        // 형광펜(multiply) + 잉크 레이어 합성
+        tc.save();
+        tc.globalCompositeOperation = 'multiply';
+        tc.globalAlpha = 0.42;
+        tc.drawImage(hlCanvas, 0, 0, tmp.width, tmp.height);
+        tc.restore();
+        tc.drawImage(inkCanvas, 0, 0, tmp.width, tmp.height);
+
+        return tmp.toDataURL('image/jpeg', 0.75).split(',')[1];
+      } catch (e) { return null; }
+    }
+
+    function getSketchBase64() {
+      if (skStrokes.length === 0) return null;
+      try {
+        const tmp = document.createElement('canvas');
+        tmp.width = skCanvas.width;
+        tmp.height = skCanvas.height;
+        const tc = tmp.getContext('2d');
+        tc.fillStyle = '#FFFFFF';
+        tc.fillRect(0, 0, tmp.width, tmp.height);
+        tc.drawImage(skCanvas, 0, 0);
+        return tmp.toDataURL('image/jpeg', 0.8).split(',')[1];
       } catch (e) { return null; }
     }
 
     async function callGeminiApi(payload, retries = 2) {
-      const apiKey = localStorage.getItem('leet_rt_api_key_v5') || '';
+      const apiKey = localStorage.getItem('leet_rt_api_key_v6') || '';
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
       for (let i = 0; i <= retries; i++) {
         const res = await fetch(url, {
@@ -2072,33 +2604,40 @@
       const btn2 = document.getElementById('mainSubmitBtn');
       const orig1 = btn1.textContent, orig2 = btn2.textContent;
       btn1.disabled = btn2.disabled = true;
-      btn1.textContent = btn2.textContent = '⏳ RT독해 AI 분석 중...';
+      btn1.textContent = btn2.textContent = '⏳ 표시·손글씨 AI 판독 중...';
 
-      const uAnchor = document.getElementById('userAnchorInput').value.trim();
-      const uAxes = [1, 2, 3].map(i => document.getElementById(`userAxis${i}Input`).value.trim());
-      const uMemo = document.getElementById('userMemoInput').value.trim();
-      const imgB64 = getCompositeImageBase64();
+      const anchorTxt = getCollectedSlotText('hl_anchor', 'anchor');
+      const axis1Txt = getCollectedSlotText('hl_axis1', 'axis1');
+      const axis2Txt = getCollectedSlotText('hl_axis2', 'axis2');
+      const axis3Txt = getCollectedSlotText('hl_axis3', 'axis3');
+
+      const leftImgB64 = getLeftCompositeBase64();
+      const sketchImgB64 = getSketchBase64();
 
       const hasText = currentPassageData.paragraphs && currentPassageData.paragraphs.length > 0;
       const sourceText = hasText
         ? `[지문 원문]: ${activeMeta.yearCode} [${activeMeta.q}] ${activeMeta.title}\n${currentPassageData.paragraphs.map((p, i) => `(${i + 1}) ${p}`).join('\n')}\n\n[문항]:\n${currentPassageData.questions.map(q => `${q.stem}\n${q.box ? `<보기>${q.box}\n` : ''}${q.options.map((o, j) => `${j + 1}) ${o}`).join('\n')}`).join('\n\n')}`
-        : `[원본 PDF 모드: ${activeMeta.yearCode} [${activeMeta.q}] ${activeMeta.title}, ${pdfCurrentPage}p] 첨부된 PDF 페이지 및 학생 필기 이미지를 직접 판독하여 지문과 문항을 분석하세요.`;
+        : `[PDF/사진 모드: ${activeMeta.yearCode} [${activeMeta.q}] ${activeMeta.title}, ${pdfCurrentPage}p] 첫 번째 첨부 이미지의 시험지 본문·문항과 학생의 형광펜/펜 표시를 직접 판독하세요.`;
 
       const prompt = `당신은 LEET 언어이해 'RT독해(기준점 서술어 · 본문 뼈대 3대 축 · 선지 연계)' 최고 전문가입니다.
-학생이 제출한 지문/필기 이미지, 사고 기록, 문항 체크를 정밀 판독하여 JSON 리포트를 작성하세요.
+학생이 아이패드와 애플펜슬로 제출한 자료를 정밀 판독하여 JSON 리포트를 작성하세요.
+1) 첫 번째 이미지: 지문/PDF 위의 청록 형광펜(기준점), 크림슨/앰버/블루 형광펜(뼈대 1·2·3축), 만년필 동그라미·밑줄 필기
+2) 두 번째 이미지(첨부된 경우): 학생이 우측 '뼈대 손글씨 노트'에 직접 손으로 쓴 뼈대 구조도·대조표·화살표
 
 ${sourceText}
 
-[학생 사고 기록]
-- 기준점: ${uAnchor || '미입력'}
-- 뼈대 3대 축: ${uAxes.join(' / ')}
-- 메모: ${uMemo || '없음'}
+[형광펜 자동 추출 결과]
+- 🎯 기준점: ${anchorTxt || '(이미지 필기 참조)'}
+- 🟥 뼈대 1축: ${axis1Txt || '(이미지/손글씨 노트 참조)'}
+- 🟨 뼈대 2축: ${axis2Txt || '(이미지/손글씨 노트 참조)'}
+- 🟦 뼈대 3축: ${axis3Txt || '(이미지/손글씨 노트 참조)'}
 - 문항별 체크: ${JSON.stringify(userOptionStates)}
 
-반드시 실제 문항 번호(${activeMeta.qs.join(', ')})에 맞춰 정답 번호(1~5)와 지문 근거를 판정하고, 20개년 기출(yearCode: '2027'~'2009', '2009_pre', q: '1~3' 등) 중 유사 구조의 추천 다음 지문 2개를 제안하세요.`;
+실제 문항 번호(${activeMeta.qs.join(', ')})에 맞춰 정답 번호(1~5)와 지문 근거를 판정하고, 20개년 기출(yearCode: '2027'~'2009', '2009_pre', q: '1~3' 등) 중 추천 다음 지문 2개를 제안하세요.`;
 
       const parts = [{ text: prompt }];
-      if (imgB64) parts.push({ inlineData: { mimeType: 'image/jpeg', data: imgB64 } });
+      if (leftImgB64) parts.push({ inlineData: { mimeType: 'image/jpeg', data: leftImgB64 } });
+      if (sketchImgB64) parts.push({ inlineData: { mimeType: 'image/jpeg', data: sketchImgB64 } });
 
       const payload = {
         contents: [{ role: 'user', parts }],
@@ -2186,8 +2725,7 @@ ${sourceText}
         const res = await callGeminiApi(payload);
         const text = res?.candidates?.[0]?.content?.parts?.[0]?.text;
         if (!text) throw new Error('EMPTY');
-        const parsed = JSON.parse(text);
-        applyReportToUI(parsed, true);
+        applyReportToUI(JSON.parse(text), true);
         switchRightTab('compare');
         showToast('AI RT독해 정밀 분석이 완료되었습니다!', 'success');
       } catch (err) {
@@ -2220,10 +2758,16 @@ ${sourceText}
       document.getElementById('scoreFrameworkVal').textContent = `${rep.scores.framework}점`;
       document.getElementById('scoreOptionVal').textContent = `${rep.scores.option}점`;
 
-      document.getElementById('cmpUserAnchor').textContent = document.getElementById('userAnchorInput').value.trim() || '(미입력)';
+      const uAnchor = getCollectedSlotText('hl_anchor', 'anchor') || (leftStrokes.some(s => s.role === 'hl_anchor') ? '(형광펜 표시 판독)' : '(미표시)');
+      const uAxes = [
+        getCollectedSlotText('hl_axis1', 'axis1'),
+        getCollectedSlotText('hl_axis2', 'axis2'),
+        getCollectedSlotText('hl_axis3', 'axis3')
+      ].filter(Boolean).join(' / ') || (skStrokes.length > 0 ? '(손글씨 노트 필기 판독)' : '(미표시)');
+
+      document.getElementById('cmpUserAnchor').textContent = uAnchor;
       document.getElementById('cmpModelAnchor').textContent = rep.comparison.modelAnchor;
-      const uAxesTxt = [1, 2, 3].map(i => document.getElementById(`userAxis${i}Input`).value.trim()).filter(Boolean).join(' / ') || '(미입력)';
-      document.getElementById('cmpUserAxes').textContent = uAxesTxt;
+      document.getElementById('cmpUserAxes').textContent = uAxes;
       document.getElementById('cmpModelAxes').textContent = rep.comparison.modelAxes;
       document.getElementById('cmpBonesKeep').textContent = `남길 뼈: ${rep.comparison.bonesKeep}`;
       document.getElementById('cmpFleshCut').textContent = `쳐낼 살: ${rep.comparison.fleshCut}`;
@@ -2238,10 +2782,10 @@ ${sourceText}
         const isRight = myPick && myPick === v.correctAns;
         if (isRight) rightCnt++;
         return `
-          <div class="p-3 rounded-xl border ${isRight ? 'border-tealmain/40 bg-teallight/25' : 'border-crimson/30 bg-crimsonlight/30'} text-xs space-y-1">
+          <div class="p-3 rounded-xl border ${isRight ? 'border-tealbright/40 bg-tealsoft/25' : 'border-crimson/30 bg-crimsonsoft/30'} text-xs space-y-1">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="font-extrabold text-tealdark">[문제 ${v.qNum}] 정답: ${circles[v.correctAns - 1] || v.correctAns} · 내 답: ${myPick ? circles[myPick - 1] : '미선택'}</span>
-              <span class="px-2 py-0.5 rounded bg-white border border-line text-[11px] font-bold text-crimson">${escapeHtml(v.trapType)}</span>
+              <span class="px-2 py-0.5 rounded bg-white border border-tealborder text-[11px] font-bold text-crimson">${escapeHtml(v.trapType)}</span>
             </div>
             <p class="text-ink leading-relaxed">${escapeHtml(v.explanation)}</p>
           </div>
@@ -2254,20 +2798,20 @@ ${sourceText}
       document.getElementById('directionContentArea').classList.remove('hidden');
       document.getElementById('dirCoreBottleneck').textContent = rep.studyDirection.coreBottleneck;
       document.getElementById('dirActionRules').innerHTML = (rep.studyDirection.actionRules || []).map((r, i) => `
-        <div class="flex items-start gap-2.5 p-3 rounded-xl bg-canvasbg border border-line text-xs text-ink">
+        <div class="flex items-start gap-2.5 p-3 rounded-xl bg-aquabg border border-tealborder text-xs text-ink">
           <span class="shrink-0 w-5 h-5 rounded-full bg-tealdark text-white font-extrabold flex items-center justify-center text-[11px]">${i + 1}</span>
           <span class="leading-relaxed font-medium">${escapeHtml(r)}</span>
         </div>
       `).join('');
 
       document.getElementById('dirRecommendedPassages').innerHTML = (rep.studyDirection.recommendedPassages || []).map(p => `
-        <div class="bg-white rounded-xl border border-line p-3.5 flex flex-col justify-between gap-2.5">
+        <div class="bg-white rounded-xl border border-tealborder p-3.5 flex flex-col justify-between gap-2.5">
           <div>
-            <span class="px-2 py-0.5 rounded bg-teallight text-tealdark text-[11px] font-extrabold">${escapeHtml(p.yearCode)} [${escapeHtml(p.q)}]</span>
+            <span class="px-2 py-0.5 rounded bg-tealsoft text-tealdark text-[11px] font-extrabold">${escapeHtml(p.yearCode)} [${escapeHtml(p.q)}]</span>
             <h5 class="text-xs font-extrabold text-tealdark mt-1.5">${escapeHtml(p.title)}</h5>
             <p class="text-[11px] text-muted mt-1 leading-relaxed">${escapeHtml(p.reason)}</p>
           </div>
-          <button onclick="openCatalogPassage('${escapeAttr(p.yearCode)}', '${escapeAttr(p.q)}')" class="w-full py-1.5 rounded-lg bg-tealdark hover:bg-tealmain text-white text-[11px] font-extrabold transition-colors">
+          <button onclick="openCatalogPassage('${escapeAttr(p.yearCode)}', '${escapeAttr(p.q)}')" class="w-full py-1.5 rounded-lg bg-tealdark hover:bg-tealbright text-white text-[11px] font-extrabold transition-colors">
             스튜디오로 이동 →
           </button>
         </div>
@@ -2301,7 +2845,7 @@ ${sourceText}
       document.getElementById('sheetContentWrap').classList.remove('hidden');
 
       const metaHtml = (sheet.metaTags || []).map(m => `
-        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-softteal border border-line text-[11px]">
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-mintpaper border border-tealborder text-[11px]">
           <strong class="text-crimson">${escapeHtml(m.label)}:</strong>
           <span class="text-tealdark font-semibold">${escapeHtml(m.text)}</span>
         </span>
@@ -2320,14 +2864,14 @@ ${sourceText}
       const treeHtml = (sheet.derivationTree || []).map(n => `
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <span class="font-bold text-tealdark">${escapeHtml(n.branch)}</span>
-          <span class="text-tealmain font-extrabold">→</span>
-          <span class="px-2 py-0.5 rounded bg-softteal text-crimsondark font-bold">${escapeHtml(n.detail)}</span>
+          <span class="text-tealbright font-extrabold">→</span>
+          <span class="px-2 py-0.5 rounded bg-mintpaper text-crimsondeep font-bold">${escapeHtml(n.detail)}</span>
         </div>
       `).join('');
 
       const probsHtml = (sheet.problems || []).map(pr => {
         const rail = pr.axisNum === 1 ? 'rail-1' : pr.axisNum === 2 ? 'rail-2' : 'rail-3';
-        const col = pr.axisNum === 1 ? 'text-tealmain' : pr.axisNum === 2 ? 'text-crimson' : 'text-axisblue';
+        const col = pr.axisNum === 1 ? 'text-tealbright' : pr.axisNum === 2 ? 'text-crimson' : 'text-blueaxis';
         const opts = (pr.options || []).map(o => `
           <div class="flex flex-wrap items-baseline justify-between gap-2 py-1 px-2 rounded-lg ${o.isCorrect ? 'bg-amber-100/85 border border-amber-300' : ''}">
             <div class="text-xs text-ink">
@@ -2335,7 +2879,7 @@ ${sourceText}
               <span>${escapeHtml(o.text)}</span>
               <span class="ml-1.5 font-extrabold ${o.isCorrect ? 'text-crimson' : 'text-muted'}">(${escapeHtml(o.verdict)})</span>
             </div>
-            ${o.note ? `<span class="text-[11px] font-extrabold text-crimsondark bg-white px-2 py-0.5 rounded border border-crimson/30">← ${escapeHtml(o.note)}</span>` : ''}
+            ${o.note ? `<span class="text-[11px] font-extrabold text-crimsondeep bg-white px-2 py-0.5 rounded border border-crimson/30">← ${escapeHtml(o.note)}</span>` : ''}
           </div>
         `).join('');
         return `
@@ -2356,7 +2900,7 @@ ${sourceText}
         </div>
         <div class="space-y-3">
           <h4 class="text-xs sm:text-sm font-extrabold text-tealdark">[본문 및 뼈대 분석 (Framework)]</h4>
-          <div class="bg-canvasbg border-2 border-tealdark/80 rounded-xl p-3.5 space-y-2.5">
+          <div class="bg-aquabg border-2 border-tealdark/80 rounded-xl p-3.5 space-y-2.5">
             <p class="text-xs sm:text-sm font-bold text-tealdark leading-relaxed">"${escapeHtml(sheet.anchorSentence)}"</p>
             <div class="flex flex-wrap gap-1.5">${metaHtml}</div>
           </div>
@@ -2367,12 +2911,12 @@ ${sourceText}
               <p class="text-xs text-ink font-semibold leading-relaxed">${escapeHtml(sheet.keyInsight)}</p>
             </div>
           </div>
-          <div class="bg-white border border-line rounded-xl p-3.5 space-y-1.5">
+          <div class="bg-white border border-tealborder rounded-xl p-3.5 space-y-1.5">
             <div class="text-[11px] font-extrabold text-muted">개념 파생 트리</div>
             ${treeHtml}
           </div>
         </div>
-        <div class="space-y-4 pt-2 border-t border-line">
+        <div class="space-y-4 pt-2 border-t border-tealborder">
           <h4 class="text-xs sm:text-sm font-extrabold text-tealdark">[Problem & Option Analysis]</h4>
           <div class="space-y-4">${probsHtml}</div>
         </div>
@@ -2383,8 +2927,7 @@ ${sourceText}
     }
 
     function openFullscreenSheetModal() {
-      const html = document.getElementById('masterSheetContainer').innerHTML;
-      document.getElementById('fullscreenSheetBody').innerHTML = `<div class="master-sheet rounded-2xl p-6 sm:p-8 space-y-6">${html}</div>`;
+      document.getElementById('fullscreenSheetBody').innerHTML = `<div class="master-sheet rounded-2xl p-6 sm:p-8 space-y-6">${document.getElementById('masterSheetContainer').innerHTML}</div>`;
       document.getElementById('fullscreenSheetModal').classList.remove('hidden');
     }
     function printMasterSheet() {
@@ -2393,19 +2936,18 @@ ${sourceText}
     }
 
     // =========================================================================
-    // 10. 20개년 기출 라이브러리 (213지문)
+    // 11. 20개년 기출 라이브러리 & 약점 DNA & 설정
     // =========================================================================
     function renderYearTabs() {
-      const box = document.getElementById('yearTabsContainer');
-      box.innerHTML = CATALOG_20Y.map(y => {
+      document.getElementById('yearTabsContainer').innerHTML = CATALOG_20Y.map(y => {
         const active = y.code === currentLibYearCode;
         const hasPdf = Boolean(pdfAvailabilityByYear[y.code]);
         const hasTxt = Boolean(jsonCacheByYear[y.code] || localJsonPacks[y.code] || y.code === '2027');
         return `
-          <button onclick="selectLibYear('${y.code}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1 ${active ? 'bg-tealdark text-white shadow-2xs' : 'bg-white text-muted hover:text-tealdark border border-line'}">
+          <button onclick="selectLibYear('${y.code}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1 ${active ? 'bg-tealdark text-white shadow-2xs' : 'bg-white text-muted hover:text-tealdark border border-tealborder'}">
             <span>${y.code === '2009_pre' ? '2009(예비)' : y.code}</span>
-            ${hasPdf ? `<span class="px-1 rounded text-[9px] ${active ? 'bg-crimson text-white' : 'bg-crimsonlight text-crimson'}">PDF</span>` : ''}
-            ${hasTxt ? `<span class="px-1 rounded text-[9px] ${active ? 'bg-tealmain text-white' : 'bg-teallight text-tealdark'}">TXT</span>` : ''}
+            ${hasTxt ? `<span class="px-1 rounded text-[9px] ${active ? 'bg-tealbright text-white' : 'bg-tealsoft text-tealdark'}">TXT</span>` : ''}
+            ${hasPdf ? `<span class="px-1 rounded text-[9px] ${active ? 'bg-crimson text-white' : 'bg-crimsonsoft text-crimson'}">PDF</span>` : ''}
           </button>
         `;
       }).join('');
@@ -2430,20 +2972,20 @@ ${sourceText}
         const pageTxt = p.pages[0] === p.pages[1] ? `${p.pages[0]}p` : `${p.pages[0]}~${p.pages[1]}p`;
 
         return `
-          <div class="bg-white rounded-2xl border ${isDone ? 'border-tealmain' : 'border-line'} p-4 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-md transition-shadow">
+          <div class="bg-white rounded-2xl border ${isDone ? 'border-tealbright' : 'border-tealborder'} p-4 flex flex-col justify-between gap-3 shadow-2xs hover:shadow-md transition-shadow">
             <div class="space-y-1.5">
               <div class="flex flex-wrap items-center justify-between gap-1">
                 <span class="text-xs font-extrabold text-crimson">${p.q}번 · ${pageTxt}</span>
                 <div class="flex items-center gap-1">
-                  ${hasPdf ? `<span class="px-1.5 py-0.5 rounded bg-crimsonlight text-crimson text-[10px] font-extrabold">📑 PDF</span>` : ''}
-                  ${hasTxt ? `<span class="px-1.5 py-0.5 rounded bg-teallight text-tealdark text-[10px] font-extrabold">📄 TXT</span>` : ''}
-                  ${isDone ? `<span class="px-1.5 py-0.5 rounded bg-tealmain text-white text-[10px] font-extrabold">✅ 완료</span>` : ''}
+                  ${hasTxt ? `<span class="px-1.5 py-0.5 rounded bg-tealsoft text-tealdark text-[10px] font-extrabold">📄 TXT</span>` : ''}
+                  ${hasPdf ? `<span class="px-1.5 py-0.5 rounded bg-crimsonsoft text-crimson text-[10px] font-extrabold">📑 PDF</span>` : ''}
+                  ${isDone ? `<span class="px-1.5 py-0.5 rounded bg-tealbright text-white text-[10px] font-extrabold">✅ 완료</span>` : ''}
                 </div>
               </div>
               <h4 class="text-sm font-extrabold text-tealdark leading-snug">${escapeHtml(p.title)}</h4>
-              <span class="inline-block px-2 py-0.5 rounded-md bg-canvasbg text-[11px] font-bold text-muted">${escapeHtml(p.cat)}</span>
+              <span class="inline-block px-2 py-0.5 rounded-md bg-aquabg text-[11px] font-bold text-muted">${escapeHtml(p.cat)}</span>
             </div>
-            <button onclick="openCatalogPassage('${yObj.code}', '${p.q}')" class="w-full py-2 rounded-xl bg-tealdark hover:bg-tealmain text-white text-xs font-extrabold transition-colors">
+            <button onclick="openCatalogPassage('${yObj.code}', '${p.q}')" class="w-full py-2 rounded-xl bg-tealdark hover:bg-tealbright text-white text-xs font-extrabold transition-colors">
               ✍️ 스튜디오에서 풀기
             </button>
           </div>
@@ -2451,9 +2993,6 @@ ${sourceText}
       }).join('');
     }
 
-    // =========================================================================
-    // 11. 약점 DNA 대시보드 & 설정
-    // =========================================================================
     function renderDnaDashboard() {
       document.getElementById('dnaTotalCount').textContent = `${historyStore.length}지문`;
       if (historyStore.length === 0) {
@@ -2487,7 +3026,7 @@ ${sourceText}
         return `
           <div class="space-y-1">
             <div class="flex justify-between text-xs font-bold text-tealdark"><span>${escapeHtml(d)}</span><span>${v}%</span></div>
-            <div class="w-full h-2 bg-softteal rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-tealmain to-crimson" style="width:${v}%"></div></div>
+            <div class="w-full h-2 bg-mintpaper rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-tealbright to-crimson" style="width:${v}%"></div></div>
           </div>
         `;
       }).join('');
@@ -2495,7 +3034,7 @@ ${sourceText}
       document.getElementById('dnaHistoryList').innerHTML = historyStore.map((h, i) => `
         <div class="py-3 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span class="text-[11px] font-bold text-tealmain">${escapeHtml(h.date)} · ${escapeHtml(h.yearCode)} [${escapeHtml(h.q)}]</span>
+            <span class="text-[11px] font-bold text-tealbright">${escapeHtml(h.date)} · ${escapeHtml(h.yearCode)} [${escapeHtml(h.q)}]</span>
             <div class="text-xs font-extrabold text-tealdark">${escapeHtml(h.title)}</div>
           </div>
           <button onclick="reopenHistoryReport(${i})" class="px-3 py-1.5 rounded-xl bg-tealdark text-white text-xs font-bold">리포트 다시 보기</button>
@@ -2522,23 +3061,19 @@ ${sourceText}
     function openSettingsModal() {
       resetConfirmPending = false;
       document.getElementById('resetConfirmBtn').textContent = '초기화';
-      document.getElementById('customApiKeyInput').value = localStorage.getItem('leet_rt_api_key_v5') || '';
+      document.getElementById('customApiKeyInput').value = localStorage.getItem('leet_rt_api_key_v6') || '';
       document.getElementById('settingsModal').classList.remove('hidden');
     }
     function saveSettings() {
-      localStorage.setItem('leet_rt_api_key_v5', document.getElementById('customApiKeyInput').value.trim());
+      localStorage.setItem('leet_rt_api_key_v6', document.getElementById('customApiKeyInput').value.trim());
       closeModal('settingsModal');
       showToast('설정이 저장되었습니다.', 'success');
     }
     function handleResetStoredData() {
       const btn = document.getElementById('resetConfirmBtn');
-      if (!resetConfirmPending) {
-        resetConfirmPending = true;
-        btn.textContent = '한 번 더 클릭 시 초기화';
-        return;
-      }
-      localStorage.removeItem('leet_rt_history_v5');
-      localStorage.removeItem('leet_rt_local_json_v5');
+      if (!resetConfirmPending) { resetConfirmPending = true; btn.textContent = '한 번 더 클릭 시 초기화'; return; }
+      localStorage.removeItem('leet_rt_history_v6');
+      localStorage.removeItem('leet_rt_local_json_v6');
       historyStore = []; localJsonPacks = {}; jsonCacheByYear = {};
       renderDnaDashboard(); renderYearTabs(); renderLibraryPassageCards();
       closeModal('settingsModal');
