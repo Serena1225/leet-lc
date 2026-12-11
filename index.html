@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>LEET 언어이해 RT독해 · 기준점 & 뼈대 AI 코칭 스튜디오</title>
 
-  <!-- Pretendard & Inter 모던 산세리프 폰트 (궁서/명조 완전 배제) -->
+  <!-- Pretendard & Inter 모던 산세리프 폰트 -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -40,7 +40,7 @@
     };
   </script>
 
-  <!-- PDF.js (통시험지 PDF 텍스트 추출용) -->
+  <!-- PDF.js (원본 기출 PDF 고해상도 직접 렌더링용) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <style>
@@ -60,8 +60,8 @@
 
     /* 커스텀 스크롤바 */
     ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
     }
     ::-webkit-scrollbar-track {
       background: transparent;
@@ -87,7 +87,7 @@
       box-shadow: 0 8px 24px -8px rgba(10, 79, 87, 0.08);
     }
 
-    /* 연계 분석 시트 (업로드 참고 이미지 구조 재현) */
+    /* 연계 분석 시트 */
     .sheet-paper {
       background: linear-gradient(180deg, #FFFFFF 0%, #F6FCFC 100%);
       border: 1.5px solid #B4DCE0;
@@ -137,8 +137,8 @@
   <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none no-print"></div>
 
   <!-- 상단 헤더 네비게이션 -->
-  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-warmborder px-3 sm:px-5 py-2.5 no-print">
-    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-warmborder px-3 sm:px-5 py-2.5 no-print">
+    <div class="max-w-[1640px] mx-auto flex flex-wrap items-center justify-between gap-2">
       <!-- 브랜드 로고 -->
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-navy via-tealcore to-crimson text-white flex items-center justify-center font-extrabold text-sm shadow-xs">
@@ -147,11 +147,11 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-extrabold text-navy tracking-tight">LEET RT독해 · 기준점 & 뼈대 스튜디오</h1>
-            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-soft text-navy border border-tealcore/30">
+            <span class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-soft text-navy border border-tealcore/30">
               iPad · Apple Pencil
             </span>
           </div>
-          <p id="activePassageSubtitle" class="text-[11px] text-muted font-medium truncate max-w-[260px] sm:max-w-[440px]">
+          <p id="activePassageSubtitle" class="text-[11px] text-muted font-medium truncate max-w-[240px] sm:max-w-[420px]">
             [RT독해 연습 예시 · 비기출 샘플] 피상적 읽기 vs 조망적 읽기
           </p>
         </div>
@@ -171,10 +171,10 @@
         </button>
       </nav>
 
-      <!-- 우측 타이머 & 빠른 유틸 -->
-      <div class="flex items-center gap-2">
+      <!-- 우측 타이머 · 유틸 -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
         <!-- 독해 / 풀이 분리 타이머 -->
-        <div class="hidden lg:flex items-center gap-1.5 bg-paper px-2.5 py-1 rounded-xl border border-warmborder">
+        <div class="hidden xl:flex items-center gap-1 bg-paper px-2 py-1 rounded-xl border border-warmborder">
           <button id="timerReadPhaseBtn" onclick="setTimerPhase('read')" class="px-2 py-1 rounded-lg text-[11px] font-extrabold bg-tealcore text-white transition-colors">
             독해 <span id="readTimeDisplay" class="font-mono">00:00</span>
           </button>
@@ -189,8 +189,8 @@
           </button>
         </div>
 
-        <button onclick="toggleCompareSplitMode()" id="compareModeBtn" class="px-3 py-1.5 rounded-xl bg-white hover:bg-teal-soft/60 border border-warmborder text-xs font-bold text-navy transition-colors">
-          ⚖️ 50:50 비교
+        <button onclick="toggleCompareSplitMode()" id="compareModeBtn" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-xl bg-white hover:bg-teal-soft/60 border border-warmborder text-xs font-bold text-navy transition-colors">
+          ⚖️ 50:50
         </button>
         <button onclick="openSettingsModal()" class="w-9 h-9 rounded-xl bg-white hover:bg-paper border border-warmborder text-navy flex items-center justify-center text-sm font-bold" title="설정 및 백업">
           ⚙️
@@ -202,30 +202,61 @@
   <!-- ===================================================================== -->
   <!-- VIEW 1: 실전 독해 & 선지분석 스튜디오 (기본 메인 화면) -->
   <!-- ===================================================================== -->
-  <main id="studioView" class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-3 flex flex-col lg:flex-row gap-3 no-print">
+  <main id="studioView" class="flex-1 max-w-[1640px] w-full mx-auto px-3 sm:px-5 py-3 flex flex-col lg:flex-row gap-3 no-print">
 
-    <!-- 좌측 패널: 애플펜슬 필기 & 사진 판독 스튜디오 -->
-    <section id="leftStudioPane" class="w-full lg:w-[48%] flex flex-col bg-white rounded-2xl border border-warmborder shadow-xs overflow-hidden">
-      <!-- 좌측 상단 모드 및 펜슬 툴바 -->
+    <!-- 좌측 패널: PDF 직접 뷰어 & 애플펜슬 필기 스튜디오 -->
+    <section id="leftStudioPane" class="relative w-full lg:w-[49%] flex flex-col bg-white rounded-2xl border border-warmborder shadow-xs overflow-hidden">
+      <!-- 드래그 앤 드롭 오버레이 -->
+      <div id="leftDropOverlay" class="hidden absolute inset-0 z-30 bg-navy/85 backdrop-blur-xs flex flex-col items-center justify-center text-white p-6 text-center pointer-events-none">
+        <div class="w-16 h-16 rounded-2xl bg-crimson text-white flex items-center justify-center text-3xl mb-3 shadow-lg">📄</div>
+        <p class="text-base font-extrabold">여기에 PDF 또는 이미지를 놓으세요</p>
+        <p class="text-xs text-white/80 mt-1">놓는 즉시 화면에 열리며 확대·축소 및 형광펜 체크를 할 수 있습니다</p>
+      </div>
+
+      <!-- 좌측 상단 모드 · 확대/축소 · 펜슬 툴바 -->
       <div class="bg-paper/80 border-b border-warmborder p-2.5 flex flex-col gap-2">
-        <!-- 첫째 줄: 소스 모드 전환 & 지문 등록 -->
+        <!-- 첫째 줄: 소스 모드 전환 & PDF 열기 & 확대/축소 컨트롤 -->
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1 bg-white p-1 rounded-xl border border-warmborder">
-            <button id="sourceModeTextBtn" onclick="setLeftSourceMode('text')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-navy text-white transition-all">
-              📄 지문 시험지
+            <button id="sourceModePdfBtn" onclick="setLeftSourceMode('pdf')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-navy transition-all">
+              📑 PDF 시험지
             </button>
             <button id="sourceModeImageBtn" onclick="setLeftSourceMode('image')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-navy transition-all">
-              🖼️ 사진·캡처 판독
+              🖼️ 사진·캡처
+            </button>
+            <button id="sourceModeTextBtn" onclick="setLeftSourceMode('text')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-navy text-white transition-all">
+              📄 디지털 지문
+            </button>
+          </div>
+
+          <!-- 확대 / 축소 컨트롤 바 (60% ~ 250%) -->
+          <div class="flex items-center gap-1 bg-white px-2 py-1 rounded-xl border border-warmborder">
+            <button type="button" onclick="adjustStageZoom(-0.15)" title="축소" class="w-7 h-7 rounded-lg bg-paper hover:bg-teal-soft text-navy text-sm font-extrabold flex items-center justify-center">
+              −
+            </button>
+            <button type="button" onclick="setStageZoom(1.0)" id="zoomPercentBadge" title="클릭 시 100% 기본 크기로 복귀" class="px-2 py-1 rounded-lg hover:bg-paper text-xs font-extrabold text-navy min-w-[50px] text-center">
+              100%
+            </button>
+            <button type="button" onclick="adjustStageZoom(0.15)" title="크게 확대" class="w-7 h-7 rounded-lg bg-paper hover:bg-teal-soft text-navy text-sm font-extrabold flex items-center justify-center">
+              +
+            </button>
+            <span class="w-px h-4 bg-warmborder mx-0.5"></span>
+            <button type="button" onclick="setStageZoom(1.4)" class="px-1.5 py-1 rounded-md bg-ivory hover:bg-teal-soft text-[11px] font-bold text-tealcore">
+              140%
+            </button>
+            <button type="button" onclick="setStageZoom(1.8)" class="px-1.5 py-1 rounded-md bg-ivory hover:bg-crimson-soft text-[11px] font-bold text-crimson">
+              180%
             </button>
           </div>
 
           <div class="flex items-center gap-1.5">
+            <button onclick="document.getElementById('directPdfInput').click()" class="px-2.5 py-1.5 rounded-xl bg-crimson hover:bg-crimson-dark text-white text-[11px] font-bold shadow-2xs">
+              📂 PDF 열기
+            </button>
             <button onclick="openManualEntryModal()" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-teal-soft/60 border border-warmborder text-[11px] font-bold text-navy">
-              ✏️ 지문 직접 입력
+              ✏️ 입력
             </button>
-            <button onclick="openPdfBatchModal()" class="px-2.5 py-1.5 rounded-xl bg-crimson hover:bg-crimson-dark text-white text-[11px] font-bold shadow-2xs">
-              📄 기출 PDF 올리기
-            </button>
+            <input type="file" id="directPdfInput" accept="application/pdf" class="hidden" onchange="handleDirectPdfSelect(event)" />
           </div>
         </div>
 
@@ -244,7 +275,7 @@
             </button>
           </div>
 
-          <!-- 색상 스와치 (청록, 붉은색, 앰버 골드, 스카이 블루) -->
+          <!-- 색상 스와치 -->
           <div class="flex items-center gap-1.5">
             <button onclick="setPenColor('#14B8A6')" data-color="#14B8A6" title="청록 (기준점·핵심)" class="color-swatch w-6 h-6 rounded-full bg-[#14B8A6] ring-2 ring-offset-1 ring-navy"></button>
             <button onclick="setPenColor('#F43F5E')" data-color="#F43F5E" title="붉은색 (대립·반전·오답함정)" class="color-swatch w-6 h-6 rounded-full bg-[#F43F5E]"></button>
@@ -260,19 +291,70 @@
             <span class="w-px h-4 bg-warmborder mx-0.5"></span>
             <button onclick="undoCanvas()" title="실행 취소" class="px-2 py-1 rounded-md bg-paper hover:bg-teal-soft text-xs font-bold text-navy">↩</button>
             <button onclick="clearCanvas()" title="필기 전체 지우기" class="px-2 py-1 rounded-md bg-crimson-soft hover:bg-crimson hover:text-white text-xs font-bold text-crimson">초기화</button>
-            <button id="pencilOnlyBtn" onclick="togglePencilOnlyMode()" title="애플펜슬 전용 모드 (손가락 스크롤 허용)" class="px-2 py-1 rounded-md bg-paper text-[11px] font-bold text-muted">
+            <button id="pencilOnlyBtn" onclick="togglePencilOnlyMode()" title="애플펜슬 전용 모드 (확대 상태에서 손가락 이동 허용)" class="px-2 py-1 rounded-md bg-paper text-[11px] font-bold text-muted">
               ✏️ 펜전용 OFF
             </button>
           </div>
         </div>
       </div>
 
-      <!-- 좌측 지문 / 사진 + 필기 캔버스 뷰포트 -->
-      <div id="canvasViewport" class="relative flex-1 overflow-y-auto p-3 sm:p-5 bg-ivory/70 min-h-[540px] lg:min-h-[680px]">
-        <!-- 지문/이미지 + 오버레이 캔버스 래퍼 -->
-        <div id="annotatableStage" class="relative mx-auto max-w-[740px] rounded-2xl overflow-hidden">
+      <!-- 좌측 PDF / 지문 / 사진 + 필기 캔버스 뷰포트 (확대 시 상하좌우 스크롤 가능) -->
+      <div id="canvasViewport" class="relative flex-1 overflow-auto p-3 sm:p-5 bg-ivory/70 min-h-[540px] lg:min-h-[680px]">
+        <!-- 지문/이미지 + 오버레이 캔버스 래퍼 (줌 배율에 따라 폭이 조절됨) -->
+        <div id="annotatableStage" class="relative mx-auto w-full max-w-[740px] rounded-2xl overflow-hidden transition-[width] duration-150">
 
-          <!-- 모드 A: 시험지 지문 텍스트 뷰 -->
+          <!-- 모드 A: PDF 시험지 직접 보기 & 체크 뷰 -->
+          <div id="pdfViewerLayer" class="hidden exam-passage-box rounded-2xl p-3 sm:p-4 min-h-[540px] flex flex-col">
+            <!-- PDF 미로드 시 드롭존 -->
+            <div id="pdfDropPrompt" onclick="document.getElementById('directPdfInput').click()" class="flex-1 my-2 py-16 px-6 border-2 border-dashed border-tealcore hover:border-crimson rounded-2xl bg-paper/40 hover:bg-crimson-soft/20 cursor-pointer transition-all flex flex-col items-center justify-center text-center gap-3">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy to-crimson text-white flex items-center justify-center text-2xl shadow-xs">
+                📑
+              </div>
+              <p class="text-sm font-extrabold text-navy">기출 PDF 파일을 여기에 끌어다 놓거나 클릭하세요</p>
+              <p class="text-xs text-muted">원본 PDF가 고해상도로 바로 열리며, 확대·축소하면서 위에 직접 형광펜으로 체크할 수 있습니다</p>
+              <span class="mt-1 px-5 py-2.5 rounded-xl bg-crimson text-white text-xs font-extrabold shadow-2xs">PDF 파일 선택하기</span>
+            </div>
+
+            <!-- PDF 로드 완료 시 뷰어 -->
+            <div id="activePdfWrapper" class="hidden w-full flex flex-col gap-2.5">
+              <!-- PDF 페이지 & 확대/축소 컨트롤 바 (캔버스 위에 떠서 클릭 가능) -->
+              <div class="relative z-20 flex flex-wrap items-center justify-between gap-2 bg-paper px-3 py-2 rounded-xl border border-warmborder">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="px-2 py-0.5 rounded bg-tealcore text-white text-[10px] font-extrabold shrink-0">PDF</span>
+                  <span id="pdfFileNameLabel" class="text-xs font-extrabold text-navy truncate max-w-[140px] sm:max-w-[200px]">시험지.pdf</span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" onclick="changePdfPage(-1)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-teal-soft border border-warmborder text-xs font-extrabold text-navy">◀</button>
+                  <select id="pdfPageSelect" onchange="goToPdfPage(Number(this.value))" class="rounded-lg border border-warmborder bg-white px-2 py-1 text-xs font-extrabold text-navy focus:outline-none"></select>
+                  <span id="pdfTotalPagesLabel" class="text-xs font-bold text-muted">/ 1p</span>
+                  <button type="button" onclick="changePdfPage(1)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-teal-soft border border-warmborder text-xs font-extrabold text-navy">▶</button>
+                  <button type="button" onclick="document.getElementById('directPdfInput').click()" class="ml-1 px-2.5 py-1 rounded-lg bg-white hover:bg-crimson-soft border border-warmborder text-[11px] font-bold text-crimson">변경</button>
+                </div>
+              </div>
+
+              <!-- PDF 페이지 → 비전 AI 지문·3문항 디지털 변환 바 -->
+              <div class="relative z-20 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-teal-soft/75 via-white to-crimson-soft/50 px-3 py-2 rounded-xl border border-tealcore/40">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-extrabold text-navy">✨ AI 시험지 읽기</span>
+                  <select id="pdfExtractSpanSelect" class="rounded-lg border border-warmborder bg-white px-2 py-1 text-[11px] font-bold text-navy focus:outline-none">
+                    <option value="1">현재 페이지(1p)만 읽기</option>
+                    <option value="2" selected>현재+다음 페이지(2p) 함께 읽기</option>
+                  </select>
+                </div>
+                <button type="button" id="extractPdfVisionBtn" onclick="extractPassageFromPdfViaVision()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-navy via-tealcore to-crimson text-white text-xs font-extrabold shadow-xs hover:opacity-95 transition-opacity">
+                  ✨ 지문 · 3문항 텍스트로 띄우기
+                </button>
+              </div>
+
+              <!-- PDF 페이지 렌더 캔버스 -->
+              <div class="relative w-full rounded-xl overflow-hidden border border-warmborder bg-white">
+                <canvas id="pdfRenderCanvas" class="w-full h-auto block select-none pointer-events-none"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- 모드 B: 시험지 지문 텍스트 뷰 -->
           <div id="passageTextLayer" class="exam-passage-box rounded-2xl p-5 sm:p-7 select-none">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-warmborder">
               <span id="passageBadgeTag" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-extrabold bg-teal-soft text-navy border border-tealcore/30">
@@ -290,7 +372,7 @@
             </div>
           </div>
 
-          <!-- 모드 B: 사진 / 굿노트 캡처 업로드 & 판독 뷰 -->
+          <!-- 모드 C: 사진 / 굿노트 캡처 업로드 & 판독 뷰 -->
           <div id="imageUploadLayer" class="hidden exam-passage-box rounded-2xl p-4 min-h-[520px] flex flex-col items-center justify-center">
             <div id="imageDropPrompt" onclick="document.getElementById('photoFileInput').click()" class="w-full py-14 px-6 border-2 border-dashed border-tealcore hover:border-crimson rounded-2xl bg-paper/40 hover:bg-crimson-soft/20 cursor-pointer transition-all flex flex-col items-center justify-center text-center gap-3">
               <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy to-crimson text-white flex items-center justify-center text-2xl shadow-xs">
@@ -304,7 +386,7 @@
               </div>
             </div>
             <div id="uploadedImageWrapper" class="hidden w-full relative">
-              <div class="flex items-center justify-between mb-2 px-1">
+              <div class="relative z-20 flex items-center justify-between mb-2 px-1">
                 <span class="text-xs font-bold text-tealcore">✓ 이미지 로드 완료 (위에서 바로 애플펜슬 추가 필기 가능)</span>
                 <button onclick="resetUploadedPhoto()" class="text-xs font-bold text-crimson hover:underline">다른 사진 올리기</button>
               </div>
@@ -319,7 +401,7 @@
       </div>
     </section>
 
-    <!-- 중앙 드래그 리사이저 (데스크톱/아이패드 가로) -->
+    <!-- 중앙 드래그 리사이저 -->
     <div id="paneResizer" class="hidden lg:flex w-2 cursor-col-resize items-center justify-center group select-none" title="드래그하여 좌우 비율 조절">
       <div class="w-1 h-16 rounded-full bg-warmborder group-hover:bg-crimson transition-colors"></div>
     </div>
@@ -374,7 +456,7 @@
               </label>
               <span class="text-[11px] font-bold text-tealcore">의문문·부정문 뒤 진짜 평서문 서술어 확인</span>
             </div>
-            <textarea id="userAnchorInput" rows="2" placeholder="예: '적 구도는 풍경 속의 불안을 느끼는 이들에 의해서만 감지될 수 있다.' → 핵심 서술어: 감지될 수 있다 / 보지 못할 뿐 아니라 해석하게 될 것이다" class="w-full rounded-xl border border-warmborder bg-ivory/60 focus:bg-white focus:border-tealcore focus:outline-none p-3 text-xs sm:text-sm text-navy leading-relaxed"></textarea>
+            <textarea id="userAnchorInput" rows="2" placeholder="예: '시각적 구도는 풍경 속의 불안을 느끼는 이들에 의해서만 감지될 수 있다.' → 핵심 서술어: 감지될 수 있다 / 해석하게 될 것이다" class="w-full rounded-xl border border-warmborder bg-ivory/60 focus:bg-white focus:border-tealcore focus:outline-none p-3 text-xs sm:text-sm text-navy leading-relaxed"></textarea>
           </div>
 
           <!-- 2. 내가 세운 본문 뼈대 3대 축 -->
@@ -408,7 +490,7 @@
             <label class="text-xs font-extrabold text-navy block">
               3. 독해 중 쳐낸 '살(예시·부연)' 및 헷갈렸던 논리 연결 메모
             </label>
-            <textarea id="userMemoInput" rows="2" placeholder="예: 원근법과 리얼리즘 구체 사례는 뼈대 ②의 파생 예시로 묶어 처리함. 다만 3문단에서 '풍경의 눈'과 '주관의 눈' 대비가 헷갈림." class="w-full rounded-xl border border-warmborder bg-ivory/60 focus:bg-white focus:border-tealcore focus:outline-none p-3 text-xs sm:text-sm text-navy leading-relaxed"></textarea>
+            <textarea id="userMemoInput" rows="2" placeholder="예: 원근법과 리얼리즘 구체 사례는 뼈대 ②의 파생 예시로 묶어 처리함." class="w-full rounded-xl border border-warmborder bg-ivory/60 focus:bg-white focus:border-tealcore focus:outline-none p-3 text-xs sm:text-sm text-navy leading-relaxed"></textarea>
           </div>
 
           <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
@@ -439,7 +521,7 @@
           <div class="bg-gradient-to-r from-navy via-tealcore to-crimson p-4 rounded-2xl text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
             <div>
               <p class="text-sm font-extrabold">기준점 · 뼈대 · 3문항 선지분석을 모두 마치셨나요?</p>
-              <p class="text-xs text-white/85 mt-0.5">필기 이미지와 사고 기록을 함께 판독해 1:1 비교 리포트와 뼈대 연계 시트를 생성합니다.</p>
+              <p class="text-xs text-white/85 mt-0.5">PDF·필기 이미지와 사고 기록을 함께 판독해 1:1 비교 리포트와 뼈대 연계 시트를 생성합니다.</p>
             </div>
             <button onclick="submitToAiCoach()" class="shrink-0 px-5 py-2.5 rounded-xl bg-white text-navy hover:bg-teal-soft text-xs font-extrabold shadow-xs">
               🚀 AI 판독 & 연계 시트 생성
@@ -466,9 +548,7 @@
                 <span class="px-2.5 py-1 rounded-lg bg-white/15 text-[11px] font-extrabold">RT독해 논리 사고 진단</span>
                 <span id="aiGradeBadge" class="px-3 py-1 rounded-full bg-crimson text-white text-xs font-extrabold">독해 정합도 A · 조망적 독해 진입</span>
               </div>
-              <p id="aiOverallSummary" class="text-xs sm:text-sm leading-relaxed text-white/95 font-medium">
-                첫 문장의 '감지될 수 있다'와 조건절 '시도가 없다면 ~ 해석하게 될 것이다'를 정확히 기준점으로 포착했습니다. 특히 지문을 세 축(관점 공동구조 · 주관의 눈 · 태도/action)으로 압축한 시야가 훌륭합니다.
-              </p>
+              <p id="aiOverallSummary" class="text-xs sm:text-sm leading-relaxed text-white/95 font-medium"></p>
               <div class="grid grid-cols-3 gap-2.5 mt-4">
                 <div class="bg-white/10 rounded-xl p-2.5 text-center">
                   <div class="text-[11px] text-white/80">기준점 포착력</div>
@@ -485,7 +565,7 @@
               </div>
             </div>
 
-            <!-- 1:1 비교 테이블 (내 생각 vs AI 정석 RT독해) -->
+            <!-- 1:1 비교 테이블 -->
             <div class="bg-white rounded-2xl border border-warmborder overflow-hidden">
               <div class="bg-paper px-4 py-2.5 border-b border-warmborder flex items-center justify-between">
                 <h4 class="text-xs font-extrabold text-navy">⚖️ 내 사고 vs AI 정석 RT독해 1:1 대조표</h4>
@@ -494,23 +574,20 @@
                 </button>
               </div>
               <div class="divide-y divide-warmborder text-xs">
-                <!-- 행 1: 기준점 -->
                 <div class="grid grid-cols-1 md:grid-cols-12">
                   <div class="md:col-span-2 bg-ivory p-3 font-extrabold text-navy flex items-center">기준점(서술어)</div>
-                  <div id="cmpUserAnchor" class="md:col-span-5 p-3 text-muted border-t md:border-t-0 md:border-l border-warmborder">입력한 기준점이 여기에 표시됩니다.</div>
-                  <div id="cmpAiAnchor" class="md:col-span-5 p-3 text-navy font-medium bg-teal-soft/25 border-t md:border-t-0 md:border-l border-warmborder">AI 정석 기준점 해설</div>
+                  <div id="cmpUserAnchor" class="md:col-span-5 p-3 text-muted border-t md:border-t-0 md:border-l border-warmborder"></div>
+                  <div id="cmpAiAnchor" class="md:col-span-5 p-3 text-navy font-medium bg-teal-soft/25 border-t md:border-t-0 md:border-l border-warmborder"></div>
                 </div>
-                <!-- 행 2: 뼈대 3대 축 -->
                 <div class="grid grid-cols-1 md:grid-cols-12">
                   <div class="md:col-span-2 bg-ivory p-3 font-extrabold text-navy flex items-center">뼈대 3대 축</div>
-                  <div id="cmpUserFramework" class="md:col-span-5 p-3 text-muted border-t md:border-t-0 md:border-l border-warmborder">입력한 뼈대 3축</div>
-                  <div id="cmpAiFramework" class="md:col-span-5 p-3 text-navy font-medium bg-teal-soft/25 border-t md:border-t-0 md:border-l border-warmborder">AI 정석 뼈대 3축</div>
+                  <div id="cmpUserFramework" class="md:col-span-5 p-3 text-muted border-t md:border-t-0 md:border-l border-warmborder"></div>
+                  <div id="cmpAiFramework" class="md:col-span-5 p-3 text-navy font-medium bg-teal-soft/25 border-t md:border-t-0 md:border-l border-warmborder"></div>
                 </div>
-                <!-- 행 3: 강약 조절 -->
                 <div class="grid grid-cols-1 md:grid-cols-12">
                   <div class="md:col-span-2 bg-ivory p-3 font-extrabold text-navy flex items-center">강약·함정 예측</div>
-                  <div id="cmpUserMemo" class="md:col-span-5 p-3 text-muted border-t md:border-t-0 md:border-l border-warmborder">입력한 메모</div>
-                  <div id="cmpAiTrap" class="md:col-span-5 p-3 text-crimson-dark font-medium bg-crimson-soft/25 border-t md:border-t-0 md:border-l border-warmborder">AI 출제자 함정 분석</div>
+                  <div id="cmpUserMemo" class="md:col-span-5 p-3 text-muted border-t md:border-t-0 md:border-l border-warmborder"></div>
+                  <div id="cmpAiTrap" class="md:col-span-5 p-3 text-crimson-dark font-medium bg-crimson-soft/25 border-t md:border-t-0 md:border-l border-warmborder"></div>
                 </div>
               </div>
             </div>
@@ -539,7 +616,6 @@
         <!-- RIGHT TAB 4: 본문 뼈대 3대 축 → 1·2·3번 문제 선지 연계 마스터 시트 -->
         <!-- =============================================================== -->
         <div id="rightTab_sheet" class="hidden space-y-3">
-          <!-- 시트 상단 액션 바 -->
           <div class="flex flex-wrap items-center justify-between gap-2 bg-paper px-3.5 py-2.5 rounded-2xl border border-warmborder">
             <span class="text-xs font-extrabold text-navy">🗺️ 본문 뼈대 → 1·2·3번 문제 선지 연계 분석 시트</span>
             <div class="flex items-center gap-2">
@@ -552,7 +628,6 @@
             </div>
           </div>
 
-          <!-- 마스터 시트 본체 (전체화면 모달 및 인쇄 시 동일 컴포넌트 재사용) -->
           <div id="masterSheetContainer" class="sheet-paper rounded-2xl p-5 sm:p-7 space-y-6">
             <!-- 동적 렌더링 -->
           </div>
@@ -563,24 +638,23 @@
   </main>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 2: 2027~2008(예비) 기출 라이브러리 & 통시험지 PDF 일괄 등록 -->
+  <!-- VIEW 2: 2027~2008(예비) 기출 라이브러리 & 원본 PDF 보관함 -->
   <!-- ===================================================================== -->
-  <main id="libraryView" class="hidden flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-4 space-y-4 no-print">
-    <!-- 상단 타이틀 + 깔끔한 기출 PDF 올리기 영역 -->
+  <main id="libraryView" class="hidden flex-1 max-w-[1640px] w-full mx-auto px-3 sm:px-5 py-4 space-y-4 no-print">
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
       <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-warmborder flex flex-col justify-between gap-3">
         <div>
           <div class="flex items-center gap-2">
             <span class="px-2.5 py-1 rounded-lg bg-teal-soft text-navy text-xs font-extrabold">2027 ~ 2008(예비)</span>
-            <h2 class="text-base sm:text-lg font-extrabold text-navy">LEET 언어이해 연도별 기출 라이브러리</h2>
+            <h2 class="text-base sm:text-lg font-extrabold text-navy">LEET 언어이해 연도별 기출 PDF 보관함</h2>
           </div>
           <p class="text-xs text-muted mt-1.5 leading-relaxed">
-            임의 기출 데이터를 배제한 클린 아카이브입니다. 시험지 PDF(1~20개 일괄 선택 가능)를 올리면 연도를 자동 인식해 지문 10개·30문항 전체를 원문 그대로 분할 등록합니다.
+            시험지 PDF(1~20개 일괄 선택 또는 드래그 앤 드롭)를 올리면 연도별로 즉시 저장되며, 원본 PDF 페이지를 그대로 열고 확대·축소하며 형광펜으로 체크할 수 있습니다.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="exportLibraryJson()" class="px-3 py-1.5 rounded-xl bg-paper hover:bg-teal-soft border border-warmborder text-xs font-bold text-navy">
-            💾 전체 데이터 JSON 백업
+            💾 학습 기록 JSON 백업
           </button>
           <button onclick="document.getElementById('importJsonInput').click()" class="px-3 py-1.5 rounded-xl bg-paper hover:bg-teal-soft border border-warmborder text-xs font-bold text-navy">
             📂 JSON 백업 불러오기
@@ -589,7 +663,7 @@
         </div>
       </div>
 
-      <!-- 우측: 요청하신 간결한 '기출 PDF 올리기' 전용 버튼 박스 -->
+      <!-- 우측: 기출 PDF 올리기 전용 박스 -->
       <div id="mainPdfDropZone" onclick="openPdfBatchModal()" class="lg:col-span-5 bg-gradient-to-br from-white via-teal-soft/40 to-crimson-soft/40 hover:from-teal-soft/60 hover:to-crimson-soft/60 rounded-2xl p-6 border-2 border-dashed border-tealcore hover:border-crimson cursor-pointer transition-all flex flex-col items-center justify-center text-center gap-3 shadow-2xs">
         <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-navy to-crimson text-white flex items-center justify-center text-2xl shadow-xs">
           📄
@@ -613,7 +687,7 @@
       </div>
     </section>
 
-    <!-- 선택된 연도의 지문 슬롯 그리드 -->
+    <!-- 선택된 연도의 PDF 배너 및 지문 슬롯 그리드 -->
     <section id="passageSlotsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
       <!-- 동적 렌더링 -->
     </section>
@@ -622,7 +696,7 @@
   <!-- ===================================================================== -->
   <!-- VIEW 3: 약점 DNA 대시보드 & 학습 아카이브 -->
   <!-- ===================================================================== -->
-  <main id="dnaView" class="hidden flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-4 space-y-4 no-print">
+  <main id="dnaView" class="hidden flex-1 max-w-[1640px] w-full mx-auto px-3 sm:px-5 py-4 space-y-4 no-print">
     <div class="grid grid-cols-1 md:grid-cols-4 gap-3.5">
       <div class="bg-white rounded-2xl p-4 border border-warmborder">
         <div class="text-xs font-bold text-muted">AI 판독 완료 지문</div>
@@ -644,14 +718,12 @@
 
     <div class="bg-white rounded-2xl border border-warmborder p-5 space-y-3">
       <h3 class="text-sm font-extrabold text-navy">📚 누적 AI 코칭 & 뼈대 연계 시트 아카이브</h3>
-      <div id="dnaHistoryList" class="divide-y divide-warmborder">
-        <!-- 동적 렌더링 -->
-      </div>
+      <div id="dnaHistoryList" class="divide-y divide-warmborder"></div>
     </div>
   </main>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 1: 통시험지 PDF 일괄 업로드 & 자동 분할 모달 -->
+  <!-- MODAL 1: 기출 PDF 일괄 등록 모달 -->
   <!-- ===================================================================== -->
   <div id="pdfBatchModal" class="hidden fixed inset-0 z-50 bg-navy/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl border border-warmborder max-w-2xl w-full p-5 sm:p-6 space-y-4 shadow-xl max-h-[90vh] flex flex-col">
@@ -662,7 +734,7 @@
 
       <div onclick="document.getElementById('batchPdfInput').click()" class="border-2 border-dashed border-tealcore hover:border-crimson rounded-2xl p-6 text-center cursor-pointer bg-ivory/60 hover:bg-teal-soft/30 transition-all">
         <div class="text-2xl mb-1">📂</div>
-        <span class="inline-block px-4 py-2 rounded-xl bg-navy text-white text-xs font-extrabold">PDF 파일 선택 (1~20개)</span>
+        <span class="inline-block px-4 py-2 rounded-xl bg-navy text-white text-xs font-extrabold">PDF 파일 선택 또는 드롭 (1~20개)</span>
         <input type="file" id="batchPdfInput" accept="application/pdf" multiple class="hidden" onchange="handleBatchPdfSelection(event)" />
       </div>
 
@@ -672,7 +744,7 @@
 
       <div id="pdfBatchProgressWrap" class="hidden space-y-1.5 bg-paper p-3 rounded-xl border border-warmborder">
         <div class="flex justify-between text-xs font-bold text-navy">
-          <span id="pdfBatchStatusText">추출 준비 중...</span>
+          <span id="pdfBatchStatusText">등록 준비 중...</span>
           <span id="pdfBatchPercentText">0%</span>
         </div>
         <div class="w-full h-2 bg-white rounded-full overflow-hidden">
@@ -682,7 +754,7 @@
 
       <div class="flex items-center justify-end gap-2 pt-2 border-t border-warmborder">
         <button onclick="closeModal('pdfBatchModal')" class="px-4 py-2 rounded-xl bg-paper text-xs font-bold text-navy">닫기</button>
-        <button id="startPdfBatchBtn" onclick="runBatchPdfExtraction()" class="px-5 py-2 rounded-xl bg-crimson hover:bg-crimson-dark text-white text-xs font-extrabold shadow-xs">
+        <button id="startPdfBatchBtn" onclick="runBatchPdfStorage()" class="px-5 py-2 rounded-xl bg-crimson hover:bg-crimson-dark text-white text-xs font-extrabold shadow-xs">
           등록 시작
         </button>
       </div>
@@ -720,9 +792,7 @@
           <textarea id="editPassageBodyInput" rows="6" class="w-full rounded-xl border border-warmborder p-3 text-navy leading-relaxed"></textarea>
         </div>
 
-        <div id="editQuestionsFields" class="space-y-3">
-          <!-- 3문항 편집 폼 동적 생성 -->
-        </div>
+        <div id="editQuestionsFields" class="space-y-3"></div>
       </div>
 
       <div class="flex items-center justify-end gap-2 pt-2 border-t border-warmborder">
@@ -744,14 +814,12 @@
           <button onclick="closeModal('fullscreenSheetModal')" class="w-8 h-8 rounded-lg bg-paper text-navy font-bold">✕</button>
         </div>
       </div>
-      <div id="fullscreenSheetBody" class="flex-1 overflow-y-auto p-4 sm:p-7">
-        <!-- 마스터 시트 복제 삽입 -->
-      </div>
+      <div id="fullscreenSheetBody" class="flex-1 overflow-y-auto p-4 sm:p-7"></div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 4: 설정 (Gemini API 키 & 샘플 초기화) -->
+  <!-- MODAL 4: 설정 (Gemini API 키 & 샘플 초기화 & HTML 다운로드) -->
   <!-- ===================================================================== -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-navy/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl border border-warmborder max-w-md w-full p-5 space-y-4 shadow-xl">
@@ -759,9 +827,11 @@
         <h3 class="text-sm font-extrabold text-navy">⚙️ 스튜디오 설정</h3>
         <button onclick="closeModal('settingsModal')" class="w-7 h-7 rounded-lg bg-paper text-navy font-bold">✕</button>
       </div>
-      <div class="space-y-2 text-xs">
-        <label class="font-bold text-navy block">Gemini API Key (선택 사항 · 기본 환경에서는 자동 연결)</label>
-        <input id="customApiKeyInput" type="password" placeholder="비워두면 기본 내장 환경 키가 자동 사용됩니다" class="w-full rounded-xl border border-warmborder px-3 py-2 text-navy" />
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="font-bold text-navy block mb-1">Gemini API Key (깃허브 배포 시 입력 · 기본 환경 자동 연결)</label>
+          <input id="customApiKeyInput" type="password" placeholder="깃허브 Pages 등 외부 호스팅 시 본인의 Gemini API 키를 입력하세요" class="w-full rounded-xl border border-warmborder px-3 py-2 text-navy" />
+        </div>
       </div>
       <div class="flex items-center justify-between pt-2 border-t border-warmborder">
         <button onclick="resetAllStoredData()" class="px-3 py-2 rounded-xl bg-crimson-soft text-crimson text-xs font-bold">로컬 저장 데이터 초기화</button>
@@ -791,7 +861,6 @@
       '재현 가능성 왜곡'
     ];
 
-    // 실제 기출로 오해되지 않도록 명확히 '비기출 연습 샘플'로 표기한 기본 워크스페이스 데이터
     const DEMO_PRACTICE_ITEM = {
       id: 'demo-rt-practice-01',
       tag: '[RT독해 연습 예시 · 비기출 샘플]',
@@ -931,10 +1000,22 @@
     // 사용자 선지 분석 상태 (3문항 x 5선지)
     let userOptionStates = createEmptyOptionStates();
 
-    // 연도별 기출 저장소 (초기값: 임의 데이터 없는 깨끗한 빈 슬롯)
+    // 연도별 기출 저장소
     let libraryStore = loadLibraryStore();
     let historyStore = loadHistoryStore();
     let queuedPdfFiles = [];
+    let storedPdfYears = new Set();
+
+    // PDF 직접 보기 및 페이지별 필기 상태
+    let pdfDoc = null;
+    let pdfFileName = '';
+    let pdfCurrentPage = 1;
+    let pdfTotalPages = 0;
+    let pdfPageStrokes = {};
+    let isRenderingPdf = false;
+
+    // 줌 배율 (0.6 ~ 2.5, 기본 1.0 = 100%)
+    let stageZoom = 1.0;
 
     // 타이머 상태
     let timerPhase = 'read';
@@ -943,7 +1024,7 @@
     let solveSeconds = 0;
     let timerIntervalId = null;
 
-    // 캔버스 드로잉 상태
+    // 캔버스 드로잉 상태 (정규화 좌표 0..1 기반으로 줌/리사이즈 시 100% 정렬 유지)
     let canvas, ctx;
     let isDrawing = false;
     let penTool = 'highlighter';
@@ -954,12 +1035,12 @@
     let currentStroke = null;
     let isCompareSplitMode = false;
 
-    function createEmptyOptionStates() {
-      return [0, 1, 2].map(() => ({
+    function createEmptyOptionStates(count = 3) {
+      return Array.from({ length: Math.max(1, count) }, () => ({
         selectedAnswer: null,
         options: [0, 1, 2, 3, 4].map(() => ({
-          mark: '',      // 'O' | 'X' | '△' | ''
-          axis: '',      // '뼈대①' | '뼈대②' | '뼈대③' | '함정'
+          mark: '',
+          axis: '',
           trap: ''
         }))
       }));
@@ -1004,7 +1085,7 @@
     }
 
     // =========================================================================
-    // 2. 초기화 & 이벤트 바인딩
+    // 2. 초기화 & HTML 앱 다운로드 기능
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       if (window.pdfjsLib) {
@@ -1022,8 +1103,9 @@
       updateLibraryBadge();
       setupPaneResizer();
       setupClipboardPaste();
+      setupGlobalDragAndDrop();
+      refreshStoredPdfYears();
 
-      // 샘플 입력값 프리필 (사용자가 바로 수정 가능)
       document.getElementById('userAnchorInput').value = '시각적 구도는 불안을 느끼는 이들에 의해서만 감지될 수 있다 → 서술어: 감지될 수 있다 / 해석하게 될 것이다';
       document.getElementById('userAxis1Input').value = '관점(바라봄)과 공동구조';
       document.getElementById('userAxis2Input').value = '관점 = 주관의 눈 (회화 · 문학 · 비평 파생 및 재현 불가능성)';
@@ -1061,7 +1143,7 @@
           btn.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs font-bold text-muted hover:text-navy transition-all flex items-center gap-1.5';
         }
       });
-      if (view === 'studio') resizeCanvasToStage();
+      if (view === 'studio') setTimeout(applyStageZoomLayout, 50);
       if (view === 'library') renderPassageSlots();
       if (view === 'dna') renderDnaDashboard();
     }
@@ -1099,12 +1181,12 @@
         left.style.width = '50%';
         switchRightTab('compare');
         btn.classList.add('bg-teal-soft', 'border-tealcore');
-        showToast('좌측 필기 지문과 우측 1:1 비교표를 50:50 비율로 맞췄습니다.');
+        showToast('좌측 PDF·필기 지문과 우측 1:1 비교표를 50:50 비율로 맞췄습니다.');
       } else {
         left.style.width = '';
         btn.classList.remove('bg-teal-soft', 'border-tealcore');
       }
-      setTimeout(resizeCanvasToStage, 60);
+      setTimeout(applyStageZoomLayout, 60);
     }
 
     function setupPaneResizer() {
@@ -1122,7 +1204,7 @@
         const percent = ((e.clientX - containerRect.left) / containerRect.width) * 100;
         if (percent >= 30 && percent <= 70) {
           leftPane.style.width = `${percent}%`;
-          resizeCanvasToStage();
+          applyStageZoomLayout();
         }
       });
       resizer.addEventListener('pointerup', () => {
@@ -1181,8 +1263,39 @@
     }
 
     // =========================================================================
-    // 5. 좌측 애플펜슬 필기 캔버스 & 사진 업로드/붙여넣기
+    // 5. 확대·축소(Zoom) & 애플펜슬 정규화 좌표 필기 캔버스
     // =========================================================================
+    function adjustStageZoom(delta) {
+      setStageZoom(stageZoom + delta);
+    }
+
+    function setStageZoom(newZoom) {
+      stageZoom = Math.min(2.5, Math.max(0.6, Math.round(newZoom * 100) / 100));
+      document.getElementById('zoomPercentBadge').textContent = `${Math.round(stageZoom * 100)}%`;
+      applyStageZoomLayout();
+    }
+
+    function applyStageZoomLayout() {
+      const viewport = document.getElementById('canvasViewport');
+      const stage = document.getElementById('annotatableStage');
+      if (!viewport || !stage) return;
+
+      const availableW = Math.max(300, viewport.clientWidth - 36);
+      const baseW = Math.min(740, availableW);
+
+      if (Math.abs(stageZoom - 1.0) < 0.01) {
+        stage.style.width = '100%';
+        stage.style.maxWidth = '740px';
+      } else {
+        stage.style.maxWidth = 'none';
+        stage.style.width = `${Math.round(baseW * stageZoom)}px`;
+      }
+
+      // CSS transition 직후 및 즉시 캔버스 해상도 동기화
+      resizeCanvasToStage();
+      setTimeout(resizeCanvasToStage, 170);
+    }
+
     function initCanvas() {
       canvas = document.getElementById('drawingCanvas');
       ctx = canvas.getContext('2d');
@@ -1190,11 +1303,12 @@
       canvas.addEventListener('pointerdown', (e) => {
         if (pencilOnlyMode && e.pointerType !== 'pen') return;
         isDrawing = true;
-        const pos = getCanvasPos(e);
+        const pos = getNormalizedPos(e);
         currentStroke = {
           tool: penTool,
           color: penColor,
           size: penSize,
+          baseWidth: Math.max(300, canvas.width),
           points: [pos]
         };
       });
@@ -1202,7 +1316,7 @@
       canvas.addEventListener('pointermove', (e) => {
         if (!isDrawing || !currentStroke) return;
         if (pencilOnlyMode && e.pointerType !== 'pen') return;
-        const pos = getCanvasPos(e);
+        const pos = getNormalizedPos(e);
         currentStroke.points.push(pos);
         redrawAllStrokes();
         drawSingleStroke(currentStroke);
@@ -1220,14 +1334,15 @@
 
       canvas.addEventListener('pointerup', endStroke);
       canvas.addEventListener('pointercancel', endStroke);
-      window.addEventListener('resize', resizeCanvasToStage);
+      window.addEventListener('resize', applyStageZoomLayout);
     }
 
-    function getCanvasPos(e) {
+    // 0.0 ~ 1.0 정규화 좌표 반환 (줌 배율 60%~250% 변경 시에도 필기 위치 100% 고정)
+    function getNormalizedPos(e) {
       const rect = canvas.getBoundingClientRect();
       return {
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top
+        nx: (e.clientX - rect.left) / Math.max(1, rect.width),
+        ny: (e.clientY - rect.top) / Math.max(1, rect.height)
       };
     }
 
@@ -1249,26 +1364,31 @@
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
+      const scaleFactor = canvas.width / (s.baseWidth || canvas.width || 700);
+      const effectiveSize = s.size * scaleFactor;
+
       if (s.tool === 'eraser') {
         ctx.globalCompositeOperation = 'destination-out';
-        ctx.lineWidth = s.size * 2;
+        ctx.lineWidth = effectiveSize * 2;
         ctx.strokeStyle = 'rgba(0,0,0,1)';
       } else if (s.tool === 'highlighter') {
         ctx.globalCompositeOperation = 'multiply';
         ctx.globalAlpha = 0.34;
-        ctx.lineWidth = s.size * 1.8;
+        ctx.lineWidth = effectiveSize * 1.8;
         ctx.strokeStyle = s.color;
       } else {
         ctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = 0.95;
-        ctx.lineWidth = Math.max(2, s.size * 0.32);
+        ctx.lineWidth = Math.max(2, effectiveSize * 0.32);
         ctx.strokeStyle = s.color;
       }
 
       ctx.beginPath();
-      ctx.moveTo(s.points[0].x, s.points[0].y);
+      const first = s.points[0];
+      ctx.moveTo(first.nx * canvas.width, first.ny * canvas.height);
       for (let i = 1; i < s.points.length; i++) {
-        ctx.lineTo(s.points[i].x, s.points[i].y);
+        const pt = s.points[i];
+        ctx.lineTo(pt.nx * canvas.width, pt.ny * canvas.height);
       }
       ctx.stroke();
       ctx.restore();
@@ -1325,17 +1445,17 @@
     function clearCanvas() {
       strokeHistory = [];
       redrawAllStrokes();
-      showToast('필기 레이어를 초기화했습니다.');
+      showToast('현재 페이지의 필기 레이어를 초기화했습니다.');
     }
 
     function togglePencilOnlyMode() {
       pencilOnlyMode = !pencilOnlyMode;
       const btn = document.getElementById('pencilOnlyBtn');
       if (pencilOnlyMode) {
-        canvas.style.touchAction = 'pan-y';
+        canvas.style.touchAction = 'pan-x pan-y';
         btn.className = 'px-2 py-1 rounded-md bg-tealcore text-[11px] font-extrabold text-white';
         btn.textContent = '✏️ 펜전용 ON';
-        showToast('애플펜슬 전용 모드 ON: 손가락으로는 스크롤하고 펜으로만 필기합니다.');
+        showToast('애플펜슬 전용 모드 ON: 손가락으로는 확대된 화면을 상하좌우 스크롤하고 펜으로만 필기합니다.');
       } else {
         canvas.style.touchAction = 'none';
         btn.className = 'px-2 py-1 rounded-md bg-paper text-[11px] font-bold text-muted';
@@ -1345,23 +1465,391 @@
 
     function setLeftSourceMode(mode) {
       leftSourceMode = mode;
+      const pdfLayer = document.getElementById('pdfViewerLayer');
       const textLayer = document.getElementById('passageTextLayer');
       const imgLayer = document.getElementById('imageUploadLayer');
+      const pBtn = document.getElementById('sourceModePdfBtn');
       const tBtn = document.getElementById('sourceModeTextBtn');
       const iBtn = document.getElementById('sourceModeImageBtn');
 
-      if (mode === 'text') {
-        textLayer.classList.remove('hidden');
-        imgLayer.classList.add('hidden');
-        tBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-navy text-white transition-all';
-        iBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-navy transition-all';
-      } else {
-        textLayer.classList.add('hidden');
-        imgLayer.classList.remove('hidden');
-        tBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-navy transition-all';
-        iBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-crimson text-white transition-all';
+      pdfLayer.classList.toggle('hidden', mode !== 'pdf');
+      textLayer.classList.toggle('hidden', mode !== 'text');
+      imgLayer.classList.toggle('hidden', mode !== 'image');
+
+      pBtn.className = mode === 'pdf'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-crimson text-white transition-all'
+        : 'px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-navy transition-all';
+      iBtn.className = mode === 'image'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-tealcore text-white transition-all'
+        : 'px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-navy transition-all';
+      tBtn.className = mode === 'text'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-navy text-white transition-all'
+        : 'px-2.5 py-1 rounded-lg text-xs font-bold text-muted hover:text-navy transition-all';
+
+      setTimeout(applyStageZoomLayout, 50);
+    }
+
+    // =========================================================================
+    // 5-1. PDF 직접 뷰어 & IndexedDB 로컬 저장소 & 드래그 앤 드롭
+    // =========================================================================
+    function openPdfDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open('leet_rt_pdf_storage_v1', 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('pdfs')) {
+            db.createObjectStore('pdfs', { keyPath: 'year' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function savePdfBlobToDb(year, file) {
+      const db = await openPdfDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('pdfs', 'readwrite');
+        tx.objectStore('pdfs').put({
+          year,
+          fileName: file.name,
+          blob: file,
+          updatedAt: Date.now()
+        });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getPdfRecordFromDb(year) {
+      const db = await openPdfDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('pdfs', 'readonly');
+        const req = tx.objectStore('pdfs').get(year);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function refreshStoredPdfYears() {
+      try {
+        const db = await openPdfDb();
+        const tx = db.transaction('pdfs', 'readonly');
+        const req = tx.objectStore('pdfs').getAllKeys();
+        req.onsuccess = () => {
+          storedPdfYears = new Set(req.result || []);
+          updateLibraryBadge();
+          renderYearTabs();
+          if (currentMainView === 'library') renderPassageSlots();
+        };
+      } catch (e) {}
+    }
+
+    function handleDirectPdfSelect(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      loadPdfFileIntoViewer(file, file.name, 1);
+      const yr = detectYearFromFilename(file.name);
+      savePdfBlobToDb(yr, file).then(() => refreshStoredPdfYears());
+    }
+
+    async function loadPdfFileIntoViewer(fileOrBlob, name, initialPage = 1) {
+      if (!window.pdfjsLib) {
+        showToast('PDF 뷰어 엔진을 불러오는 중입니다. 잠시 후 다시 시도해 주세요.', 'error');
+        return;
       }
-      setTimeout(resizeCanvasToStage, 40);
+      try {
+        setLeftSourceMode('pdf');
+        const arrayBuffer = await fileOrBlob.arrayBuffer();
+        pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        pdfFileName = name || '기출시험지.pdf';
+        pdfTotalPages = pdfDoc.numPages;
+        pdfCurrentPage = Math.min(Math.max(1, initialPage), pdfTotalPages);
+        pdfPageStrokes = {};
+        strokeHistory = [];
+
+        document.getElementById('pdfDropPrompt').classList.add('hidden');
+        document.getElementById('activePdfWrapper').classList.remove('hidden');
+        document.getElementById('pdfFileNameLabel').textContent = pdfFileName;
+        document.getElementById('pdfTotalPagesLabel').textContent = `/ ${pdfTotalPages}p`;
+        document.getElementById('activePassageSubtitle').textContent = `📑 [PDF 직접 보기] ${pdfFileName} (${pdfCurrentPage}/${pdfTotalPages}p)`;
+
+        const pageSelect = document.getElementById('pdfPageSelect');
+        pageSelect.innerHTML = Array.from({ length: pdfTotalPages }, (_, i) =>
+          `<option value="${i + 1}">${i + 1}페이지</option>`
+        ).join('');
+        pageSelect.value = String(pdfCurrentPage);
+
+        await renderPdfPage(pdfCurrentPage);
+        showToast(`PDF 로드 완료 (${pdfTotalPages}페이지) — 상단 + / − 버튼으로 확대·축소하며 체크하세요!`, 'success');
+      } catch (err) {
+        showToast('PDF 파일을 여는 중 오류가 발생했습니다. 파일 형식을 확인해 주세요.', 'error');
+      }
+    }
+
+    async function renderPdfPage(pageNum) {
+      if (!pdfDoc || isRenderingPdf) return;
+      isRenderingPdf = true;
+      try {
+        const page = await pdfDoc.getPage(pageNum);
+        const renderCanvas = document.getElementById('pdfRenderCanvas');
+        const rCtx = renderCanvas.getContext('2d');
+
+        // 2.5배 고해상도 렌더링으로 200% 이상 크게 확대해도 글자가 선명하게 유지됨
+        const viewport = page.getViewport({ scale: 2.5 });
+        renderCanvas.width = viewport.width;
+        renderCanvas.height = viewport.height;
+
+        await page.render({
+          canvasContext: rCtx,
+          viewport
+        }).promise;
+
+        pdfCurrentPage = pageNum;
+        document.getElementById('pdfPageSelect').value = String(pageNum);
+        document.getElementById('activePassageSubtitle').textContent = `📑 [PDF 직접 보기] ${pdfFileName} (${pdfCurrentPage}/${pdfTotalPages}p)`;
+
+        applyStageZoomLayout();
+        strokeHistory = pdfPageStrokes[pageNum] ? [...pdfPageStrokes[pageNum]] : [];
+        redrawAllStrokes();
+      } finally {
+        isRenderingPdf = false;
+      }
+    }
+
+    async function goToPdfPage(targetPage) {
+      if (!pdfDoc) return;
+      const clamped = Math.min(Math.max(1, targetPage), pdfTotalPages);
+      if (clamped === pdfCurrentPage) return;
+      pdfPageStrokes[pdfCurrentPage] = [...strokeHistory];
+      await renderPdfPage(clamped);
+    }
+
+    function changePdfPage(delta) {
+      goToPdfPage(pdfCurrentPage + delta);
+    }
+
+    async function renderPdfPageToJpegBase64(pageNum) {
+      const page = await pdfDoc.getPage(pageNum);
+      const viewport = page.getViewport({ scale: 2.0 });
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = viewport.width;
+      offCanvas.height = viewport.height;
+      const offCtx = offCanvas.getContext('2d');
+      offCtx.fillStyle = '#FFFFFF';
+      offCtx.fillRect(0, 0, offCanvas.width, offCanvas.height);
+      await page.render({ canvasContext: offCtx, viewport }).promise;
+      return offCanvas.toDataURL('image/jpeg', 0.88).split(',')[1];
+    }
+
+    async function extractPassageFromPdfViaVision() {
+      if (!pdfDoc) {
+        showToast('먼저 PDF 파일을 열어주세요.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('extractPdfVisionBtn');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '⏳ AI가 시험지 읽는 중...';
+
+      try {
+        const span = Number(document.getElementById('pdfExtractSpanSelect')?.value) || 1;
+        const pagesToRead = [pdfCurrentPage];
+        if (span === 2 && pdfCurrentPage + 1 <= pdfTotalPages) {
+          pagesToRead.push(pdfCurrentPage + 1);
+        }
+
+        const pageRangeLabel = pagesToRead.length === 2
+          ? `${pagesToRead[0]}~${pagesToRead[1]}p`
+          : `${pagesToRead[0]}p`;
+
+        const parts = [{
+          text: `당신은 한국 LEET(법학적성시험) 언어이해 시험지 정밀 OCR 전문가입니다.
+첨부된 시험지 페이지 이미지(${pageRangeLabel})를 눈으로 직접 읽고, **지문 본문과 그 지문에 딸린 문제(보통 3문항) 및 ①~⑤ 선지를 단 한 글자도 임의로 바꾸지 말고 원문 그대로** JSON으로 추출하세요.
+
+규칙:
+1. 2단 편집 시험지이므로 왼쪽 단 위→아래, 이어서 오른쪽 단 위→아래 순서로 자연스럽게 연결하세요.
+2. 지문 문단은 원문의 문단 구분 그대로 paragraphs 배열에 담으세요.
+3. 지문에 딸린 각 문제의 발문(문제 번호 포함)을 stem에, 5개 선지 텍스트(①~⑤ 기호 제외)를 options 배열에 정확히 담으세요.
+4. 만약 이미지에 다른 지문의 끝부분이나 시작부분이 살짝 걸쳐 있다면, 지문과 문제가 온전히 연결되는 메인 지문 세트 1개를 기준으로 추출하세요.`
+        }];
+
+        for (const pNum of pagesToRead) {
+          const b64 = await renderPdfPageToJpegBase64(pNum);
+          parts.push({
+            inlineData: {
+              mimeType: 'image/jpeg',
+              data: b64
+            }
+          });
+        }
+
+        const payload = {
+          contents: [{ role: 'user', parts }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                title: { type: 'STRING' },
+                field: { type: 'STRING' },
+                paragraphs: {
+                  type: 'ARRAY',
+                  items: { type: 'STRING' }
+                },
+                questions: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      stem: { type: 'STRING' },
+                      options: {
+                        type: 'ARRAY',
+                        items: { type: 'STRING' }
+                      }
+                    },
+                    required: ['stem', 'options']
+                  }
+                }
+              },
+              required: ['title', 'field', 'paragraphs', 'questions']
+            }
+          }
+        };
+
+        const result = await callGeminiWithBackoff(payload);
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('응답이 비어 있습니다.');
+
+        const extracted = JSON.parse(rawText);
+        if (!extracted.paragraphs || extracted.paragraphs.length === 0) {
+          throw new Error('지문 텍스트를 찾지 못했습니다.');
+        }
+
+        const normalizedQuestions = (extracted.questions || []).map((q, idx) => ({
+          stem: q.stem || `문제 ${idx + 1}`,
+          answer: null,
+          options: Array.from({ length: 5 }, (_, oIdx) => q.options?.[oIdx] || `선지 ${oIdx + 1}`)
+        }));
+
+        currentItem = {
+          id: `pdf-vision-${Date.now()}`,
+          tag: `[${pdfFileName} · ${pageRangeLabel}]`,
+          field: extracted.field || '언어이해 기출',
+          title: extracted.title || `${pdfFileName} (${pageRangeLabel})`,
+          paragraphs: extracted.paragraphs,
+          questions: normalizedQuestions.length > 0 ? normalizedQuestions : [
+            { stem: '문제 1 (추출된 문항 없음 - 직접 편집 가능)', answer: null, options: ['', '', '', '', ''] }
+          ]
+        };
+
+        userOptionStates = createEmptyOptionStates(currentItem.questions.length);
+        strokeHistory = [];
+        redrawAllStrokes();
+
+        // 좌측을 깔끔한 디지털 지문 모드로 전환하고 우측 선지분석 카드 갱신
+        setLeftSourceMode('text');
+        renderCurrentPassageToStudio();
+        renderOptionAnalysisCards();
+
+        // 입력란 초기화 (새 지문 풀이 준비)
+        document.getElementById('userAnchorInput').value = '';
+        document.getElementById('userAxis1Input').value = '';
+        document.getElementById('userAxis2Input').value = '';
+        document.getElementById('userAxis3Input').value = '';
+        document.getElementById('userMemoInput').value = '';
+
+        switchRightTab('input');
+        showToast(`원문 변환 완료! 지문 ${currentItem.paragraphs.length}문단 · ${currentItem.questions.length}문항을 화면에 띄웠습니다.`, 'success');
+      } catch (err) {
+        showToast('PDF 이미지 판독 중 오류가 발생했습니다. 설정에서 API 키를 확인하거나 페이지 범위를 조정해 다시 시도해 주세요.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    function setupGlobalDragAndDrop() {
+      ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(evtName => {
+        window.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        });
+      });
+
+      const leftPane = document.getElementById('leftStudioPane');
+      const leftOverlay = document.getElementById('leftDropOverlay');
+      let dragCounter = 0;
+
+      leftPane.addEventListener('dragenter', () => {
+        dragCounter++;
+        leftOverlay.classList.remove('hidden');
+      });
+      leftPane.addEventListener('dragleave', () => {
+        dragCounter--;
+        if (dragCounter <= 0) {
+          dragCounter = 0;
+          leftOverlay.classList.add('hidden');
+        }
+      });
+      leftPane.addEventListener('drop', (e) => {
+        dragCounter = 0;
+        leftOverlay.classList.add('hidden');
+        const file = e.dataTransfer?.files?.[0];
+        if (!file) return;
+        if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+          loadPdfFileIntoViewer(file, file.name, 1);
+          const detectedYear = detectYearFromFilename(file.name);
+          savePdfBlobToDb(detectedYear, file).then(() => refreshStoredPdfYears());
+        } else if (file.type.startsWith('image/')) {
+          setLeftSourceMode('image');
+          loadPhotoBlob(file);
+        } else {
+          showToast('PDF 또는 이미지 파일을 드롭해 주세요.', 'error');
+        }
+      });
+
+      const libDropZone = document.getElementById('mainPdfDropZone');
+      if (libDropZone) {
+        libDropZone.addEventListener('dragover', () => {
+          libDropZone.classList.add('border-crimson', 'bg-crimson-soft/30');
+        });
+        libDropZone.addEventListener('dragleave', () => {
+          libDropZone.classList.remove('border-crimson', 'bg-crimson-soft/30');
+        });
+        libDropZone.addEventListener('drop', async (e) => {
+          libDropZone.classList.remove('border-crimson', 'bg-crimson-soft/30');
+          const files = Array.from(e.dataTransfer?.files || []).filter(f =>
+            f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
+          );
+          if (files.length === 0) return;
+          if (files.length === 1) {
+            const yr = detectYearFromFilename(files[0].name);
+            await savePdfBlobToDb(yr, files[0]);
+            await refreshStoredPdfYears();
+            loadPdfFileIntoViewer(files[0], files[0].name, 1);
+            switchMainView('studio');
+          } else {
+            openPdfBatchModal();
+            files.forEach(f => queuedPdfFiles.push({ file: f, year: detectYearFromFilename(f.name) }));
+            renderPdfQueue();
+          }
+        });
+      }
+
+      const batchModal = document.getElementById('pdfBatchModal');
+      if (batchModal) {
+        batchModal.addEventListener('drop', (e) => {
+          const files = Array.from(e.dataTransfer?.files || []).filter(f =>
+            f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
+          );
+          if (files.length > 0) {
+            files.forEach(f => queuedPdfFiles.push({ file: f, year: detectYearFromFilename(f.name) }));
+            renderPdfQueue();
+          }
+        });
+      }
     }
 
     function handlePhotoFileSelect(e) {
@@ -1377,7 +1865,7 @@
         img.onload = () => {
           document.getElementById('imageDropPrompt').classList.add('hidden');
           document.getElementById('uploadedImageWrapper').classList.remove('hidden');
-          resizeCanvasToStage();
+          applyStageZoomLayout();
           showToast('지문 이미지가 로드되었습니다. 위에서 바로 형광펜 필기도 가능합니다.', 'success');
         };
         img.src = ev.target.result;
@@ -1389,7 +1877,7 @@
       document.getElementById('uploadedPhotoImg').src = '';
       document.getElementById('uploadedImageWrapper').classList.add('hidden');
       document.getElementById('imageDropPrompt').classList.remove('hidden');
-      resizeCanvasToStage();
+      applyStageZoomLayout();
     }
 
     function setupClipboardPaste() {
@@ -1444,12 +1932,16 @@
         </p>
       `).join('');
 
-      setTimeout(resizeCanvasToStage, 50);
+      setTimeout(applyStageZoomLayout, 50);
     }
 
     function renderOptionAnalysisCards() {
       const container = document.getElementById('questionsContainer');
       const circleNums = ['①', '②', '③', '④', '⑤'];
+
+      if (userOptionStates.length !== currentItem.questions.length) {
+        userOptionStates = createEmptyOptionStates(currentItem.questions.length);
+      }
 
       container.innerHTML = currentItem.questions.map((q, qIdx) => {
         const qState = userOptionStates[qIdx];
@@ -1466,7 +1958,6 @@
                 <p class="text-xs text-navy leading-relaxed flex-1 pt-0.5">${escapeHtml(optText)}</p>
               </div>
               <div class="flex flex-wrap items-center gap-1.5 pl-8">
-                <!-- O / X / △ 판정 버튼 -->
                 <div class="flex items-center bg-white rounded-lg border border-warmborder p-0.5">
                   ${['O', 'X', '△'].map(mark => `
                     <button type="button" onclick="setOptionMark(${qIdx}, ${oIdx}, '${mark}')" class="px-2 py-0.5 rounded text-[11px] font-extrabold ${oState.mark === mark ? (mark === 'O' ? 'bg-tealcore text-white' : mark === 'X' ? 'bg-crimson text-white' : 'bg-amber-500 text-white') : 'text-muted hover:text-navy'}">
@@ -1475,7 +1966,6 @@
                   `).join('')}
                 </div>
 
-                <!-- 뼈대 축 연결 선택 -->
                 <select onchange="setOptionAxis(${qIdx}, ${oIdx}, this.value)" class="rounded-lg border border-warmborder bg-white px-2 py-1 text-[11px] font-bold text-navy focus:outline-none">
                   <option value="" ${oState.axis === '' ? 'selected' : ''}>뼈대 축 연결...</option>
                   <option value="뼈대 ①" ${oState.axis === '뼈대 ①' ? 'selected' : ''}>뼈대 ① (관점·기준)</option>
@@ -1484,7 +1974,6 @@
                   <option value="뼈대 이탈" ${oState.axis === '뼈대 이탈' ? 'selected' : ''}>뼈대 이탈/외부 개념</option>
                 </select>
 
-                <!-- 오답 함정 태그 -->
                 <select onchange="setOptionTrap(${qIdx}, ${oIdx}, this.value)" class="rounded-lg border border-warmborder bg-white px-2 py-1 text-[11px] font-medium text-muted focus:outline-none">
                   <option value="" ${oState.trap === '' ? 'selected' : ''}>근거/함정 태그...</option>
                   ${TRAP_TAGS.map(tag => `<option value="${tag}" ${oState.trap === tag ? 'selected' : ''}>${tag}</option>`).join('')}
@@ -1636,7 +2125,6 @@
       }).join('');
 
       container.innerHTML = `
-        <!-- 시트 헤더 -->
         <div class="border-b-2 border-navy pb-3 space-y-1.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-base sm:text-lg font-extrabold text-navy">${escapeHtml(sheet.lectureHeader)}</h3>
@@ -1646,11 +2134,9 @@
           </div>
         </div>
 
-        <!-- 섹션 1: [본문 및 뼈대 분석 (Framework)] -->
         <div class="space-y-3">
           <h4 class="text-sm font-extrabold text-navy">[본문 및 뼈대 분석 (Framework)]</h4>
 
-          <!-- 기준점 핵심 문장 박스 -->
           <div class="bg-white border-2 border-navy/80 rounded-xl p-3.5 space-y-2.5 shadow-2xs">
             <p class="text-xs sm:text-sm font-bold text-navy leading-relaxed">
               "${escapeHtml(sheet.anchorSentence)}"
@@ -1660,7 +2146,6 @@
             </div>
           </div>
 
-          <!-- 뼈대 3대 축 + 우측 핵심 깨달음 콜아웃 -->
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
             <div class="md:col-span-8 space-y-2">
               <div class="text-xs font-extrabold text-crimson">뼈대 3대 축 (모든 문항의 출제 원천)</div>
@@ -1672,14 +2157,12 @@
             </div>
           </div>
 
-          <!-- 개념 파생 트리 -->
           <div class="bg-white/90 border border-warmborder rounded-xl p-3.5 space-y-1.5">
             <div class="text-[11px] font-extrabold text-muted">개념 파생 구조 트리</div>
             ${treeHtml}
           </div>
         </div>
 
-        <!-- 섹션 2: [Problem & Option Analysis] -->
         <div class="space-y-4 pt-2 border-t border-warmborder">
           <h4 class="text-sm font-extrabold text-navy">[Problem & Option Analysis]</h4>
           <div class="space-y-4">
@@ -1687,7 +2170,6 @@
           </div>
         </div>
 
-        <!-- 하단 노란 형광펜 결론 배너 -->
         <div class="bg-amber-200/80 border border-amber-400 rounded-xl p-3.5 text-xs sm:text-sm font-extrabold text-navy leading-relaxed">
           ★ 결론: ${escapeHtml(sheet.conclusion)}
         </div>
@@ -1708,7 +2190,7 @@
     }
 
     // =========================================================================
-    // 8. Gemini AI 판독 제출 (멀티모달 필기 캔버스 + 사고 기록 + 3문항 선지분석)
+    // 8. Gemini AI 판독 제출 (PDF / 필기 캔버스 + 사고 기록 + 3문항 선지분석)
     // =========================================================================
     function getCompositeCanvasBase64() {
       try {
@@ -1721,13 +2203,17 @@
         tCtx.fillStyle = '#FFFFFF';
         tCtx.fillRect(0, 0, w, h);
 
-        if (leftSourceMode === 'image') {
+        if (leftSourceMode === 'pdf') {
+          const pdfCanvas = document.getElementById('pdfRenderCanvas');
+          if (pdfCanvas && pdfCanvas.width > 0) {
+            tCtx.drawImage(pdfCanvas, 0, 0, w, h);
+          }
+        } else if (leftSourceMode === 'image') {
           const img = document.getElementById('uploadedPhotoImg');
           if (img && img.src && !img.classList.contains('hidden')) {
             tCtx.drawImage(img, 0, 0, w, h);
           }
         } else {
-          // 지문 텍스트 요약 렌더링 후 필기 오버레이 합성
           tCtx.fillStyle = '#0A4F57';
           tCtx.font = 'bold 16px Pretendard, sans-serif';
           tCtx.fillText(currentItem.title, 24, 36);
@@ -1748,7 +2234,7 @@
 
     async function callGeminiWithBackoff(payload, retries = 3) {
       const customKey = localStorage.getItem('leet_rt_custom_api_key') || '';
-      const apiKey = customKey; // 기본 환경에서는 빈 문자열 "" 유지 (Canvas 런타임 자동 주입)
+      const apiKey = customKey;
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
       for (let attempt = 0; attempt <= retries; attempt++) {
@@ -1784,19 +2270,18 @@
       const userMemo = document.getElementById('userMemoInput').value.trim();
       const compositeBase64 = getCompositeCanvasBase64();
 
+      const sourceContext = leftSourceMode === 'pdf'
+        ? `[현재 모드: PDF 시험지 직접 보기 (${pdfFileName}, ${pdfCurrentPage}페이지)] 첨부된 이미지에 보이는 PDF 시험지 본문과 문항, 그리고 학생이 PDF 위에 직접 형광펜·펜으로 체크한 흔적을 함께 판독하세요.`
+        : `[지문 제목]: ${currentItem.title}\n[지문 본문]:\n${currentItem.paragraphs.map((p, i) => `(${i + 1}) ${p}`).join('\n')}\n\n[3문항 원문]:\n${currentItem.questions.map((q, i) => `[문제 ${i + 1}] ${q.stem}\n${q.options.map((o, j) => `  ${j + 1}) ${o}`).join('\n')}`).join('\n\n')}`;
+
       const promptText = `
 당신은 LEET(법학적성시험) 언어이해 'RT독해(기준점 서술어 포착 · 본문 뼈대 3대 축 · 조망적 읽기)' 최고 전문가입니다.
-학생이 제출한 지문, 필기 이미지, 학생의 기준점·뼈대 기록, 그리고 3문항 선지 분석을 정밀하게 판독하여 다음 시험에서 완벽한 독해를 할 수 있도록 코칭 리포트와 '본문 뼈대 → 1·2·3번 문제 선지 연계 분석 시트'를 JSON으로 생성하세요.
+학생이 제출한 지문(또는 PDF 페이지 이미지), 필기 흔적, 학생의 기준점·뼈대 기록, 그리고 3문항 선지 분석을 정밀하게 판독하여 다음 시험에서 완벽한 독해를 할 수 있도록 코칭 리포트와 '본문 뼈대 → 1·2·3번 문제 선지 연계 분석 시트'를 JSON으로 생성하세요.
 
-[지문 제목]: ${currentItem.title}
-[지문 본문]:
-${currentItem.paragraphs.map((p, i) => `(${i + 1}) ${p}`).join('\n')}
-
-[3문항 원문]:
-${currentItem.questions.map((q, i) => `[문제 ${i + 1}] ${q.stem}\n${q.options.map((o, j) => `  ${j + 1}) ${o}`).join('\n')}`).join('\n\n')}
+${sourceContext}
 
 [학생의 사고 기록]:
-- 기준점(서술어): ${userAnchor || '미입력'}
+- 기준점(서술어): ${userAnchor || '미입력 (이미지 필기 위주로 판독)'}
 - 뼈대 1축: ${userAxes[0] || '미입력'}
 - 뼈대 2축: ${userAxes[1] || '미입력'}
 - 뼈대 3축: ${userAxes[2] || '미입력'}
@@ -1930,12 +2415,11 @@ ${currentItem.questions.map((q, i) => `[문제 ${i + 1}] ${q.stem}\n${q.options.
         renderAiComparisonView(parsed);
         renderMasterSheet(parsed.masterSheet);
 
-        // 누적 아카이브 저장
         historyStore.unshift({
           id: Date.now(),
           date: new Date().toLocaleDateString('ko-KR'),
-          tag: currentItem.tag,
-          title: currentItem.title,
+          tag: leftSourceMode === 'pdf' ? `[PDF ${pdfFileName} · ${pdfCurrentPage}p]` : currentItem.tag,
+          title: leftSourceMode === 'pdf' ? `${pdfFileName} (${pdfCurrentPage}페이지)` : currentItem.title,
           item: JSON.parse(JSON.stringify(currentItem)),
           aiResult: parsed
         });
@@ -1952,14 +2436,14 @@ ${currentItem.questions.map((q, i) => `[문제 ${i + 1}] ${q.stem}\n${q.options.
     }
 
     // =========================================================================
-    // 9. 2027~2008(예비) 기출 라이브러리 & 통시험지 PDF 일괄 분할 추출
+    // 9. 2027~2008(예비) 기출 라이브러리 & 원본 PDF 일괄 저장/열기
     // =========================================================================
     function updateLibraryBadge() {
-      let totalFilled = 0;
+      let totalFilled = storedPdfYears.size;
       YEARS.forEach(y => {
-        (libraryStore[y] || []).forEach(slot => {
-          if (slot.filled) totalFilled++;
-        });
+        if (!storedPdfYears.has(y) && (libraryStore[y] || []).some(slot => slot.filled)) {
+          totalFilled++;
+        }
       });
       document.getElementById('libraryCountBadge').textContent = totalFilled;
     }
@@ -1967,12 +2451,14 @@ ${currentItem.questions.map((q, i) => `[문제 ${i + 1}] ${q.stem}\n${q.options.
     function renderYearTabs() {
       const container = document.getElementById('yearTabsContainer');
       container.innerHTML = YEARS.map(y => {
+        const hasPdf = storedPdfYears.has(y);
         const filledCount = (libraryStore[y] || []).filter(s => s.filled).length;
         const active = y === currentYear;
+        const badgeText = hasPdf ? 'PDF' : (filledCount > 0 ? `${filledCount}` : '');
         return `
           <button onclick="selectLibraryYear('${y}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 ${active ? 'bg-navy text-white shadow-2xs' : 'bg-white text-muted hover:text-navy border border-warmborder'}">
             <span>${y}</span>
-            ${filledCount > 0 ? `<span class="px-1.5 rounded-full text-[10px] ${active ? 'bg-crimson text-white' : 'bg-teal-soft text-navy'}">${filledCount}</span>` : ''}
+            ${badgeText ? `<span class="px-1.5 rounded-full text-[10px] ${active ? 'bg-crimson text-white' : 'bg-teal-soft text-navy'}">${badgeText}</span>` : ''}
           </button>
         `;
       }).join('');
@@ -1994,8 +2480,26 @@ ${currentItem.questions.map((q, i) => `[문제 ${i + 1}] ${q.stem}\n${q.options.
     function renderPassageSlots() {
       const grid = document.getElementById('passageSlotsGrid');
       const slots = libraryStore[currentYear] || [];
+      const hasPdf = storedPdfYears.has(currentYear);
 
-      grid.innerHTML = slots.map((slot, idx) => {
+      const pdfBannerHtml = hasPdf ? `
+        <div class="col-span-full bg-gradient-to-r from-navy via-tealcore to-crimson text-white rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-white/20 text-[11px] font-extrabold">원본 PDF 보관됨</span>
+              <h4 class="text-sm sm:text-base font-extrabold">${currentYear}학년도 LEET 언어이해 기출 PDF</h4>
+            </div>
+            <p class="text-xs text-white/85">원본 PDF 페이지를 그대로 열고 확대·축소하면서 위에 바로 형광펜·펜으로 체크할 수 있습니다.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openStoredYearPdf('${currentYear}', 1)" class="px-4 py-2.5 rounded-xl bg-white text-navy hover:bg-teal-soft text-xs font-extrabold shadow-xs">
+              📑 PDF 바로 열어서 체크하기
+            </button>
+          </div>
+        </div>
+      ` : '';
+
+      grid.innerHTML = pdfBannerHtml + slots.map((slot, idx) => {
         const label = `지문 ${String(slot.slotIndex).padStart(2, '0')}`;
         if (slot.filled && slot.data) {
           return `
@@ -2024,7 +2528,7 @@ ${currentItem.questions.map((q, i) => `[문제 ${i + 1}] ${q.stem}\n${q.options.
           <div class="bg-white/70 rounded-2xl border border-dashed border-warmborder p-4 flex flex-col justify-between gap-3">
             <div class="space-y-1">
               <span class="px-2 py-0.5 rounded-md bg-paper text-muted text-[11px] font-bold">${currentYear} · ${label}</span>
-              <p class="text-xs text-muted pt-1">등록된 기출 원문이 없습니다.</p>
+              <p class="text-xs text-muted pt-1">등록된 기출 PDF/원문이 없습니다.</p>
             </div>
             <div class="flex items-center gap-2 pt-2">
               <button onclick="openPdfBatchModal('${currentYear}')" class="flex-1 py-2 rounded-xl bg-crimson-soft hover:bg-crimson hover:text-white text-crimson text-xs font-bold transition-colors">
@@ -2039,6 +2543,16 @@ ${currentItem.questions.map((q, i) => `[문제 ${i + 1}] ${q.stem}\n${q.options.
       }).join('');
     }
 
+    async function openStoredYearPdf(year, page = 1) {
+      const rec = await getPdfRecordFromDb(year);
+      if (!rec || !rec.blob) {
+        showToast('저장된 PDF 파일을 찾을 수 없습니다. 다시 올려주세요.', 'error');
+        return;
+      }
+      await loadPdfFileIntoViewer(rec.blob, rec.fileName, page);
+      switchMainView('studio');
+    }
+
     function openSlotInStudio(year, idx) {
       const slot = libraryStore[year]?.[idx];
       if (!slot || !slot.data) return;
@@ -2046,6 +2560,7 @@ ${currentItem.questions.map((q, i) => `[문제 ${i + 1}] ${q.stem}\n${q.options.
       userOptionStates = createEmptyOptionStates();
       strokeHistory = [];
       redrawAllStrokes();
+      setLeftSourceMode('text');
       renderCurrentPassageToStudio();
       renderOptionAnalysisCards();
       switchMainView('studio');
@@ -2062,7 +2577,6 @@ ${currentItem.questions.map((q, i) => `[문제 ${i + 1}] ${q.stem}\n${q.options.
       showToast('해당 슬롯을 비웠습니다.');
     }
 
-    // 통시험지 PDF 일괄 업로드 모달
     function openPdfBatchModal(targetYear) {
       if (targetYear) currentYear = targetYear;
       queuedPdfFiles = [];
@@ -2107,20 +2621,7 @@ ${currentItem.questions.map((q, i) => `[문제 ${i + 1}] ${q.stem}\n${q.options.
       `).join('');
     }
 
-    async function extractTextFromPdfFile(file) {
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      let fullPages = [];
-      for (let p = 1; p <= pdf.numPages; p++) {
-        const page = await pdf.getPage(p);
-        const content = await page.getTextContent();
-        const pageText = content.items.map(it => it.str).join(' ');
-        fullPages.push(`[Page ${p}]\n${pageText}`);
-      }
-      return fullPages;
-    }
-
-    async function runBatchPdfExtraction() {
+    async function runBatchPdfStorage() {
       if (queuedPdfFiles.length === 0) {
         showToast('먼저 PDF 파일을 선택해 주세요.', 'error');
         return;
@@ -2135,103 +2636,29 @@ ${currentItem.questions.map((q, i) => `[문제 ${i + 1}] ${q.stem}\n${q.options.
       startBtn.disabled = true;
       progressWrap.classList.remove('hidden');
 
-      const totalSteps = queuedPdfFiles.length * 3;
-      let completedSteps = 0;
-
       try {
-        for (const item of queuedPdfFiles) {
-          statusText.textContent = `${item.year}학년도 PDF 텍스트 읽는 중...`;
-          const pages = await extractTextFromPdfFile(item.file);
-          const chunkSize = Math.ceil(pages.length / 3);
-          const ranges = ['1~12번', '13~21번', '22~30번'];
+        for (let i = 0; i < queuedPdfFiles.length; i++) {
+          const item = queuedPdfFiles[i];
+          statusText.textContent = `${item.year}학년도 PDF 저장 중... (${item.file.name})`;
+          await savePdfBlobToDb(item.year, item.file);
 
-          let extractedSets = [];
-
-          for (let partIdx = 0; partIdx < 3; partIdx++) {
-            const sliceText = pages.slice(partIdx * chunkSize, (partIdx + 1) * chunkSize).join('\n\n');
-            statusText.textContent = `${item.year}학년도 (${ranges[partIdx]}) 원문 구조화 중...`;
-
-            if (sliceText.trim().length > 50) {
-              const prompt = `다음은 ${item.year}학년도 LEET 언어이해 시험지 PDF 원문 일부(${ranges[partIdx]})입니다.
-단 한 글자도 임의로 창작하거나 수정하지 말고, 원문 그대로 지문(문단 배열)과 각 지문에 딸린 3문항(발문, 5개 선지, 정답 번호 1~5)을 JSON 배열로 추출하세요.
-
-[시험지 원문]:
-${sliceText}`;
-
-              const payload = {
-                contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                generationConfig: {
-                  responseMimeType: 'application/json',
-                  responseSchema: {
-                    type: 'ARRAY',
-                    items: {
-                      type: 'OBJECT',
-                      properties: {
-                        field: { type: 'STRING' },
-                        title: { type: 'STRING' },
-                        paragraphs: { type: 'ARRAY', items: { type: 'STRING' } },
-                        questions: {
-                          type: 'ARRAY',
-                          items: {
-                            type: 'OBJECT',
-                            properties: {
-                              stem: { type: 'STRING' },
-                              answer: { type: 'NUMBER' },
-                              options: { type: 'ARRAY', items: { type: 'STRING' } }
-                            },
-                            required: ['stem', 'options']
-                          }
-                        }
-                      },
-                      required: ['title', 'paragraphs', 'questions']
-                    }
-                  }
-                }
-              };
-
-              const res = await callGeminiWithBackoff(payload);
-              const jsonText = res?.candidates?.[0]?.content?.parts?.[0]?.text;
-              if (jsonText) {
-                const sets = JSON.parse(jsonText);
-                extractedSets = extractedSets.concat(sets);
-              }
-            }
-
-            completedSteps++;
-            const pct = Math.round((completedSteps / totalSteps) * 100);
-            percentText.textContent = `${pct}%`;
-            progressBar.style.width = `${pct}%`;
-          }
-
-          // 추출된 지문들을 해당 연도 슬롯에 증분 저장
-          if (!libraryStore[item.year]) libraryStore[item.year] = [];
-          extractedSets.forEach((set, idx) => {
-            while (libraryStore[item.year].length <= idx) {
-              libraryStore[item.year].push({ slotIndex: libraryStore[item.year].length + 1, filled: false, data: null });
-            }
-            libraryStore[item.year][idx] = {
-              slotIndex: idx + 1,
-              filled: true,
-              data: {
-                id: `${item.year}-p${idx + 1}`,
-                tag: `[${item.year}학년도 LEET · 지문 ${String(idx + 1).padStart(2, '0')}]`,
-                field: set.field || '언어이해 기출',
-                title: set.title || `${item.year}학년도 지문 ${idx + 1}`,
-                paragraphs: set.paragraphs || [],
-                questions: (set.questions || []).slice(0, 3)
-              }
-            };
-          });
-          saveLibraryStore();
+          const pct = Math.round(((i + 1) / queuedPdfFiles.length) * 100);
+          percentText.textContent = `${pct}%`;
+          progressBar.style.width = `${pct}%`;
           currentYear = item.year;
-          renderYearTabs();
-          renderPassageSlots();
         }
 
-        showToast('기출 PDF 원문 분할 및 저장이 완료되었습니다!', 'success');
+        await refreshStoredPdfYears();
+        const firstItem = queuedPdfFiles[0];
         closeModal('pdfBatchModal');
+
+        if (firstItem) {
+          await loadPdfFileIntoViewer(firstItem.file, firstItem.file.name, 1);
+          switchMainView('studio');
+        }
+        showToast(`${queuedPdfFiles.length}개 기출 PDF 등록 완료! 바로 화면에서 확대·축소하며 체크하실 수 있습니다.`, 'success');
       } catch (err) {
-        showToast('PDF 추출 중 오류가 발생했습니다. API 키 연결 또는 PDF 텍스트 상태를 확인해 주세요.', 'error');
+        showToast('PDF 저장 중 오류가 발생했습니다.', 'error');
       } finally {
         startBtn.disabled = false;
       }
@@ -2317,6 +2744,7 @@ ${sliceText}`;
       userOptionStates = createEmptyOptionStates();
       strokeHistory = [];
       redrawAllStrokes();
+      setLeftSourceMode('text');
       renderCurrentPassageToStudio();
       renderOptionAnalysisCards();
       closeModal('manualEntryModal');
