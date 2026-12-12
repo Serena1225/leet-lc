@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v3.1</title>
+  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v3.2</title>
 
   <!-- Pretendard & Inter (Modern Sans-Serif Only) -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -32,7 +32,6 @@
   </script>
 
   <!-- PDF.js 3.11.174 -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <style>
@@ -146,7 +145,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h1 class="text-sm font-extrabold text-navy tracking-tight truncate">
-                LEET RT독해 · 20개년 AI 코칭 스튜디오 <span class="text-tealbrand">v3.1</span>
+                LEET RT독해 · 20개년 AI 코칭 스튜디오 <span class="text-tealbrand">v3.2</span>
               </h1>
               <span id="autoSaveBadge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-500">
                 💾 준비됨
@@ -473,7 +472,7 @@
 
     <!-- Subtle Footer -->
     <footer class="shrink-0 bg-white border-t border-slate-200 px-4 py-1.5 text-center text-[10px] font-semibold text-slate-400">
-      LEET RT독해 · 20개년 AI 코칭 스튜디오 v3.1 · Designed &amp; Developed by Choi Jeehyun
+      LEET RT독해 · 20개년 AI 코칭 스튜디오 v3.2 · Designed &amp; Developed by Choi Jeehyun
     </footer>
   </div>
 
@@ -502,11 +501,12 @@
         <div class="space-y-1.5">
           <label class="font-extrabold text-navy block">2. 사용 모델 선택</label>
           <select id="modelSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-navy bg-white focus:border-tealbrand focus:outline-none">
-            <option value="auto">자동 폴백 (권장: 2.5-flash → 2.5-flash-lite → 2.0-flash)</option>
-            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
-            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-            <option value="gemini-2.0-flash-lite">gemini-2.0-flash-lite</option>
+            <option value="auto">자동 최적 모델 (추천: 3.5 Flash-Lite → 4 Hydrogen → 3.8 Flash + 실시간 감지)</option>
+            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (빠름 · 무료 티어 추천)</option>
+            <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (최신 4세대 · 무료 티어)</option>
+            <option value="gemini-3.8-flash">Gemini 3.8 Flash (고성능 Flash)</option>
+            <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
+            <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite</option>
           </select>
         </div>
 
@@ -636,22 +636,34 @@
 
   <script>
     // =========================================================================
-    // 1. 20-YEAR YEARS LIST & BUILT-IN 2027-01 STARTER PASSAGE (NO SAMPLE REPORT)
+    // 1. CONSTANTS, KEYS & BUILT-IN STARTER PASSAGE
     // =========================================================================
     const YEARS_20 = [
-      '2027','2026','2025','2024','2023','2022','2021','2020','2019','2018',
-      '2017','2016','2015','2014','2013','2012','2011','2010','2009','2009_pre'
+      '2027', '2026', '2025', '2024', '2023', '2022', '2021', '2020',
+      '2019', '2018', '2017', '2016', '2015', '2014', '2013', '2012',
+      '2011', '2010', '2009', '2009_pre'
     ];
 
-    const BUILTIN_2027_01 = {
+    const KEY_API = 'leet_rt_api_key_v3';
+    const KEY_MODEL = 'leet_rt_model_v3';
+    const KEY_VERIFIED_MODEL = 'leet_rt_verified_model_v3';
+    const KEY_SEND_SKETCH = 'leet_rt_send_sketch_v3';
+    const KEY_META = 'leet_rt_app_meta_v3';
+
+    const ROLE_INFO = {
+      criteria: { label: '🎯 기준점',   color: '#0D9488', chipCls: 'bg-teal-50 text-tealbrand border-teal-200' },
+      axis1:    { label: '🟥 뼈대 1축', color: '#DC2626', chipCls: 'bg-red-50 text-crimson border-red-200' },
+      axis2:    { label: '🟨 뼈대 2축', color: '#D97706', chipCls: 'bg-amber-50 text-amberaxis border-amber-200' },
+      axis3:    { label: '🟦 뼈대 3축', color: '#2563EB', chipCls: 'bg-blue-50 text-cobaltaxis border-blue-200' }
+    };
+
+    const BUILTIN_PASSAGE_2027_01 = {
       id: '2027-01',
       year: '2027',
       qRange: '1~3',
-      qNums: [1, 2, 3],
       pages: [1, 2],
       field: '인문 · 법철학',
       title: '클라이스트 『미하엘 콜하스』와 권리 투쟁',
-      hasVisual: false,
       visualNote: '',
       paragraphs: [
         '클라이스트의 소설 『미하엘 콜하스』(1810)에서 16세기 브란덴부르크의 말 장수 콜하스는 한 떼의 말을 이끌고 작센의 어느 성을 지나다 전에 없던 차단목을 마주한다. 관문지기의 요구에 따라 통행세를 지불하고 지나려 했으나 여행증이 없다는 이유로 지주 귀족 벤첼에게 저지당하자 소유한 말 두 필을 보증 수단으로 남기는 조건으로 통행을 허락받는다. 여행증이 법적 근거가 없음을 뒤늦게 알게 된 그는 벤첼을 처벌할 것과 그간 혹사당해 야위어 버린 말을 회복시킬 것 등을 청원하며 고소장을 여러 차례 제출하지만, 벤첼의 친인척이 개입함으로써 법적 구제는 번번이 좌초된다. 법원은 그를 경미한 사안에 대한 불평꾼으로 치부한다. 능멸당한 권리 회복을 위한 적법한 시도들이 좌절되자 콜하스는 무리를 모아 불의에 대한 폭력적 단죄를 결행한다. 그 과정에서 신학자 루터와 격론을 벌이기도 한다. 법원이 자신에게 사형을 선고하는 동시에 자신이 제시했던 요구를 받아들인 시점에야 콜하스는 복수를 종결하기로 하고 사형대에 기꺼이 오른다.',
@@ -700,370 +712,425 @@
     };
 
     // =========================================================================
-    // 2. INDEXEDDB (`LEET_RT_STUDIO_V3_DB`) & STORAGE KEYS
+    // 2. APPLICATION STATE
     // =========================================================================
-    const DB_NAME = 'LEET_RT_STUDIO_V3_DB';
-    const KEY_API = 'leet_rt_api_key';
-    const KEY_MODEL = 'leet_rt_model_pref';
-    const KEY_VERIFIED_MODEL = 'leet_rt_verified_model';
-    const KEY_SEND_SKETCH = 'leet_rt_send_sketch';
-    const KEY_META = 'leet_rt_v31_meta';
-
-    let dbPromise = null;
-    function getDb() {
-      if (!dbPromise) {
-        dbPromise = new Promise((resolve, reject) => {
-          const req = indexedDB.open(DB_NAME, 1);
-          req.onupgradeneeded = e => {
-            const db = e.target.result;
-            if (!db.objectStoreNames.contains('sessions')) db.createObjectStore('sessions', { keyPath: 'passageId' });
-            if (!db.objectStoreNames.contains('jsons')) db.createObjectStore('jsons', { keyPath: 'year' });
-            if (!db.objectStoreNames.contains('pdfs')) db.createObjectStore('pdfs', { keyPath: 'year' });
-          };
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error);
-        });
-      }
-      return dbPromise;
-    }
-
-    async function dbGet(store, key) {
-      const db = await getDb();
-      return new Promise((res, rej) => {
-        const tx = db.transaction(store, 'readonly');
-        const req = tx.objectStore(store).get(key);
-        req.onsuccess = () => res(req.result || null);
-        req.onerror = () => rej(req.error);
-      });
-    }
-    async function dbPut(store, val) {
-      const db = await getDb();
-      return new Promise((res, rej) => {
-        const tx = db.transaction(store, 'readwrite');
-        tx.objectStore(store).put(val);
-        tx.oncomplete = () => res();
-        tx.onerror = () => rej(tx.error);
-      });
-    }
-    async function dbDelete(store, key) {
-      const db = await getDb();
-      return new Promise((res, rej) => {
-        const tx = db.transaction(store, 'readwrite');
-        tx.objectStore(store).delete(key);
-        tx.oncomplete = () => res();
-        tx.onerror = () => rej(tx.error);
-      });
-    }
-    async function dbGetAll(store) {
-      const db = await getDb();
-      return new Promise((res, rej) => {
-        const tx = db.transaction(store, 'readonly');
-        const req = tx.objectStore(store).getAll();
-        req.onsuccess = () => res(req.result || []);
-        req.onerror = () => rej(req.error);
-      });
-    }
-
-    function sanitizeApiKey(raw) {
-      return String(raw || '').replace(/[\s\u200B-\u200D\uFEFF]/g, '').trim();
-    }
-    function getApiKey() {
-      return sanitizeApiKey(localStorage.getItem(KEY_API) || '');
-    }
-
-    function loadMeta() {
-      try { return JSON.parse(localStorage.getItem(KEY_META) || '{"lastYear":"2027","lastPassageId":"2027-01","index":{}}'); }
-      catch (e) { return { lastYear: '2027', lastPassageId: '2027-01', index: {} }; }
-    }
-    function saveMeta() {
-      try { localStorage.setItem(KEY_META, JSON.stringify(appMeta)); } catch (e) {}
-    }
-
-    // =========================================================================
-    // 3. STRICTLY ISOLATED PASSAGE STATE
-    // =========================================================================
-    let appMeta = loadMeta();
-    let yearDataCache = {}; // { year: [passages...] }
+    let appMeta = { lastYear: '2027', lastPassageId: '2027-01', index: {} };
+    let yearDataCache = {};
     let activeYear = '2027';
-    let activePassage = null; // full passage object
-    let leftMode = 'digital'; // 'digital' | 'pdf' | 'image'
-    let rightTab = 'mark';    // 'mark' | 'compare' | 'sheet' | 'direction'
+    let activePassage = null;
+    let leftMode = 'digital';
+    let rightTab = 'mark';
     let stageZoom = 1.0;
-    let xrayOn = false;
 
-    // Isolated Session State
-    let hlStrokes = [];
-    let inkStrokes = [];
-    let sketchStrokes = [];
-    let wordRoles = {}; // { "p_w": "criteria"|"axis1"|"axis2"|"axis3" }
-    let chips = { criteria: [], axis1: [], axis2: [], axis3: [] };
-    let memos = { criteria: '', axis1: '', axis2: '', axis3: '' };
-    let answers = {};      // { qNum: 1..5 }
-    let oxMarks = {};      // { qNum: { optIdx: 'O'|'X'|'△' } }
-    let confidences = {};  // { qNum: 'high'|'mid'|'low' }
-    let revisions = {};    // { qNum: count }
-    let revisionLog = [];  // [{ qNum, from, to, t }]
+    // Timer
     let elapsedSec = 0;
     let timerRunning = false;
     let timerInt = null;
-    let aiReport = null;   // STRICTLY null until analyzed for THIS passageId
-    let nextReviewAt = null;
-    let strokeUid = 1;
-    let saveTimer = null;
 
-    // PDF State
+    // Left Dual Canvas
+    let hlCanvas, hlCtx, inkCanvas, inkCtx;
+    let leftTool = 'criteria';
+    let penColor = '#0F172A';
+    let palmReject = false;
+    let hlStrokes = [];
+    let inkStrokes = [];
+    let curLStroke = null;
+    let isLDraw = false;
+    let isLErase = false;
+    let lPrev = null;
+    let lMid = null;
+    let strokeUid = 1;
+    let wordRoles = {};
+    let chips = { criteria: [], axis1: [], axis2: [], axis3: [] };
+    let memos = { criteria: '', axis1: '', axis2: '', axis3: '' };
+    let xrayOn = false;
+    let isReplaying = false;
+    let replayTimer = null;
+
+    // Right Sketchpad
+    let skCanvas, skCtx;
+    let skTool = 'pen';
+    let skColor = '#0F172A';
+    let sketchStrokes = [];
+    let curSStroke = null;
+    let isSDraw = false;
+    let isSErase = false;
+    let sPrev = null;
+    let sMid = null;
+    let skExpanded = false;
+
+    // Questions, Confidence, Revisions & AI Report
+    let answers = {};
+    let oxMarks = {};
+    let confidences = {};
+    let revisions = {};
+    let revisionLog = [];
+    let aiReport = null;
+    let nextReviewAt = null;
+    let lastErrorText = '';
+
+    // PDF & Library
     let pdfDoc = null;
     let pdfLoadedYear = null;
     let pdfPage = 1;
     let pdfTotal = 0;
     let isRenderingPdf = false;
-
-    // Left Canvas State
-    let hlCanvas, hlCtx, inkCanvas, inkCtx;
-    let leftTool = 'criteria';
-    let penColor = '#0F172A';
-    let palmReject = false;
-    let isLDraw = false, isLErase = false;
-    let curLStroke = null, lPrev = null, lMid = null;
-
-    // Sketchpad State
-    let skCanvas, skCtx;
-    let skTool = 'pen', skColor = '#0F172A';
-    let isSDraw = false, isSErase = false;
-    let curSStroke = null, sPrev = null, sMid = null;
-    let skExpanded = false;
-
-    // Replay State
-    let isReplaying = false, replayTimer = null;
-
-    // Library Modal State
     let libYear = '2027';
     let libFilter = 'all';
-
-    // Last Error Detail (for 1-tap copy)
-    let lastErrorText = '';
-
-    const ROLE_INFO = {
-      criteria: { label: '🎯 기준점', color: '#0D9488', chipCls: 'bg-teal-50 text-tealbrand border-teal-300' },
-      axis1:    { label: '🟥 1축',   color: '#DC2626', chipCls: 'bg-red-50 text-crimson border-red-300' },
-      axis2:    { label: '🟨 2축',   color: '#D97706', chipCls: 'bg-amber-50 text-amberaxis border-amber-300' },
-      axis3:    { label: '🟦 3축',   color: '#2563EB', chipCls: 'bg-blue-50 text-cobaltaxis border-blue-300' }
-    };
+    let saveTimer = null;
 
     // =========================================================================
-    // 4. INIT
+    // 3. TOAST & API KEY HELPERS
     // =========================================================================
-    window.addEventListener('DOMContentLoaded', async () => {
-      if (window.pdfjsLib) {
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-      }
-      initLeftCanvases();
-      initSketchCanvas();
-      setupDragAndDrop();
-      setupClipboardPaste();
-      setupAutoSaveLifecycle();
-      updateApiDot();
-      updateDueBadge();
-
-      const startYear = appMeta.lastYear || '2027';
-      const startId = appMeta.lastPassageId || '2027-01';
-      await loadPassageById(startYear, startId, true);
-    });
-
     function showToast(msg, type = 'info') {
       const box = document.getElementById('toastBox');
+      if (!box) return;
       const el = document.createElement('div');
-      const cls = type === 'error' ? 'bg-crimson text-white' : type === 'success' ? 'bg-tealbrand text-white' : 'bg-navy text-white';
-      el.className = `${cls} px-3.5 py-2 rounded-xl text-xs font-extrabold shadow-lg transition-opacity`;
+      const cls = type === 'error'
+        ? 'bg-crimson text-white'
+        : type === 'success'
+        ? 'bg-navy text-white border border-tealbrand'
+        : 'bg-white text-navy border border-slate-200';
+      el.className = `${cls} px-4 py-2.5 rounded-xl text-xs font-extrabold shadow-lg transition-opacity`;
       el.textContent = msg;
       box.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2600);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 2800);
+    }
+
+    function sanitizeApiKey(raw) {
+      return String(raw || '').replace(/[\s\u200B-\u200D\uFEFF\r\n]/g, '').trim();
+    }
+
+    function getApiKey() {
+      const v3 = sanitizeApiKey(localStorage.getItem(KEY_API) || '');
+      if (v3) return v3;
+      const legacy = sanitizeApiKey(localStorage.getItem('leet_rt_api_key_v6') || '');
+      if (legacy) {
+        localStorage.setItem(KEY_API, legacy);
+        return legacy;
+      }
+      return '';
     }
 
     function updateApiDot() {
       const dot = document.getElementById('apiDot');
       if (!dot) return;
-      const hasKey = Boolean(getApiKey());
-      dot.className = hasKey ? 'w-2 h-2 rounded-full bg-tealbrand' : 'w-2 h-2 rounded-full bg-crimson';
+      dot.className = getApiKey()
+        ? 'w-2 h-2 rounded-full bg-tealbrand'
+        : 'w-2 h-2 rounded-full bg-slate-300';
     }
 
     // =========================================================================
-    // 5. DYNAMIC 20-YEAR JSON / PDF LOADER
+    // 4. INDEXEDDB & AUTO-SAVE ENGINE (RESUME EXACTLY WHERE YOU LEFT OFF)
     // =========================================================================
-    function normalizePassages(year, raw) {
-      const arr = Array.isArray(raw) ? raw : (raw?.passages || []);
-      return arr.map((p, idx) => {
-        const qRange = p.qRange || p.q || `${idx * 3 + 1}~${idx * 3 + 3}`;
-        const id = p.id || `${year}-${String(idx + 1).padStart(2, '0')}`;
-        const qNums = p.qNums || p.qs || (p.questions ? p.questions.map(q => q.num) : [1, 2, 3]);
-        return {
-          id, year: String(year), qRange, qNums,
-          pages: p.pages || [1, 1],
-          field: p.field || p.cat || '언어이해',
-          title: p.title || `${year} [${qRange}] 지문`,
-          hasVisual: Boolean(p.hasVisual),
-          visualNote: p.visualNote || '',
-          paragraphs: p.paragraphs || [],
-          questions: p.questions || buildSkeletonQuestions(qNums)
+    function openDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open('leet_rt_studio_v3', 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('sessions')) db.createObjectStore('sessions', { keyPath: 'passageId' });
+          if (!db.objectStoreNames.contains('pdfs')) db.createObjectStore('pdfs', { keyPath: 'year' });
+          if (!db.objectStoreNames.contains('jsons')) db.createObjectStore('jsons', { keyPath: 'year' });
         };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
       });
     }
 
-    async function loadYearPassages(year) {
-      const y = String(year);
-      if (yearDataCache[y]) return yearDataCache[y];
-      const localRec = await dbGet('jsons', y);
-      if (localRec && localRec.passages?.length) {
-        yearDataCache[y] = normalizePassages(y, localRec.passages);
-        return yearDataCache[y];
-      }
+    async function dbGet(store, key) {
       try {
-        const res = await fetch(`./data/${y}.json`);
-        if (res.ok) {
-          const data = await res.json();
-          const list = normalizePassages(y, data);
-          if (list.length) {
-            yearDataCache[y] = list;
-            return list;
-          }
-        }
+        const db = await openDb();
+        return await new Promise((res, rej) => {
+          const tx = db.transaction(store, 'readonly');
+          const req = tx.objectStore(store).get(key);
+          req.onsuccess = () => res(req.result || null);
+          req.onerror = () => rej(req.error);
+        });
+      } catch (e) { return null; }
+    }
+
+    async function dbPut(store, val) {
+      try {
+        const db = await openDb();
+        return await new Promise((res, rej) => {
+          const tx = db.transaction(store, 'readwrite');
+          tx.objectStore(store).put(val);
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        });
       } catch (e) {}
-      if (y === '2027') {
-        yearDataCache['2027'] = [BUILTIN_2027_01];
-        return yearDataCache['2027'];
+    }
+
+    async function dbDelete(store, key) {
+      try {
+        const db = await openDb();
+        return await new Promise((res, rej) => {
+          const tx = db.transaction(store, 'readwrite');
+          tx.objectStore(store).delete(key);
+          tx.oncomplete = () => res();
+          tx.onerror = () => rej(tx.error);
+        });
+      } catch (e) {}
+    }
+
+    async function dbGetAll(store) {
+      try {
+        const db = await openDb();
+        return await new Promise((res, rej) => {
+          const tx = db.transaction(store, 'readonly');
+          const req = tx.objectStore(store).getAll();
+          req.onsuccess = () => res(req.result || []);
+          req.onerror = () => rej(req.error);
+        });
+      } catch (e) { return []; }
+    }
+
+    function loadAppMeta() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(KEY_META) || 'null');
+        if (raw && typeof raw === 'object') {
+          appMeta = {
+            lastYear: raw.lastYear || '2027',
+            lastPassageId: raw.lastPassageId || '2027-01',
+            index: raw.index || {}
+          };
+        }
+      } catch (e) {
+        appMeta = { lastYear: '2027', lastPassageId: '2027-01', index: {} };
       }
-      return [];
     }
 
-    function buildSkeletonQuestions(qNums) {
-      return (qNums || [1, 2, 3]).map(n => ({
-        num: n,
-        stem: `${n}번 문항 (좌측 PDF/이미지를 보며 답안·O/X·확신도를 체크하세요)`,
-        box: '',
-        options: ['①번 선지', '②번 선지', '③번 선지', '④번 선지', '⑤번 선지']
-      }));
-    }
-
-    // =========================================================================
-    // 6. STRICT PASSAGE ISOLATION & INDEXEDDB AUTO-SAVE / RESUME
-    // =========================================================================
-    function scheduleAutoSave() {
-      if (saveTimer) clearTimeout(saveTimer);
-      saveTimer = setTimeout(() => flushSessionNow(), 400);
+    function saveAppMeta() {
+      try { localStorage.setItem(KEY_META, JSON.stringify(appMeta)); } catch (e) {}
     }
 
     function computeParagraphStats() {
       const count = activePassage?.paragraphs?.length || 0;
       const perPara = Array.from({ length: count }, () => ({ criteria: 0, axis1: 0, axis2: 0, axis3: 0, total: 0 }));
       Object.entries(wordRoles).forEach(([wid, role]) => {
-        const pIdx = Number(wid.split('_')[0]);
-        if (perPara[pIdx] && perPara[pIdx][role] !== undefined) {
+        const pIdx = Number(String(wid).split('_')[0]);
+        if (pIdx >= 0 && pIdx < count && perPara[pIdx][role] !== undefined) {
           perPara[pIdx][role]++;
           perPara[pIdx].total++;
         }
       });
-      const half = Math.ceil(count / 2);
-      let early = 0, late = 0;
-      perPara.forEach((d, i) => { if (i < half) early += d.total; else late += d.total; });
-      return { count, perPara, lateGap: count >= 3 && early >= 4 && late === 0 };
+      let lateGap = false;
+      if (count >= 3) {
+        const mid = Math.ceil(count / 2);
+        const earlySum = perPara.slice(0, mid).reduce((a, b) => a + b.total, 0);
+        const lateSum = perPara.slice(mid).reduce((a, b) => a + b.total, 0);
+        lateGap = earlySum > 0 && lateSum === 0;
+      }
+      return { count, perPara, lateGap };
+    }
+
+    function setSaveBadge(state) {
+      const b = document.getElementById('autoSaveBadge');
+      if (!b) return;
+      if (state === 'saving') {
+        b.className = 'hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-bold text-amberaxis';
+        b.textContent = '💾 저장 중...';
+      } else if (state === 'saved') {
+        b.className = 'hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-[10px] font-bold text-tealbrand';
+        b.textContent = '💾 자동저장됨';
+      } else {
+        b.className = 'hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-500';
+        b.textContent = '💾 준비됨';
+      }
+    }
+
+    function scheduleAutoSave() {
+      setSaveBadge('saving');
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => { flushSessionNow(); }, 400);
     }
 
     async function flushSessionNow() {
-      if (!activePassage) return;
-      const hasWork = hlStrokes.length > 0 || inkStrokes.length > 0 || sketchStrokes.length > 0 ||
-                      Object.keys(answers).length > 0 || elapsedSec > 0 || Boolean(aiReport);
-      const status = aiReport ? 'analyzed' : (hasWork ? 'in_progress' : 'new');
-      const now = Date.now();
-      const stats = computeParagraphStats();
+      if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+      if (!activePassage?.id) return;
 
-      const record = {
+      const hasWork = hlStrokes.length > 0 || inkStrokes.length > 0 || sketchStrokes.length > 0 ||
+        Object.keys(answers).length > 0 || Object.keys(oxMarks).length > 0 ||
+        Object.values(memos).some(v => String(v || '').trim().length > 0) || elapsedSec > 0;
+      const status = aiReport ? 'analyzed' : (hasWork ? 'in_progress' : 'untouched');
+      const stats = computeParagraphStats();
+      const score = aiReport?.scores
+        ? Math.round((aiReport.scores.anchor + aiReport.scores.framework + aiReport.scores.option) / 3)
+        : null;
+
+      const snapshot = {
         passageId: activePassage.id,
         year: activePassage.year,
         qRange: activePassage.qRange,
         title: activePassage.title,
-        field: activePassage.field,
-        status, updatedAt: now,
-        elapsedSec, leftMode, pdfPage,
-        hlStrokes, inkStrokes, sketchStrokes,
-        wordRoles, chips, memos,
-        answers, oxMarks, confidences, revisions, revisionLog,
-        stats, aiReport, nextReviewAt
+        status,
+        elapsedSec,
+        hlStrokes,
+        inkStrokes,
+        sketchStrokes,
+        wordRoles,
+        chips,
+        memos,
+        answers,
+        oxMarks,
+        confidences,
+        revisions,
+        revisionLog,
+        aiReport,
+        nextReviewAt,
+        pdfPage,
+        stats,
+        updatedAt: Date.now()
       };
 
-      try {
-        await dbPut('sessions', record);
-        appMeta.lastYear = activePassage.year;
-        appMeta.lastPassageId = activePassage.id;
-        if (status !== 'new') {
-          const avg = aiReport?.scores
-            ? Math.round((aiReport.scores.anchor + aiReport.scores.framework + aiReport.scores.option) / 3)
-            : null;
-          appMeta.index[activePassage.id] = {
-            status, year: activePassage.year, qRange: activePassage.qRange, title: activePassage.title,
-            elapsedSec, score: avg, nextReviewAt, updatedAt: now
-          };
-        } else {
-          delete appMeta.index[activePassage.id];
-        }
-        saveMeta();
-        const d = new Date(now);
-        const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-        document.getElementById('autoSaveBadge').textContent = `💾 자동저장 ${hm}`;
-        updateDueBadge();
-      } catch (e) {}
+      await dbPut('sessions', snapshot);
+      if (status !== 'untouched') {
+        appMeta.index[activePassage.id] = {
+          year: activePassage.year,
+          qRange: activePassage.qRange,
+          title: activePassage.title,
+          status,
+          score,
+          elapsedSec,
+          nextReviewAt,
+          updatedAt: snapshot.updatedAt
+        };
+      } else {
+        delete appMeta.index[activePassage.id];
+      }
+      appMeta.lastYear = activePassage.year;
+      appMeta.lastPassageId = activePassage.id;
+      saveAppMeta();
+      updateDueBadge();
+      setSaveBadge('saved');
     }
 
-    function setupAutoSaveLifecycle() {
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSessionNow(); });
-      window.addEventListener('pagehide', () => flushSessionNow());
-      window.addEventListener('beforeunload', () => flushSessionNow());
+    // =========================================================================
+    // 5. PASSAGE DATA LOADER & STRICT STATE ISOLATION (NO CROSS-PASSAGE LEAK)
+    // =========================================================================
+    function normalizePassages(year, raw) {
+      const yStr = String(year || raw?.year || '2027');
+      const arr = Array.isArray(raw) ? raw : (Array.isArray(raw?.passages) ? raw.passages : []);
+      return arr.map((item, idx) => {
+        const qNums = Array.isArray(item.qNums) ? item.qNums
+          : Array.isArray(item.qs) ? item.qs
+          : (Array.isArray(item.questions) ? item.questions.map(q => q.num) : [1, 2, 3]);
+        const qRange = item.qRange || item.q || (qNums.length ? `${qNums[0]}~${qNums[qNums.length - 1]}` : `${idx + 1}`);
+        const pages = Array.isArray(item.pages) && item.pages.length >= 2
+          ? [item.pages[0], item.pages[item.pages.length - 1]]
+          : Array.isArray(item.pages) && item.pages.length === 1
+          ? [item.pages[0], item.pages[0]]
+          : [1, 1];
+        const questions = (item.questions || []).map((q, qi) => ({
+          num: Number(q.num ?? qNums[qi] ?? (qi + 1)),
+          stem: String(q.stem || ''),
+          box: String(q.box || ''),
+          options: Array.isArray(q.options) ? q.options : []
+        }));
+        return {
+          id: item.id || `${yStr}-${String(idx + 1).padStart(2, '0')}`,
+          index: item.index || (idx + 1),
+          year: yStr,
+          qRange,
+          qNums,
+          pages,
+          field: item.field || item.cat || '언어이해',
+          title: item.title || `${yStr}학년도 [${qRange}]`,
+          visualNote: item.visualNote || '',
+          paragraphs: Array.isArray(item.paragraphs) ? item.paragraphs : [],
+          questions
+        };
+      });
     }
 
-    async function loadPassageById(year, passageId, isStartup = false) {
-      // 1. Flush current passage state before switching
-      if (!isStartup && activePassage) {
-        if (saveTimer) clearTimeout(saveTimer);
-        await flushSessionNow();
+    async function loadYearPassages(year) {
+      const yStr = String(year || '2027');
+      if (yearDataCache[yStr]?.length) return yearDataCache[yStr];
+
+      const localRec = await dbGet('jsons', yStr);
+      if (localRec?.passages?.length) {
+        yearDataCache[yStr] = normalizePassages(yStr, localRec.passages);
+        return yearDataCache[yStr];
       }
 
-      // 2. Strictly reset ALL in-memory state
+      try {
+        const res = await fetch(`./data/${yStr}.json`);
+        if (res.ok) {
+          const list = normalizePassages(yStr, await res.json());
+          if (list.length) {
+            yearDataCache[yStr] = list;
+            return list;
+          }
+        }
+      } catch (e) {}
+
+      if (yStr === '2027') {
+        yearDataCache['2027'] = [BUILTIN_PASSAGE_2027_01];
+        return yearDataCache['2027'];
+      }
+      return [];
+    }
+
+    function resetInMemoryPassageState() {
       stopReplay();
       pauseTimer();
       hideAiBanner();
-      hlStrokes = []; inkStrokes = []; sketchStrokes = [];
+      elapsedSec = 0;
+      hlStrokes = [];
+      inkStrokes = [];
+      sketchStrokes = [];
       wordRoles = {};
       chips = { criteria: [], axis1: [], axis2: [], axis3: [] };
       memos = { criteria: '', axis1: '', axis2: '', axis3: '' };
-      answers = {}; oxMarks = {}; confidences = {}; revisions = {}; revisionLog = [];
-      elapsedSec = 0;
+      answers = {};
+      oxMarks = {};
+      confidences = {};
+      revisions = {};
+      revisionLog = [];
       aiReport = null;
       nextReviewAt = null;
       xrayOn = false;
-      updateXrayUI();
+      strokeUid = 1;
+    }
 
-      // 3. Load passage content
-      activeYear = String(year);
-      const list = await loadYearPassages(activeYear);
-      let found = list.find(p => p.id === passageId) || list[0];
-      if (!found) {
-        found = (activeYear === '2027') ? BUILTIN_2027_01 : {
-          id: passageId || `${activeYear}-01`, year: activeYear, qRange: '1~3', qNums: [1, 2, 3],
-          pages: [1, 2], field: '언어이해', title: `${activeYear}학년도 지문 (PDF 모드)`,
-          hasVisual: false, visualNote: '', paragraphs: [], questions: buildSkeletonQuestions([1, 2, 3])
+    async function loadPassageById(year, passageId) {
+      if (activePassage?.id) await flushSessionNow();
+
+      const yStr = String(year || '2027');
+      const list = await loadYearPassages(yStr);
+      let target = list.find(p => p.id === passageId) || list[0];
+
+      if (!target) {
+        target = {
+          id: passageId || `${yStr}-01`,
+          year: yStr,
+          qRange: '1~3',
+          qNums: [1, 2, 3],
+          pages: [1, 1],
+          field: 'PDF 모드',
+          title: `${yStr === '2009_pre' ? '2009 예비시험' : yStr + '학년도'} 시험지`,
+          visualNote: '',
+          paragraphs: [],
+          questions: [1, 2, 3].map(n => ({
+            num: n,
+            stem: `${n}번 문항 (좌측 PDF 시험지를 보며 정답과 O/X를 체크하세요)`,
+            box: '',
+            options: ['①번 선지', '②번 선지', '③번 선지', '④번 선지', '⑤번 선지']
+          }))
         };
       }
-      activePassage = found;
-      appMeta.lastYear = activePassage.year;
-      appMeta.lastPassageId = activePassage.id;
-      saveMeta();
 
-      // 4. Load ONLY this passageId's saved record from IndexedDB
-      const saved = await dbGet('sessions', activePassage.id);
-      let restored = false;
-      if (saved && saved.status !== 'new') {
-        hlStrokes = saved.hlStrokes || [];
-        inkStrokes = saved.inkStrokes || [];
-        sketchStrokes = saved.sketchStrokes || [];
+      activeYear = yStr;
+      activePassage = target;
+      resetInMemoryPassageState();
+      pdfPage = target.pages?.[0] || 1;
+
+      const saved = await dbGet('sessions', target.id);
+      if (saved) {
+        elapsedSec = Number(saved.elapsedSec || 0);
+        hlStrokes = Array.isArray(saved.hlStrokes) ? saved.hlStrokes : [];
+        inkStrokes = Array.isArray(saved.inkStrokes) ? saved.inkStrokes : [];
+        sketchStrokes = Array.isArray(saved.sketchStrokes) ? saved.sketchStrokes : [];
         wordRoles = saved.wordRoles || {};
         chips = saved.chips || { criteria: [], axis1: [], axis2: [], axis3: [] };
         memos = saved.memos || { criteria: '', axis1: '', axis2: '', axis3: '' };
@@ -1071,21 +1138,14 @@
         oxMarks = saved.oxMarks || {};
         confidences = saved.confidences || {};
         revisions = saved.revisions || {};
-        revisionLog = saved.revisionLog || [];
-        elapsedSec = saved.elapsedSec || 0;
+        revisionLog = Array.isArray(saved.revisionLog) ? saved.revisionLog : [];
         aiReport = saved.aiReport || null;
         nextReviewAt = saved.nextReviewAt || null;
-        leftMode = saved.leftMode || (activePassage.paragraphs.length ? 'digital' : 'pdf');
-        pdfPage = saved.pdfPage || activePassage.pages[0] || 1;
-        strokeUid = Math.max(1, ...hlStrokes.map(s => s.id || 0), ...inkStrokes.map(s => s.id || 0)) + 1;
-        restored = true;
-      } else {
-        leftMode = activePassage.paragraphs.length ? 'digital' : 'pdf';
-        pdfPage = activePassage.pages[0] || 1;
+        if (saved.pdfPage) pdfPage = saved.pdfPage;
+        const maxId = [...hlStrokes, ...inkStrokes].reduce((m, s) => Math.max(m, s.id || 0), 0);
+        strokeUid = maxId + 1;
       }
 
-      // 5. Render everything cleanly
-      updateTimerText();
       renderDigitalPassage();
       applyWordRoles();
       renderChips();
@@ -1093,35 +1153,167 @@
       renderRadar();
       renderQuestions();
       renderAiResultTabs();
-      setLeftMode(leftMode);
-      switchRightTab(aiReport ? 'compare' : 'mark');
-      setTimeout(() => { resizeLeftCanvases(); resizeSketchCanvas(); }, 80);
+      updateTimerText();
+      updateXrayUI();
+      switchRightTab('mark');
 
-      if (restored) {
-        showToast(isStartup ? '이전 풀이 상태를 자동 복원했습니다.' : `${activePassage.year} [${activePassage.qRange}] 이어풀기 복원`, 'success');
+      if (target.paragraphs.length > 0) {
+        setLeftMode('digital');
+      } else {
+        setLeftMode('pdf');
       }
+
+      setTimeout(() => {
+        applyZoomLayout();
+        resizeSketchCanvas();
+      }, 60);
+
+      appMeta.lastYear = yStr;
+      appMeta.lastPassageId = target.id;
+      saveAppMeta();
+      setSaveBadge(saved ? 'saved' : 'ready');
     }
 
     function openResetConfirmModal() {
       if (!activePassage) return;
       document.getElementById('resetConfirmDesc').textContent =
-        `[${activePassage.year} ${activePassage.qRange}번 · ${activePassage.title}]의 형광펜, 손글씨, 답안, AI 분석 결과만 초기화됩니다.`;
+        `[${activePassage.year} ${activePassage.qRange}] "${activePassage.title}" 지문의 필기·손글씨·답안·AI 분석 결과만 초기화합니다. 다른 지문 기록은 안전하게 유지됩니다.`;
       document.getElementById('resetConfirmModal').classList.remove('hidden');
     }
+
     async function confirmResetPassage() {
-      closeModal('resetConfirmModal');
       if (!activePassage) return;
       await dbDelete('sessions', activePassage.id);
       delete appMeta.index[activePassage.id];
-      saveMeta();
-      await loadPassageById(activePassage.year, activePassage.id, true);
-      showToast('현재 지문을 새로 초기화했습니다.');
+      saveAppMeta();
+      resetInMemoryPassageState();
+      applyWordRoles();
+      renderChips();
+      renderMemoInputs();
+      renderRadar();
+      renderQuestions();
+      renderAiResultTabs();
+      updateTimerText();
+      updateXrayUI();
+      redrawLeftCanvases();
+      redrawSketch();
+      updateDueBadge();
+      setSaveBadge('ready');
+      closeModal('resetConfirmModal');
+      showToast('현재 지문을 깨끗하게 초기화했습니다.', 'success');
     }
 
     // =========================================================================
-    // 7. BULLETPROOF GEMINI API ENGINE (SETTINGS TEST + AUTO FALLBACK + REPAIR)
+    // 6. BOOTSTRAP & LIFECYCLE AUTO-SAVE
     // =========================================================================
-    const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.0-flash-lite'];
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        if (window.pdfjsLib) {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+        loadAppMeta();
+        updateApiDot();
+        updateDueBadge();
+        initLeftCanvases();
+        initSketchCanvas();
+        setupClipboardPaste();
+        setupDragAndDrop();
+        await loadPassageById(appMeta.lastYear || '2027', appMeta.lastPassageId || '2027-01');
+      } catch (err) {
+        console.error('Studio init error:', err);
+        showToast('초기화 중 오류가 발생했습니다: ' + err.message, 'error');
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flushSessionNow();
+    });
+    window.addEventListener('pagehide', () => { flushSessionNow(); });
+
+    // =========================================================================
+    // 7. BULLETPROOF GEMINI API ENGINE (DEC 2026 MODELS + LIVE DISCOVERY)
+    // =========================================================================
+    const PRIORITY_MODELS_2026 = [
+      'gemini-3.5-flash-lite',
+      'gemini-4-hydrogen',
+      'gemini-3.8-flash',
+      'gemini-3.5-flash',
+      'gemini-3.1-flash-lite',
+      'gemini-3.6-flash',
+      'gemini-3-flash-preview'
+    ];
+
+    const EXCLUDED_MODEL_TOKENS = [
+      'embedding', 'aqa', 'imagen', 'veo', 'tts', 'live', 'transcribe',
+      'image', 'nano-banana', 'omni', 'robotics', 'vision-001',
+      '1.0', '1.5', '2.0', '2.5-flash-preview'
+    ];
+
+    let liveDiscoveredModels = [];
+
+    function extractVersionScore(name) {
+      const m = String(name || '').match(/gemini-(\d+(?:\.\d+)?)/i);
+      return m ? parseFloat(m[1]) : 0;
+    }
+
+    function syncModelDropdownWithLive(liveModels) {
+      const sel = document.getElementById('modelSelect');
+      if (!sel || !liveModels.length) return;
+      const existing = new Set(Array.from(sel.options).map(o => o.value));
+      liveModels.forEach(m => {
+        if (!existing.has(m)) {
+          const opt = document.createElement('option');
+          opt.value = m;
+          opt.textContent = `${m} (실시간 감지됨)`;
+          sel.appendChild(opt);
+          existing.add(m);
+        }
+      });
+    }
+
+    async function discoverLiveModels(apiKey) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}&pageSize=100`;
+      const res = await fetch(url);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const errMsg = data?.error?.message || res.statusText || `HTTP ${res.status}`;
+        const err = new Error(errMsg);
+        err.status = res.status;
+        throw err;
+      }
+
+      const rawLive = (data.models || [])
+        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+        .map(m => String(m.name || '').replace(/^models\//, ''))
+        .filter(name => {
+          const lower = name.toLowerCase();
+          if (!lower.startsWith('gemini-')) return false;
+          return !EXCLUDED_MODEL_TOKENS.some(tok => lower.includes(tok));
+        });
+
+      const liveSet = new Set(rawLive);
+      const prioritized = [];
+
+      // 1) Known active December 2026 models that are confirmed live
+      PRIORITY_MODELS_2026.forEach(m => {
+        if (liveSet.has(m) && !prioritized.includes(m)) prioritized.push(m);
+      });
+
+      // 2) Remaining live gemini-* models sorted newest version first
+      const remainingLive = rawLive
+        .filter(m => !prioritized.includes(m))
+        .sort((a, b) => extractVersionScore(b) - extractVersionScore(a));
+      prioritized.push(...remainingLive);
+
+      // 3) Fallback known December 2026 models if not already included
+      PRIORITY_MODELS_2026.forEach(m => {
+        if (!prioritized.includes(m)) prioritized.push(m);
+      });
+
+      liveDiscoveredModels = rawLive;
+      syncModelDropdownWithLive(rawLive);
+      return { queue: prioritized, liveCount: rawLive.length, liveModels: rawLive };
+    }
 
     function diagnoseHttpError(status, rawMsg) {
       const lower = String(rawMsg || '').toLowerCase();
@@ -1132,10 +1324,13 @@
         return '🚫 API 권한 거부(403). 해당 프로젝트에서 Generative Language API가 비활성화되었거나 리퍼러/IP 제한이 걸려 있습니다.';
       }
       if (status === 404) {
-        return '❓ 모델을 찾을 수 없습니다(404). 자동 폴백 모드나 다른 Flash 모델을 선택해 주세요.';
+        return '❓ 모델을 찾을 수 없습니다(404). 자동 최적 모델 모드로 설정 후 연결 테스트를 실행해 주세요.';
       }
       if (status === 429) {
-        return '⏳ 무료 할당량 또는 분당 요청 한도 초과(429). 잠시(30~60초) 후 다시 시도하거나 lite 모델로 전환해 주세요.';
+        return '⏳ 무료 할당량 또는 분당 요청 한도 초과(429). 잠시(30~60초) 후 다시 시도하거나 3.5 Flash-Lite / 4 Hydrogen 모델로 전환해 주세요.';
+      }
+      if (status === 503) {
+        return '🔧 구글 서버 일시 과부하(503). 다음 모델로 자동 전환합니다.';
       }
       if (status === 413) {
         return '📦 요청 데이터 크기 초과(413). 텍스트 전용으로 자동 재시도합니다.';
@@ -1148,7 +1343,11 @@
 
     function openSettingsModal() {
       document.getElementById('apiKeyInput').value = getApiKey();
-      document.getElementById('modelSelect').value = localStorage.getItem(KEY_MODEL) || 'auto';
+      const savedModel = localStorage.getItem(KEY_MODEL) || 'auto';
+      const sel = document.getElementById('modelSelect');
+      if (liveDiscoveredModels.length) syncModelDropdownWithLive(liveDiscoveredModels);
+      const validValues = new Set(Array.from(sel.options).map(o => o.value));
+      sel.value = validValues.has(savedModel) ? savedModel : 'auto';
       const sendSk = localStorage.getItem(KEY_SEND_SKETCH);
       document.getElementById('sendSketchCheck').checked = sendSk === null ? true : sendSk === 'true';
       document.getElementById('connTestResult').classList.add('hidden');
@@ -1188,69 +1387,84 @@
       updateApiDot();
 
       btn.disabled = true;
-      btn.textContent = '⏳ 1/2 단계: 키 및 사용 가능 모델 조회 중...';
+      btn.textContent = '⏳ 1/2 단계: 실시간 사용 가능 모델 감지 중...';
       box.className = 'rounded-xl border border-slate-200 bg-slate-50 text-slate-700 p-3 text-[11px] font-semibold';
-      box.textContent = 'Google Gemini 서버에 연결 중입니다...';
+      box.textContent = 'Google Gemini 서버에서 활성 모델 목록을 조회 중입니다...';
       box.classList.remove('hidden');
 
+      const tried = [];
       try {
-        // Step 1: GET /v1beta/models
-        const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
-        const listData = await listRes.json().catch(() => ({}));
-        if (!listRes.ok) {
-          const rawErr = listData?.error?.message || listRes.statusText;
-          box.className = 'rounded-xl border border-red-200 bg-red-50 text-crimson p-3 text-[11px] font-bold whitespace-pre-wrap';
-          box.textContent = `${diagnoseHttpError(listRes.status, rawErr)}\n[원본 메시지] HTTP ${listRes.status}: ${rawErr}`;
-          return;
-        }
-
-        const enabledModels = (listData.models || [])
-          .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
-          .map(m => String(m.name || '').replace('models/', ''));
-
+        const disc = await discoverLiveModels(key);
         const pref = document.getElementById('modelSelect').value;
-        let testModel = pref !== 'auto' ? pref : (FALLBACK_MODELS.find(m => enabledModels.includes(m)) || 'gemini-2.5-flash');
+        const candidates = pref !== 'auto'
+          ? [pref, ...disc.queue.filter(m => m !== pref)]
+          : disc.queue;
 
-        // Step 2: Tiny POST ping
-        btn.textContent = `⏳ 2/2 단계: ${testModel} 응답 테스트 중...`;
-        const pingUrl = `https://generativelanguage.googleapis.com/v1beta/models/${testModel}:generateContent?key=${encodeURIComponent(key)}`;
-        const pingRes = await fetch(pingUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: 'hi' }] }],
-            generationConfig: { maxOutputTokens: 16 }
-          })
-        });
-        const pingData = await pingRes.json().catch(() => ({}));
-        if (!pingRes.ok) {
-          const rawErr = pingData?.error?.message || pingRes.statusText;
-          box.className = 'rounded-xl border border-red-200 bg-red-50 text-crimson p-3 text-[11px] font-bold whitespace-pre-wrap';
-          box.textContent = `${diagnoseHttpError(pingRes.status, rawErr)}\n[테스트 모델] ${testModel}\n[원본 메시지] HTTP ${pingRes.status}: ${rawErr}`;
-          return;
+        let activeModel = null;
+        let lastStatus = 0;
+        let lastErr = '';
+
+        for (const m of candidates.slice(0, 5)) {
+          btn.textContent = `⏳ 2/2 단계: ${m} 응답 테스트 중...`;
+          const pingUrl = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`;
+          const pingRes = await fetch(pingUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: 'OK' }] }],
+              generationConfig: { maxOutputTokens: 16 }
+            })
+          });
+          const pingData = await pingRes.json().catch(() => ({}));
+          tried.push(`${m}(HTTP ${pingRes.status})`);
+          if (pingRes.ok) {
+            activeModel = m;
+            break;
+          }
+          lastStatus = pingRes.status;
+          lastErr = pingData?.error?.message || pingRes.statusText;
+          if (pingRes.status === 401 || pingRes.status === 403 || (pingRes.status === 400 && String(lastErr).toLowerCase().includes('api_key'))) {
+            break;
+          }
         }
 
-        localStorage.setItem(KEY_VERIFIED_MODEL, testModel);
-        box.className = 'rounded-xl border border-teal-300 bg-teal-50 text-tealbrand p-3 text-[11px] font-extrabold whitespace-pre-wrap';
-        box.textContent = `✅ 연결 성공! 사용 모델: ${testModel}\n(활성화된 Flash 모델: ${enabledModels.filter(m => m.includes('flash')).slice(0, 5).join(', ') || testModel})`;
+        if (activeModel) {
+          localStorage.setItem(KEY_VERIFIED_MODEL, activeModel);
+          box.className = 'rounded-xl border border-teal-300 bg-teal-50 text-tealbrand p-3 text-[11px] font-extrabold whitespace-pre-wrap';
+          box.textContent = `✅ 연결 성공! 사용 가능 모델 ${disc.liveCount}개 감지 (활성 모델: ${activeModel})\n감지 목록: ${disc.liveModels.slice(0, 6).join(', ')}`;
+        } else {
+          box.className = 'rounded-xl border border-red-200 bg-red-50 text-crimson p-3 text-[11px] font-bold whitespace-pre-wrap';
+          box.textContent = `${diagnoseHttpError(lastStatus, lastErr)}\n[시도 모델] ${tried.join(' → ')}\n[원본 메시지] HTTP ${lastStatus}: ${lastErr}`;
+        }
       } catch (err) {
+        const st = err.status || 0;
         box.className = 'rounded-xl border border-red-200 bg-red-50 text-crimson p-3 text-[11px] font-bold whitespace-pre-wrap';
-        box.textContent = `${diagnoseHttpError(0, err.message)}\n[원본 오류] ${err.message}`;
+        box.textContent = `${diagnoseHttpError(st, err.message)}\n[원본 오류] ${err.message}`;
       } finally {
         btn.disabled = false;
         btn.textContent = '🔌 API 연결 테스트 (키 검증 + 실제 핑 테스트)';
       }
     }
 
-    function getModelQueue() {
+    async function buildPrioritizedModelQueue(apiKey) {
       const pref = localStorage.getItem(KEY_MODEL) || 'auto';
-      if (pref !== 'auto') return [pref];
       const verified = localStorage.getItem(KEY_VERIFIED_MODEL);
-      const q = [...FALLBACK_MODELS];
-      if (verified && q.includes(verified)) {
-        return [verified, ...q.filter(m => m !== verified)];
+      let baseQueue = [...PRIORITY_MODELS_2026];
+
+      try {
+        const disc = await discoverLiveModels(apiKey);
+        if (disc.queue.length) baseQueue = disc.queue;
+      } catch (e) {
+        // Discovery failed (e.g., network hiccup) -> proceed with known 2026 priority list
       }
-      return q;
+
+      if (verified && baseQueue.includes(verified)) {
+        baseQueue = [verified, ...baseQueue.filter(m => m !== verified)];
+      }
+      if (pref !== 'auto') {
+        baseQueue = [pref, ...baseQueue.filter(m => m !== pref)];
+      }
+      return baseQueue;
     }
 
     function getCompressedSketchJpeg() {
@@ -1385,22 +1599,23 @@ ${pText}
 ${qText}`;
     }
 
-    async function callSingleModelAttempt(model, apiKey, promptText, sketchB64, opts = { useThinking: true, useJsonMime: true }) {
+    async function callSingleModelAttempt(model, apiKey, promptText, sketchB64, opts = { useJsonMime: true }) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const parts = [{ text: promptText }];
       if (sketchB64) {
         parts.push({ inlineData: { mimeType: 'image/jpeg', data: sketchB64 } });
       }
-      const genCfg = { temperature: 0.2, maxOutputTokens: 8192 };
+      // Gemini 3.5 / 3.8 / 4 safe generationConfig (NO thinkingConfig, NO temperature/topK/topP/penalties)
+      const genCfg = { maxOutputTokens: 8192 };
       if (opts.useJsonMime) genCfg.responseMimeType = 'application/json';
-      if (opts.useThinking && model.startsWith('gemini-2.5')) {
-        genCfg.thinkingConfig = { thinkingBudget: 0 };
-      }
 
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: genCfg })
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts }],
+          generationConfig: genCfg
+        })
       });
       const data = await res.json().catch(() => ({}));
       return { ok: res.ok, status: res.status, data };
@@ -1422,43 +1637,41 @@ ${qText}`;
 
       const promptText = buildStructuredPrompt(false);
       let sketchB64 = getCompressedSketchJpeg();
-      const queue = getModelQueue();
       const triedLog = [];
       let finalResult = null;
+      let usedModelName = '';
       let lastStatus = 0;
       let lastMsg = '';
 
       try {
+        showAiBanner(`<div class="font-extrabold">🔍 사용 가능한 최신 Gemini 모델 실시간 감지 중...</div>`, 'loading');
+        const queue = await buildPrioritizedModelQueue(apiKey);
+
         for (let mIdx = 0; mIdx < queue.length; mIdx++) {
           const model = queue[mIdx];
           showAiBanner(`<div class="font-extrabold">⏳ ${esc(model)} 모델로 정밀 분석 중...</div><div class="text-[11px] opacity-80">응답을 기다리고 있습니다. (최대 15~25초 소요)</div>`, 'loading');
 
-          let opts = { useThinking: true, useJsonMime: true };
+          let opts = { useJsonMime: true };
           let useImg = Boolean(sketchB64);
           let attempt = await callSingleModelAttempt(model, apiKey, promptText, useImg ? sketchB64 : null, opts);
           triedLog.push(`${model}(HTTP ${attempt.status})`);
 
-          // Retry 1: If 400 mentions thinkingConfig or responseMimeType
-          if (!attempt.ok && attempt.status === 400) {
-            const em = String(attempt.data?.error?.message || '').toLowerCase();
-            if (em.includes('thinking') || em.includes('budget')) {
-              opts.useThinking = false;
-              attempt = await callSingleModelAttempt(model, apiKey, promptText, useImg ? sketchB64 : null, opts);
-              triedLog.push(`${model}[no-thinking](HTTP ${attempt.status})`);
-            }
-            if (!attempt.ok && attempt.status === 400 && String(attempt.data?.error?.message || '').toLowerCase().includes('mime')) {
-              opts.useJsonMime = false;
-              attempt = await callSingleModelAttempt(model, apiKey, promptText, useImg ? sketchB64 : null, opts);
-              triedLog.push(`${model}[no-mime](HTTP ${attempt.status})`);
-            }
-          }
-
-          // Retry 2: If multimodal fails with 400 or 413, retry text-only
+          // Retry 1: If 400 or 413 with inline image, retry cleanly text-only
           if (!attempt.ok && (attempt.status === 400 || attempt.status === 413) && useImg) {
             useImg = false;
             showAiBanner(`<div class="font-extrabold">⏳ 이미지 제외 후 텍스트 전용으로 재시도 중 (${esc(model)})...</div>`, 'loading');
             attempt = await callSingleModelAttempt(model, apiKey, promptText, null, opts);
             triedLog.push(`${model}[text-only](HTTP ${attempt.status})`);
+          }
+
+          // Retry 2: If 400 with responseMimeType, retry cleanly without responseMimeType
+          if (!attempt.ok && attempt.status === 400 && opts.useJsonMime) {
+            const em = String(attempt.data?.error?.message || '').toLowerCase();
+            if (!em.includes('api_key') && !em.includes('api key')) {
+              opts.useJsonMime = false;
+              attempt = await callSingleModelAttempt(model, apiKey, promptText, null, opts);
+              triedLog.push(`${model}[no-mime](HTTP ${attempt.status})`);
+            }
           }
 
           if (attempt.ok) {
@@ -1475,6 +1688,7 @@ ${qText}`;
               continue;
             }
             finalResult = parsed;
+            usedModelName = model;
             localStorage.setItem(KEY_VERIFIED_MODEL, model);
             break;
           }
@@ -1487,19 +1701,21 @@ ${qText}`;
             break;
           }
 
-          // 404 or 429 -> fallback to next model
-          if ((attempt.status === 404 || attempt.status === 429) && mIdx < queue.length - 1) {
+          // 404, 429, or 503 -> automatically move to next model in queue
+          if ((attempt.status === 404 || attempt.status === 429 || attempt.status === 503) && mIdx < queue.length - 1) {
             const nextM = queue[mIdx + 1];
-            showAiBanner(`<div class="font-extrabold">🔄 ${esc(model)} (${attempt.status === 429 ? '한도 초과' : '미지원'}) → ${esc(nextM)}로 자동 전환 중...</div>`, 'loading');
-            await new Promise(r => setTimeout(r, 600));
+            const reasonTxt = attempt.status === 429 ? '한도 초과' : attempt.status === 503 ? '일시 과부하' : '미지원';
+            showAiBanner(`<div class="font-extrabold">🔄 ${esc(model)} (${reasonTxt}) → ${esc(nextM)}로 자동 전환 중...</div>`, 'loading');
+            await new Promise(r => setTimeout(r, 500));
             continue;
           }
         }
 
         if (finalResult) {
+          finalResult._usedModel = usedModelName;
           applyAiReport(finalResult);
           hideAiBanner();
-          showToast('AI RT독해 정밀 분석이 완료되었습니다!', 'success');
+          showToast(`⚡ ${usedModelName} 분석 완료!`, 'success');
         } else {
           const diag = diagnoseHttpError(lastStatus, lastMsg);
           lastErrorText = `[LEET 스튜디오 AI 분석 오류]\nHTTP 상태: ${lastStatus}\n시도 모델: ${triedLog.join(' → ')}\n오류 메시지: ${lastMsg}\n진단: ${diag}`;
@@ -2187,8 +2403,11 @@ ${qText}`;
 
       cPane.innerHTML = `
         <div class="bg-gradient-to-r from-navy to-tealbrand text-white rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold">${esc(activePassage.year)} [${esc(activePassage.qRange)}] RT독해 진단</span>
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-extrabold">${esc(activePassage.year)} [${esc(activePassage.qRange)}] RT독해 진단</span>
+              ${r._usedModel ? `<span class="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-extrabold">⚡ ${esc(r._usedModel)}</span>` : ''}
+            </div>
             <span class="px-2.5 py-0.5 rounded-full bg-crimson text-white text-xs font-extrabold">등급 ${esc(r.grade)}</span>
           </div>
           <p class="text-xs leading-relaxed text-white/95">${esc(r.overallDiagnosis)}</p>
