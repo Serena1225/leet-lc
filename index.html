@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v3.7.1</title>
+  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v3.8</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -43,10 +43,16 @@
       margin: 0;
       padding: 0;
       height: 100%;
+      height: 100dvh;
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
       background-color: #f4f6f8;
       color: #0f172a;
       overflow: hidden;
+    }
+    .smooth-scroll {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      touch-action: pan-y;
     }
 
     /* Custom Scrollbars */
@@ -57,10 +63,31 @@
 
     /* Highlight Marks */
     .rt-mark {
-      border-radius: 4px;
-      padding: 1px 2px;
+      border-radius: 3px;
+      padding: 1px 0;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
       cursor: pointer;
       transition: opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+    #passageParagraphs {
+      -webkit-user-select: text;
+      user-select: text;
+      cursor: text;
+    }
+    #passageParagraphs.hl-swipe-cursor {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24'%3E%3Cpath fill='%230d9488' d='M18.5 2.5l3 3-11 11-4.5 1.5 1.5-4.5z'/%3E%3C/svg%3E") 2 20, text;
+    }
+    #hlPreviewLayer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+    }
+    .hl-preview-rect {
+      position: absolute;
+      border-radius: 3px;
+      pointer-events: none;
     }
     .rt-mark:hover { box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.28); }
     .rt-mark-criteria { background-color: #ccfbf1; border-bottom: 2px solid #0d9488; color: #134e4a; font-weight: 600; }
@@ -126,36 +153,29 @@
       font-weight: 700;
     }
 
-    /* Pen Canvas Layering */
-    #penCanvas {
+    /* Dual-Layer GoodNotes Ink Canvases */
+    .ink-base-canvas, .ink-live-canvas {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: 20;
       pointer-events: none;
       touch-action: auto;
     }
-    #penCanvas.drawing-active {
-      pointer-events: auto;
-      cursor: crosshair;
-      touch-action: none;
-    }
+    #penCanvas { z-index: 20; }
+    #penLiveCanvas { z-index: 21; }
+    #photoDrawCanvas { z-index: 15; }
+    #photoLiveCanvas { z-index: 16; }
+    #noteCanvas { z-index: 10; }
+    #noteLiveCanvas { z-index: 11; }
 
-    /* Photo Markup Canvas */
-    #photoDrawCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 15;
-      pointer-events: none;
-      touch-action: auto;
-    }
-    #photoDrawCanvas.drawing-active {
+    .ink-live-canvas.drawing-active {
       pointer-events: auto;
       cursor: crosshair;
       touch-action: none;
+    }
+    .ink-live-canvas.drawing-active.stylus-scroll {
+      touch-action: pan-y pinch-zoom;
     }
 
     /* iPad Paste Catcher */
@@ -222,7 +242,7 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 select-none md:select-auto">
+<body class="bg-slate-100 text-slate-900">
 
   <!-- ==================== 1. AUTH GATE (LOCK SCREEN) ==================== -->
   <div id="authGate" class="fixed inset-0 z-[100] flex items-center justify-center bg-gradient-to-br from-slate-900 via-brand-900 to-slate-900 p-4">
@@ -232,7 +252,7 @@
           <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg tracking-tight">RT</div>
           <div>
             <h1 class="text-lg font-extrabold tracking-tight">LEET RT독해 AI 코칭 스튜디오</h1>
-            <p class="text-xs text-teal-100/90 mt-0.5">회원 전용 학습 공간 · v3.7.1</p>
+            <p class="text-xs text-teal-100/90 mt-0.5">회원 전용 학습 공간 · v3.8</p>
           </div>
         </div>
       </div>
@@ -267,7 +287,7 @@
   </div>
 
   <!-- ==================== 2. MAIN APP SHELL ==================== -->
-  <div id="appShell" class="hidden h-screen flex flex-col overflow-hidden">
+  <div id="appShell" class="hidden fixed inset-0 flex flex-col overflow-hidden" style="height: 100dvh;">
 
     <!-- Top Header -->
     <header class="shrink-0 bg-white border-b border-slate-200 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 z-30 shadow-xs">
@@ -276,14 +296,21 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-extrabold text-sm text-slate-900 tracking-tight">LEET RT독해</span>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v3.7.1</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v3.8</span>
             <span id="saveIndicator" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full hidden sm:inline-flex items-center gap-1">💾 자동저장됨</span>
           </div>
-          <p id="headerPassageTitle" class="text-xs text-slate-500 truncate max-w-[230px] sm:max-w-md">2024학년도 [16~18] 시적 진실</p>
+          <p id="headerPassageTitle" class="text-xs text-slate-500 truncate max-w-[200px] sm:max-w-md">2024학년도 [16~18] 시적 진실</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 flex-wrap">
+        <!-- Layout Focus Switcher (Great for iPad Portrait/Split) -->
+        <div class="inline-flex bg-slate-100 border border-slate-200 rounded-xl p-0.5 text-[11px] font-bold">
+          <button type="button" data-layout="split" class="layout-btn px-2 py-1 rounded-lg bg-white text-brand-800 shadow-2xs">⚖️ 분할</button>
+          <button type="button" data-layout="left" class="layout-btn px-2 py-1 rounded-lg text-slate-600 hover:bg-white/70">📄 지문</button>
+          <button type="button" data-layout="right" class="layout-btn px-2 py-1 rounded-lg text-slate-600 hover:bg-white/70">📝 문제</button>
+        </div>
+
         <!-- Timer -->
         <div class="flex items-center gap-1 bg-slate-100 border border-slate-200 rounded-xl px-2 py-1 text-xs font-mono font-bold text-slate-700">
           <span id="timerDisplay">00:00</span>
@@ -297,8 +324,9 @@
         <button id="openPdfModalHeaderBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
           📄 PDF 저장
         </button>
-        <button id="openSettingsBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-          ⚙️ 설정
+        <button id="openSettingsBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1">
+          <span>⚙️ 설정</span>
+          <span id="apiReadyDot" class="hidden w-2 h-2 rounded-full bg-emerald-500" title="Gemini API 키 저장됨"></span>
         </button>
         <div class="hidden md:flex items-center gap-1.5 pl-1 border-l border-slate-200">
           <span id="userBadge" class="text-xs font-bold text-slate-600">👤 회원</span>
@@ -310,10 +338,10 @@
     </header>
 
     <!-- Main Split Layout -->
-    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+    <main class="flex-1 flex flex-col md:flex-row overflow-hidden min-h-0">
 
       <!-- ==================== LEFT PANE: PASSAGE / PDF / PHOTO ==================== -->
-      <section class="flex-1 lg:w-[57%] flex flex-col border-b lg:border-b-0 lg:border-r border-slate-200 bg-slate-50 min-h-0">
+      <section id="leftPane" class="flex-1 md:w-[56%] flex flex-col border-b md:border-b-0 md:border-r border-slate-200 bg-slate-50 min-h-0 overflow-hidden">
 
         <!-- Left Mode & Tool Bar -->
         <div class="shrink-0 bg-white border-b border-slate-200 px-3 py-2 space-y-2 z-30">
@@ -350,6 +378,12 @@
               <button data-pencolor="#0f172a" type="button" class="pen-color-btn w-5 h-5 rounded-full bg-slate-900 ring-2 ring-offset-1 ring-brand-600" title="네이비"></button>
               <button data-pencolor="#be123c" type="button" class="pen-color-btn w-5 h-5 rounded-full bg-crimson-700" title="크림슨"></button>
               <button data-pencolor="#0f766e" type="button" class="pen-color-btn w-5 h-5 rounded-full bg-brand-700" title="청록"></button>
+              <div class="inline-flex items-center bg-slate-100 rounded-lg p-0.5 text-[10px] font-extrabold">
+                <button data-penwidth="1.4" type="button" class="pen-width-btn px-1.5 py-0.5 rounded text-slate-600">가늘</button>
+                <button data-penwidth="2.2" type="button" class="pen-width-btn px-1.5 py-0.5 rounded bg-white text-slate-900 shadow-2xs">보통</button>
+                <button data-penwidth="3.6" type="button" class="pen-width-btn px-1.5 py-0.5 rounded text-slate-600">굵게</button>
+              </div>
+              <button id="penUndoBtn" type="button" class="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-700" title="한 획 되돌리기">↩</button>
               <button id="penEraserBtn" type="button" class="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-600">🧹 지우개</button>
               <button id="penClearBtn" type="button" class="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-crimson-50 text-[11px] font-bold text-slate-600 hover:text-crimson-700" title="필기 전체 지우기">🗑️</button>
               <button id="stylusOnlyBtn" type="button" class="px-2 py-1 rounded-lg bg-brand-700 text-white text-[11px] font-bold transition" title="애플펜슬 전용 모드">✏️ 펜전용 ON</button>
@@ -364,12 +398,14 @@
         </div>
 
         <!-- Left Workspace Content -->
-        <div class="flex-1 relative overflow-auto min-h-0" id="leftScrollArea">
+        <div class="flex-1 relative overflow-y-auto overflow-x-hidden smooth-scroll min-h-0 pb-24" id="leftScrollArea">
 
           <!-- VIEW 1: DIGITAL PASSAGE -->
           <div id="digitalView" class="relative min-h-full p-4 sm:p-6">
             <div id="digitalPaper" class="relative max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-8 transition-all">
-              <canvas id="penCanvas"></canvas>
+              <div id="hlPreviewLayer"></div>
+              <canvas id="penCanvas" class="ink-base-canvas"></canvas>
+              <canvas id="penLiveCanvas" class="ink-live-canvas"></canvas>
               <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
                 <div>
                   <span id="passageMetaField" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-800 border border-brand-100 mb-1.5">인문 · 문학/철학</span>
@@ -380,9 +416,17 @@
               <div id="visualNoteBanner" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium"></div>
               <div id="passageParagraphs" class="space-y-5 text-[15.5px] leading-[1.9] text-slate-800 select-text"></div>
               <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-                <span>💡 텍스트를 드래그(선택)하면 현재 선택된 형광펜이 적용됩니다. 형광펜을 클릭하면 해제됩니다.</span>
+                <span>💡 형광펜(기준점·1~3축)을 누르고 펜/마우스로 텍스트 위를 쓱 그으면 바로 칠해집니다. 칠한 부분을 탭하면 해제됩니다.</span>
                 <button id="clearHighlightsBtn" type="button" class="text-crimson-600 hover:underline font-semibold shrink-0 ml-2">형광펜 전체 해제</button>
               </div>
+            </div>
+            <!-- Floating Selection Bar for iPad Finger Long-Press Selection -->
+            <div id="floatingHlBar" class="hidden sticky bottom-3 z-40 max-w-md mx-auto mt-3 bg-slate-900/95 text-white rounded-2xl shadow-xl px-3 py-2 flex items-center justify-center gap-1.5 backdrop-blur-xs">
+              <span class="text-[11px] font-bold text-slate-300 mr-1">선택 영역 칠하기:</span>
+              <button type="button" data-floathl="criteria" class="float-hl-btn px-2 py-1 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-[11px] font-bold">🎯 기준점</button>
+              <button type="button" data-floathl="axis1" class="float-hl-btn px-2 py-1 rounded-lg bg-crimson-600 hover:bg-crimson-500 text-white text-[11px] font-bold">🟥 1축</button>
+              <button type="button" data-floathl="axis2" class="float-hl-btn px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold">🟨 2축</button>
+              <button type="button" data-floathl="axis3" class="float-hl-btn px-2 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold">🟦 3축</button>
             </div>
           </div>
 
@@ -461,10 +505,11 @@
                 <label for="photoFileInput" class="cursor-pointer px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">➕ 사진 추가</label>
               </div>
 
-              <!-- Image + Optional Pen Canvas -->
+              <!-- Image + Dual-Layer Ink Canvas -->
               <div id="photoCanvasBox" class="relative bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex items-center justify-center min-h-[320px]">
                 <img id="activePhotoImg" src="" alt="업로드된 오프라인 필기 사진" class="max-w-full max-h-[75vh] object-contain block select-none pointer-events-none" />
-                <canvas id="photoDrawCanvas"></canvas>
+                <canvas id="photoDrawCanvas" class="ink-base-canvas"></canvas>
+                <canvas id="photoLiveCanvas" class="ink-live-canvas"></canvas>
               </div>
 
               <!-- Always-available compact drop/paste bar below image -->
@@ -478,7 +523,7 @@
       </section>
 
       <!-- ==================== RIGHT PANE: 4-TAB COACHING STUDIO ==================== -->
-      <section class="h-[48vh] lg:h-auto lg:w-[43%] flex flex-col bg-white min-h-0">
+      <section id="rightPane" class="h-[52%] md:h-auto md:w-[44%] flex flex-col bg-white min-h-0 overflow-hidden">
 
         <!-- Right 4 Tabs + Action Buttons -->
         <div class="shrink-0 border-b border-slate-200 bg-slate-50/80 px-3 pt-2.5 pb-2 space-y-2">
@@ -501,21 +546,29 @@
           </div>
         </div>
 
-        <!-- Right Tab Panels Container -->
-        <div class="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-4 min-h-0">
+        <!-- Right Tab Panels Container (Silky Native Scroll + Generous Bottom Breathing Room) -->
+        <div id="rightScrollArea" class="flex-1 overflow-y-auto overflow-x-hidden smooth-scroll p-3.5 sm:p-4 pb-36 space-y-4 min-h-0">
 
           <!-- ========== TAB 1: 표시 & 제출 ========== -->
-          <div id="tab1Submit" class="right-tab-panel space-y-4">
+          <div id="tab1Submit" class="right-tab-panel space-y-3.5">
+            <!-- Quick Jump Strip -->
+            <div class="flex items-center justify-between gap-2 bg-slate-100/90 border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px]">
+              <span class="font-bold text-slate-600">빠른 이동</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="jumpQuestionsBtn" class="px-2.5 py-1 rounded-lg bg-brand-700 text-white font-bold">📝 문항 풀이로 바로 이동 ↓</button>
+              </div>
+            </div>
+
             <!-- Offline Photo Status Banner -->
             <div id="attachedPhotoBanner" class="hidden p-3 rounded-xl bg-brand-50 border border-brand-200 flex items-center justify-between gap-2">
               <div class="text-xs font-bold text-brand-900">📷 오프라인 사진 <span id="attachedPhotoCount">0</span>장 첨부됨 (AI 분석·PDF 포함)</div>
               <button id="jumpToPhotoBtn" type="button" class="text-[11px] font-bold text-brand-700 underline">사진 보기</button>
             </div>
 
-            <!-- 1. Highlight Auto-Extraction -->
-            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
-              <h3 class="text-xs font-extrabold text-slate-800">1. 형광펜 자동 추출 (기준점 · 3대 축)</h3>
-              <div class="space-y-2 text-xs">
+            <!-- 1. Highlight Auto-Extraction (Collapsible for easy scrolling) -->
+            <details open class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
+              <summary class="text-xs font-extrabold text-slate-800 cursor-pointer select-none">1. 형광펜 자동 추출 (기준점 · 3대 축) — 눌러서 접기/펼치기</summary>
+              <div class="space-y-2 text-xs pt-2">
                 <div class="bg-white rounded-xl p-2.5 border border-brand-100">
                   <div class="font-bold text-brand-800 mb-1">🎯 기준점</div>
                   <div id="extCriteria" class="flex flex-wrap gap-1 text-slate-400">지문에 형광펜으로 그으면 자동 추출됩니다.</div>
@@ -533,28 +586,33 @@
                   <div id="extAxis3" class="flex flex-wrap gap-1 text-slate-400">지문에 형광펜으로 그으면 자동 추출됩니다.</div>
                 </div>
               </div>
-            </div>
+            </details>
 
-            <!-- 2. Scratchpad Handwriting + Text Memo -->
-            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="text-xs font-extrabold text-slate-800">2. ✍️ 뼈대 손글씨 노트 &amp; 메타 메모</h3>
-                <div class="flex items-center gap-1">
-                  <button data-notecolor="#0f172a" type="button" class="note-color-btn px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-900 text-white">네이비</button>
-                  <button data-notecolor="#be123c" type="button" class="note-color-btn px-2 py-0.5 rounded-md text-[11px] font-bold bg-white border border-slate-200 text-crimson-700">크림슨</button>
-                  <button data-notecolor="#0f766e" type="button" class="note-color-btn px-2 py-0.5 rounded-md text-[11px] font-bold bg-white border border-slate-200 text-brand-700">청록</button>
-                  <button id="noteClearBtn" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white border border-slate-200 text-slate-500 hover:text-crimson-600">지우기</button>
+            <!-- 2. Scratchpad Handwriting + Text Memo (Collapsible + Finger Scrolls When 펜전용 ON!) -->
+            <details open class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
+              <summary class="text-xs font-extrabold text-slate-800 cursor-pointer select-none">2. ✍️ 뼈대 손글씨 노트 &amp; 메타 메모 — 눌러서 접기/펼치기</summary>
+              <div class="space-y-2.5 pt-2">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-[10.5px] text-slate-500">펜전용 ON일 때는 손가락으로 위아래 스크롤, 애플펜슬로 필기됩니다.</span>
+                  <div class="flex items-center gap-1">
+                    <button data-notecolor="#0f172a" type="button" class="note-color-btn px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-900 text-white">네이비</button>
+                    <button data-notecolor="#be123c" type="button" class="note-color-btn px-2 py-0.5 rounded-md text-[11px] font-bold bg-white border border-slate-200 text-crimson-700">크림슨</button>
+                    <button data-notecolor="#0f766e" type="button" class="note-color-btn px-2 py-0.5 rounded-md text-[11px] font-bold bg-white border border-slate-200 text-brand-700">청록</button>
+                    <button id="noteUndoBtn" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white border border-slate-200 text-slate-700">↩</button>
+                    <button id="noteClearBtn" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white border border-slate-200 text-slate-500 hover:text-crimson-600">지우기</button>
+                  </div>
                 </div>
+                <div id="noteCanvasWrap" class="relative bg-white rounded-xl border border-slate-200 overflow-hidden" style="height: 150px;">
+                  <canvas id="noteCanvas" class="ink-base-canvas"></canvas>
+                  <canvas id="noteLiveCanvas" class="ink-live-canvas drawing-active stylus-scroll"></canvas>
+                </div>
+                <textarea id="userMemoInput" rows="3" placeholder="예: 쟁점은 '진실이란 무엇인가'. 차원1(보편 vs 우연)보다 차원2(허구 vs 사실)가 문학의 근본 차원이라 초점이 2에 맞춰짐..."
+                  class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600"></textarea>
               </div>
-              <div class="relative bg-white rounded-xl border border-slate-200 overflow-hidden" style="height: 150px;">
-                <canvas id="noteCanvas" class="w-full h-full block touch-none cursor-crosshair"></canvas>
-              </div>
-              <textarea id="userMemoInput" rows="3" placeholder="예: 쟁점은 '진실이란 무엇인가'. 차원1(보편 vs 우연)보다 차원2(허구 vs 사실)가 문학의 근본 차원이라 초점이 2에 맞춰짐..."
-                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600"></textarea>
-            </div>
+            </details>
 
             <!-- 3. Questions & Answer Selection -->
-            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
+            <div id="questionsSection" class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
               <div class="flex items-center justify-between">
                 <h3 class="text-xs font-extrabold text-slate-800">3. 📝 문항 풀이 체크</h3>
                 <span id="answeredCountBadge" class="text-[11px] font-bold text-brand-700">0 / 0 선택</span>
@@ -652,10 +710,16 @@
       <div class="p-5 overflow-y-auto space-y-5 text-xs">
         <!-- Gemini API -->
         <div class="rounded-2xl border border-slate-200 p-4 space-y-3">
-          <h4 class="text-sm font-extrabold text-slate-800">🤖 Gemini API 설정 (다중 모델 자동 폴백)</h4>
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-sm font-extrabold text-slate-800">🤖 Gemini API 설정 (1회 입력 · 영구 자동저장)</h4>
+            <span id="apiSavedStatus" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">미등록</span>
+          </div>
           <div>
-            <label class="block font-bold text-slate-600 mb-1">Gemini API Key (이 기기 로컬에만 저장)</label>
-            <input id="apiKeyInput" type="password" placeholder="AIza..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
+            <label class="block font-bold text-slate-600 mb-1">Gemini API Key (입력 즉시 IndexedDB + 로컬 이중 자동저장 — 다시 입력 불필요)</label>
+            <div class="flex items-center gap-1.5">
+              <input id="apiKeyInput" type="password" autocomplete="off" placeholder="AIza... 붙여넣으면 즉시 영구 저장됩니다" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
+              <button id="toggleApiVisBtn" type="button" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold" title="키 보기/숨기기">👁️</button>
+            </div>
           </div>
           <div>
             <label class="block font-bold text-slate-600 mb-1">우선 호출 모델 (실패 시 자동으로 최신 모델 폴백)</label>
@@ -667,7 +731,7 @@
             </select>
           </div>
           <div class="flex items-center gap-2">
-            <button id="saveApiBtn" type="button" class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold">💾 저장</button>
+            <button id="saveApiBtn" type="button" class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold">💾 저장 확인</button>
             <button id="testApiBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">🔌 API 연결 테스트</button>
           </div>
           <div id="apiTestResult" class="hidden p-2.5 rounded-xl text-xs font-semibold"></div>
@@ -1174,17 +1238,21 @@
        ===================================================================== */
     const DB_NAME = 'LEET_RT_STUDIO_V37_DB';
     const STORE_NAME = 'passageStates';
+    const META_STORE = 'metaStore';
     let idb = null;
 
     function openIDB() {
       return new Promise((resolve) => {
         if (!window.indexedDB) return resolve(null);
         try {
-          const req = indexedDB.open(DB_NAME, 1);
+          const req = indexedDB.open(DB_NAME, 2);
           req.onupgradeneeded = (e) => {
             const db = e.target.result;
             if (!db.objectStoreNames.contains(STORE_NAME)) {
               db.createObjectStore(STORE_NAME, { keyPath: 'passageId' });
+            }
+            if (!db.objectStoreNames.contains(META_STORE)) {
+              db.createObjectStore(META_STORE, { keyPath: 'key' });
             }
           };
           req.onsuccess = (e) => { idb = e.target.result; resolve(idb); };
@@ -1195,12 +1263,100 @@
       });
     }
 
+    function saveMetaToDB(key, value) {
+      if (!idb) return Promise.resolve();
+      return new Promise((resolve) => {
+        try {
+          const tx = idb.transaction(META_STORE, 'readwrite');
+          tx.objectStore(META_STORE).put({ key, value, updatedAt: Date.now() });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (e) { resolve(); }
+      });
+    }
+
+    function loadMetaFromDB(key) {
+      return new Promise((resolve) => {
+        if (!idb) return resolve(null);
+        try {
+          const tx = idb.transaction(META_STORE, 'readonly');
+          const req = tx.objectStore(META_STORE).get(key);
+          req.onsuccess = () => resolve(req.result ? req.result.value : null);
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+
+    // Permanent API Config Manager (Auto-save to BOTH localStorage & IndexedDB + Legacy Key Migration)
+    async function loadPersistentApiConfig() {
+      const legacyKeys = ['rt_gemini_key', 'gemini_api_key', 'leet_gemini_key', 'rt_api_key', 'GEMINI_API_KEY'];
+      let key = '';
+      for (const k of legacyKeys) {
+        const v = (localStorage.getItem(k) || '').trim();
+        if (v) { key = v; break; }
+      }
+      if (!key) {
+        const dbKey = await loadMetaFromDB('gemini_api_key');
+        if (dbKey) key = String(dbKey).trim();
+      }
+      let model = (localStorage.getItem('rt_gemini_model') || '').trim();
+      if (!model) {
+        const dbModel = await loadMetaFromDB('gemini_model');
+        if (dbModel) model = String(dbModel).trim();
+      }
+      if (!model) model = 'gemini-2.5-flash';
+
+      app.apiKey = key;
+      app.apiModel = model;
+      if (key) {
+        try { localStorage.setItem('rt_gemini_key', key); } catch (e) {}
+        saveMetaToDB('gemini_api_key', key);
+      }
+      if (model) {
+        try { localStorage.setItem('rt_gemini_model', model); } catch (e) {}
+        saveMetaToDB('gemini_model', model);
+      }
+      updateApiBadgeUI();
+    }
+
+    function persistApiConfig(key, model) {
+      const cleanKey = String(key || '').trim();
+      const cleanModel = String(model || app.apiModel || 'gemini-2.5-flash').trim();
+      app.apiKey = cleanKey;
+      app.apiModel = cleanModel;
+      try {
+        localStorage.setItem('rt_gemini_key', cleanKey);
+        localStorage.setItem('rt_gemini_model', cleanModel);
+      } catch (e) {}
+      saveMetaToDB('gemini_api_key', cleanKey);
+      saveMetaToDB('gemini_model', cleanModel);
+      updateApiBadgeUI();
+    }
+
+    function updateApiBadgeUI() {
+      const hasKey = !!(app.apiKey && app.apiKey.length >= 10);
+      const dot = $('apiReadyDot');
+      const status = $('apiSavedStatus');
+      if (dot) dot.classList.toggle('hidden', !hasKey);
+      if (status) {
+        if (hasKey) {
+          status.textContent = '✅ 영구 저장됨 (재입력 불필요)';
+          status.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        } else {
+          status.textContent = '미등록';
+          status.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500';
+        }
+      }
+    }
+
     function saveStateToDB(passageId, data) {
       const payload = Object.assign({ passageId, updatedAt: Date.now() }, data);
-      try {
-        localStorage.setItem('rt_state_' + passageId, JSON.stringify(payload));
-      } catch (e) { /* quota fallback handled by IDB */ }
-      if (!idb) return Promise.resolve();
+      // Store only a tiny flag in localStorage (NEVER stall UI writing huge PNG/photos to localStorage!)
+      try { localStorage.setItem('rt_has_' + passageId, '1'); } catch (e) {}
+      if (!idb) {
+        try { localStorage.setItem('rt_state_' + passageId, JSON.stringify(payload)); } catch (e) {}
+        return Promise.resolve();
+      }
       return new Promise((resolve) => {
         try {
           const tx = idb.transaction(STORE_NAME, 'readwrite');
@@ -1231,8 +1387,11 @@
 
     const app = {
       user: null,
+      apiKey: '',
+      apiModel: 'gemini-2.5-flash',
       passage: DEMO_PASSAGE,
       examCache: {},
+      layoutMode: 'split',
       leftMode: 'digital',
       rightTab: 'tab1Submit',
       t3Sub: 'dims',
@@ -1243,6 +1402,7 @@
       replaying: false,
       penOn: false,
       penColor: '#0f172a',
+      penWidth: 2.2,
       penEraser: false,
       stylusOnly: true,
       noteColor: '#0f172a',
@@ -1254,16 +1414,19 @@
       practiceSentIdx: 0,
       drillIdx: 0,
       drillOnlyWrong: false,
+      surfaces: {},
       state: null
     };
 
     function createEmptyState(passage) {
       return {
         highlights: [],        // { id, paraIdx, start, end, text, type, ts }
-        penDataUrl: '',
-        noteDataUrl: '',
+        penStrokes: [],        // Vector strokes for silky GoodNotes pen
+        penDataUrl: '',        // Legacy bitmap fallback if any
+        noteStrokes: [],       // Vector strokes for scratchpad
+        noteDataUrl: '',       // Legacy bitmap fallback if any
         memo: '',
-        photos: [],            // { id, name, dataUrl, markupUrl }
+        photos: [],            // { id, name, dataUrl, strokes: [], markupUrl }
         answers: {},           // { qNum: optIdx (1..5) }
         elapsedSec: 0,
         aiAnalysis: passage.id === DEMO_PASSAGE.id ? JSON.parse(JSON.stringify(DEMO_AI_ANALYSIS)) : null,
@@ -1304,7 +1467,7 @@
         if (!app.passage || !app.state) return;
         await saveStateToDB(app.passage.id, app.state);
         if (ind) ind.textContent = '💾 자동저장됨';
-      }, 350);
+      }, 1000);
     }
 
     /* =====================================================================
@@ -1432,8 +1595,10 @@
       renderTab2();
       renderTab3();
       renderTab4();
-      restoreCanvasImage('penCanvas', app.state.penDataUrl);
-      restoreCanvasImage('noteCanvas', app.state.noteDataUrl);
+      if (!Array.isArray(app.state.penStrokes)) app.state.penStrokes = [];
+      if (!Array.isArray(app.state.noteStrokes)) app.state.noteStrokes = [];
+      app.surfaces.digital?.syncSizeAndRedraw();
+      app.surfaces.note?.syncSizeAndRedraw();
 
       // Update PDF frame path if in PDF mode
       if (app.leftMode === 'pdf') loadDefaultPdfForYear(passageObj.year);
@@ -1481,54 +1646,314 @@
         container.appendChild(wrap);
       });
 
-      // Resize pen canvas to match paper height
-      setTimeout(() => resizeOverlayCanvas('penCanvas', 'digitalPaper', app.state.penDataUrl), 60);
+      // Sync vector ink canvas to paper height
+      setTimeout(() => app.surfaces.digital?.syncSizeAndRedraw(), 40);
     }
+
+    const HL_COLORS = {
+      criteria: { preview: 'rgba(20, 184, 166, 0.34)', border: '#0d9488', photo: 'rgba(20, 184, 166, 0.34)' },
+      axis1:    { preview: 'rgba(244, 63, 94, 0.32)',  border: '#e11d48', photo: 'rgba(244, 63, 94, 0.32)' },
+      axis2:    { preview: 'rgba(245, 158, 11, 0.36)', border: '#d97706', photo: 'rgba(245, 158, 11, 0.36)' },
+      axis3:    { preview: 'rgba(59, 130, 246, 0.32)', border: '#2563eb', photo: 'rgba(59, 130, 246, 0.32)' }
+    };
 
     function getOffsetWithinParagraph(paraEl, targetNode, targetOffset) {
-      let total = 0;
-      const walker = document.createTreeWalker(paraEl, NodeFilter.SHOW_TEXT, null);
-      let node;
-      while ((node = walker.nextNode())) {
-        if (node === targetNode) return total + targetOffset;
-        total += node.nodeValue.length;
+      if (!paraEl || !targetNode || !paraEl.contains(targetNode)) return -1;
+      try {
+        const r = document.createRange();
+        r.selectNodeContents(paraEl);
+        r.setEnd(targetNode, targetOffset);
+        return r.toString().length;
+      } catch (e) {
+        return -1;
       }
-      return -1;
     }
 
-    function applySelectionHighlight() {
-      if (app.penOn || app.leftMode !== 'digital') return;
+    function getDomPointFromOffset(paraEl, charOffset) {
+      const walker = document.createTreeWalker(paraEl, NodeFilter.SHOW_TEXT, null);
+      let node;
+      let acc = 0;
+      let lastNode = null;
+      while ((node = walker.nextNode())) {
+        lastNode = node;
+        const len = node.nodeValue.length;
+        if (acc + len >= charOffset) {
+          return { node, offset: Math.max(0, charOffset - acc) };
+        }
+        acc += len;
+      }
+      if (lastNode) return { node: lastNode, offset: lastNode.nodeValue.length };
+      return { node: paraEl, offset: 0 };
+    }
+
+    function getCaretPointFromCoords(clientX, clientY) {
+      function probe(x, y) {
+        let node = null, offset = 0;
+        if (document.caretRangeFromPoint) {
+          const r = document.caretRangeFromPoint(x, y);
+          if (r) { node = r.startContainer; offset = r.startOffset; }
+        } else if (document.caretPositionFromPoint) {
+          const p = document.caretPositionFromPoint(x, y);
+          if (p) { node = p.offsetNode; offset = p.offset; }
+        }
+        if (!node) return null;
+        const el = node.nodeType === 3 ? node.parentElement : node;
+        const paraEl = el?.closest?.('.passage-para-text');
+        if (!paraEl) return null;
+        const charOff = getOffsetWithinParagraph(paraEl, node, offset);
+        if (charOff < 0) return null;
+        return { paraIdx: Number(paraEl.dataset.pidx), offset: charOff, paraEl };
+      }
+
+      const direct = probe(clientX, clientY);
+      if (direct) return direct;
+
+      // Fallback: clamp to nearest paragraph bounding box (handles swiping past line edges)
+      const paras = Array.from(document.querySelectorAll('#passageParagraphs .passage-para-text'));
+      let bestPara = null, bestDist = Infinity;
+      for (const p of paras) {
+        const rect = p.getBoundingClientRect();
+        const dy = clientY < rect.top ? rect.top - clientY : (clientY > rect.bottom ? clientY - rect.bottom : 0);
+        if (dy < bestDist) { bestDist = dy; bestPara = p; }
+      }
+      if (!bestPara || bestDist > 42) return null;
+      const rect = bestPara.getBoundingClientRect();
+      const clampedX = Math.max(rect.left + 4, Math.min(rect.right - 4, clientX));
+      const clampedY = Math.max(rect.top + 6, Math.min(rect.bottom - 6, clientY));
+      return probe(clampedX, clampedY);
+    }
+
+    function normalizeCaretSpan(a, b) {
+      if (a.paraIdx < b.paraIdx || (a.paraIdx === b.paraIdx && a.offset <= b.offset)) {
+        return { start: a, end: b };
+      }
+      return { start: b, end: a };
+    }
+
+    function renderHlPreview(startPt, endPt) {
+      const layer = $('hlPreviewLayer');
+      const paper = $('digitalPaper');
+      if (!layer || !paper) return;
+      layer.innerHTML = '';
+      if (!startPt || !endPt) return;
+
+      const { start, end } = normalizeCaretSpan(startPt, endPt);
+      if (start.paraIdx === end.paraIdx && start.offset === end.offset) return;
+
+      const paperRect = paper.getBoundingClientRect();
+      const styleMeta = HL_COLORS[app.hlMode] || HL_COLORS.criteria;
+
+      for (let pIdx = start.paraIdx; pIdx <= end.paraIdx; pIdx++) {
+        const paraEl = document.querySelector(`#passageParagraphs .passage-para-text[data-pidx="${pIdx}"]`);
+        if (!paraEl) continue;
+        const pLen = (app.passage.paragraphs[pIdx] || '').length;
+        const sOff = (pIdx === start.paraIdx) ? start.offset : 0;
+        const eOff = (pIdx === end.paraIdx) ? end.offset : pLen;
+        if (eOff <= sOff) continue;
+
+        try {
+          const dpStart = getDomPointFromOffset(paraEl, sOff);
+          const dpEnd = getDomPointFromOffset(paraEl, eOff);
+          const range = document.createRange();
+          range.setStart(dpStart.node, dpStart.offset);
+          range.setEnd(dpEnd.node, dpEnd.offset);
+          const rects = range.getClientRects();
+          for (const rc of rects) {
+            if (rc.width < 1 || rc.height < 1) continue;
+            const div = document.createElement('div');
+            div.className = 'hl-preview-rect';
+            div.style.left = (rc.left - paperRect.left) + 'px';
+            div.style.top = (rc.top - paperRect.top) + 'px';
+            div.style.width = rc.width + 'px';
+            div.style.height = rc.height + 'px';
+            div.style.backgroundColor = styleMeta.preview;
+            div.style.borderBottom = '2px solid ' + styleMeta.border;
+            layer.appendChild(div);
+          }
+        } catch (e) {}
+      }
+    }
+
+    function clearHlPreview() {
+      const layer = $('hlPreviewLayer');
+      if (layer) layer.innerHTML = '';
+    }
+
+    function commitHighlightRange(startPt, endPt, forceType) {
+      if (!startPt || !endPt) return false;
+      const { start, end } = normalizeCaretSpan(startPt, endPt);
+      if (start.paraIdx === end.paraIdx && end.offset <= start.offset) return false;
+      const hlType = forceType || app.hlMode;
+      let added = false;
+
+      for (let pIdx = start.paraIdx; pIdx <= end.paraIdx; pIdx++) {
+        const paraStr = app.passage.paragraphs[pIdx] || '';
+        const sOff = (pIdx === start.paraIdx) ? start.offset : 0;
+        const eOff = (pIdx === end.paraIdx) ? end.offset : paraStr.length;
+        if (eOff <= sOff) continue;
+        const rawText = paraStr.slice(sOff, eOff);
+        if (!rawText.trim()) continue;
+
+        app.state.highlights = app.state.highlights.filter(h => !(h.paraIdx === pIdx && !(h.end <= sOff || h.start >= eOff)));
+        app.state.highlights.push({
+          id: 'hl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          paraIdx: pIdx,
+          start: sOff,
+          end: eOff,
+          text: rawText,
+          type: hlType,
+          ts: Date.now()
+        });
+        added = true;
+      }
+
+      if (added) {
+        renderParagraphs();
+        renderExtractedHighlights();
+        renderParaRadar();
+        scheduleSave();
+      }
+      return added;
+    }
+
+    function getNativeSelectionSpan() {
       const sel = window.getSelection();
-      if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
-      const text = sel.toString().trim();
-      if (text.length < 1) return;
+      if (!sel || sel.isCollapsed || sel.rangeCount === 0) return null;
+      if (!sel.toString().trim()) return null;
       const range = sel.getRangeAt(0);
-      const startP = range.startContainer.nodeType === 3 ? range.startContainer.parentElement.closest('.passage-para-text') : range.startContainer.closest?.('.passage-para-text');
-      const endP = range.endContainer.nodeType === 3 ? range.endContainer.parentElement.closest('.passage-para-text') : range.endContainer.closest?.('.passage-para-text');
-      if (!startP || startP !== endP) return;
+      const sNode = range.startContainer.nodeType === 3 ? range.startContainer.parentElement : range.startContainer;
+      const eNode = range.endContainer.nodeType === 3 ? range.endContainer.parentElement : range.endContainer;
+      const startP = sNode?.closest?.('.passage-para-text');
+      const endP = eNode?.closest?.('.passage-para-text');
+      if (!startP || !endP) return null;
+      const sOff = getOffsetWithinParagraph(startP, range.startContainer, range.startOffset);
+      const eOff = getOffsetWithinParagraph(endP, range.endContainer, range.endOffset);
+      if (sOff < 0 || eOff < 0) return null;
+      return {
+        start: { paraIdx: Number(startP.dataset.pidx), offset: sOff },
+        end: { paraIdx: Number(endP.dataset.pidx), offset: eOff }
+      };
+    }
 
-      const pIdx = Number(startP.dataset.pidx);
-      const startOff = getOffsetWithinParagraph(startP, range.startContainer, range.startOffset);
-      const endOff = getOffsetWithinParagraph(startP, range.endContainer, range.endOffset);
-      if (startOff < 0 || endOff <= startOff) return;
+    function applySelectionHighlight(forceType) {
+      if (app.penOn || app.leftMode !== 'digital') return;
+      const span = getNativeSelectionSpan();
+      if (!span) return;
+      const ok = commitHighlightRange(span.start, span.end, forceType);
+      if (ok) {
+        window.getSelection()?.removeAllRanges();
+        $('floatingHlBar')?.classList.add('hidden');
+      }
+    }
 
-      const rawText = app.passage.paragraphs[pIdx].slice(startOff, endOff);
-      // Remove overlapping highlights in same paragraph
-      app.state.highlights = app.state.highlights.filter(h => !(h.paraIdx === pIdx && !(h.end <= startOff || h.start >= endOff)));
-      app.state.highlights.push({
-        id: 'hl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        paraIdx: pIdx,
-        start: startOff,
-        end: endOff,
-        text: rawText,
-        type: app.hlMode,
-        ts: Date.now()
+    function setupDirectHighlighterSwipe() {
+      const container = $('passageParagraphs');
+      if (!container) return;
+
+      let activePointerId = null;
+      let startPt = null;
+      let lastPt = null;
+      let downX = 0, downY = 0;
+      let didDrag = false;
+      let downMarkEl = null;
+
+      // Prevent iPad Safari scrolling when Apple Pencil (or finger if stylusOnly OFF) swipes in highlighter mode
+      const shouldBlockTouchScroll = (e) => {
+        if (app.penOn || app.leftMode !== 'digital') return false;
+        if (!app.stylusOnly) return true;
+        if (e.touches && e.touches.length) {
+          return Array.from(e.touches).some(t => t.touchType === 'stylus');
+        }
+        return false;
+      };
+      container.addEventListener('touchstart', (e) => {
+        if (shouldBlockTouchScroll(e)) e.preventDefault();
+      }, { passive: false });
+      container.addEventListener('touchmove', (e) => {
+        if (shouldBlockTouchScroll(e)) e.preventDefault();
+      }, { passive: false });
+
+      container.addEventListener('pointerdown', (e) => {
+        if (app.penOn || app.leftMode !== 'digital') return;
+        if (e.button && e.button !== 0) return;
+        // When 펜전용 ON, let fingers scroll / native long-press select; Apple Pencil & mouse swipe-highlight directly!
+        if (e.pointerType === 'touch' && app.stylusOnly) return;
+
+        const pt = getCaretPointFromCoords(e.clientX, e.clientY);
+        if (!pt) return;
+
+        e.preventDefault();
+        window.getSelection()?.removeAllRanges();
+        $('floatingHlBar')?.classList.add('hidden');
+
+        activePointerId = e.pointerId;
+        startPt = pt;
+        lastPt = pt;
+        downX = e.clientX;
+        downY = e.clientY;
+        didDrag = false;
+        downMarkEl = e.target.closest?.('.rt-mark') || null;
+        try { container.setPointerCapture(e.pointerId); } catch (err) {}
       });
-      sel.removeAllRanges();
-      renderParagraphs();
-      renderExtractedHighlights();
-      renderParaRadar();
-      scheduleSave();
+
+      container.addEventListener('pointermove', (e) => {
+        if (activePointerId !== e.pointerId || !startPt) return;
+        e.preventDefault();
+        if (!didDrag && Math.hypot(e.clientX - downX, e.clientY - downY) >= 5) {
+          didDrag = true;
+        }
+        if (didDrag) {
+          const pt = getCaretPointFromCoords(e.clientX, e.clientY);
+          if (pt) {
+            lastPt = pt;
+            renderHlPreview(startPt, lastPt);
+          }
+        }
+      });
+
+      const finishSwipe = (e) => {
+        if (activePointerId !== e.pointerId) return;
+        const wasDrag = didDrag;
+        const sPt = startPt;
+        const ePt = lastPt;
+        const markEl = downMarkEl;
+
+        activePointerId = null;
+        startPt = null;
+        lastPt = null;
+        didDrag = false;
+        downMarkEl = null;
+        clearHlPreview();
+        try { container.releasePointerCapture(e.pointerId); } catch (err) {}
+
+        if (wasDrag && sPt && ePt) {
+          commitHighlightRange(sPt, ePt);
+        } else if (!wasDrag && markEl) {
+          // Simple tap on an existing highlight removes it
+          const id = markEl.dataset.hlid;
+          app.state.highlights = app.state.highlights.filter(h => h.id !== id);
+          renderParagraphs();
+          renderExtractedHighlights();
+          renderParaRadar();
+          scheduleSave();
+        }
+      };
+
+      container.addEventListener('pointerup', finishSwipe);
+      container.addEventListener('pointercancel', finishSwipe);
+
+      // Show floating confirm bar when user selects text with iPad finger long-press
+      document.addEventListener('selectionchange', () => {
+        const bar = $('floatingHlBar');
+        if (!bar) return;
+        if (app.penOn || app.leftMode !== 'digital' || activePointerId !== null) {
+          bar.classList.add('hidden');
+          return;
+        }
+        const span = getNativeSelectionSpan();
+        if (span) bar.classList.remove('hidden');
+        else bar.classList.add('hidden');
+      });
     }
 
     function renderExtractedHighlights() {
@@ -1660,114 +2085,421 @@
     }
 
     /* =====================================================================
-       9. PEN CANVAS (Digital & Photo & Mini Scratchpad)
+       9. GOODNOTES-GRADE 120Hz DUAL-LAYER VECTOR INK ENGINE
        ===================================================================== */
-    function resizeOverlayCanvas(canvasId, wrapperId, dataUrl) {
-      const canvas = $(canvasId);
-      const wrap = $(wrapperId);
-      if (!canvas || !wrap) return;
-      const w = wrap.clientWidth;
-      const h = wrap.clientHeight;
-      if (w < 10 || h < 10) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
-        canvas.width = Math.floor(w * dpr);
-        canvas.height = Math.floor(h * dpr);
-        const ctx = canvas.getContext('2d');
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        if (dataUrl) restoreCanvasImage(canvasId, dataUrl);
+    function drawVectorStroke(ctx, stroke, w, h, overrideAlpha) {
+      const pts = stroke.pts;
+      if (!pts || !pts.length) return;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      const isEraser = stroke.tool === 'eraser';
+      const isHl = stroke.tool === 'hl';
+
+      if (isEraser) {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.strokeStyle = 'rgba(0,0,0,1)';
+        ctx.fillStyle = 'rgba(0,0,0,1)';
+      } else {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = overrideAlpha != null ? overrideAlpha : (isHl ? 0.34 : 1);
+        ctx.strokeStyle = stroke.color;
+        ctx.fillStyle = stroke.color;
       }
+
+      // Single dot tap
+      if (pts.length === 1) {
+        const p0 = pts[0];
+        const r = Math.max(0.8, (stroke.size || 2.2) * (isHl ? 0.5 : 0.55));
+        ctx.beginPath();
+        ctx.arc(p0[0] * w, p0[1] * h, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        return;
+      }
+
+      // Uniform smooth Quadratic Bezier path for Highlighter & Eraser
+      if (isHl || isEraser) {
+        ctx.lineWidth = stroke.size || (isHl ? 22 : 20);
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0] * w, pts[0][1] * h);
+        for (let i = 1; i < pts.length - 1; i++) {
+          const x1 = pts[i][0] * w, y1 = pts[i][1] * h;
+          const x2 = pts[i + 1][0] * w, y2 = pts[i + 1][1] * h;
+          ctx.quadraticCurveTo(x1, y1, (x1 + x2) * 0.5, (y1 + y2) * 0.5);
+        }
+        const last = pts[pts.length - 1];
+        ctx.lineTo(last[0] * w, last[1] * h);
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+
+      // GoodNotes Fountain Pen: smooth variable-width quadratic Bezier segments
+      const baseSize = stroke.size || 2.2;
+      let prevMidX = pts[0][0] * w;
+      let prevMidY = pts[0][1] * h;
+      for (let i = 1; i < pts.length; i++) {
+        const pPrev = pts[i - 1];
+        const pCur = pts[i];
+        const x0 = pPrev[0] * w, y0 = pPrev[1] * h;
+        const x1 = pCur[0] * w, y1 = pCur[1] * h;
+        const midX = (x0 + x1) * 0.5;
+        const midY = (y0 + y1) * 0.5;
+        const pressure = pCur[2] != null ? pCur[2] : 0.5;
+        ctx.lineWidth = Math.max(0.85, baseSize * (0.58 + pressure * 0.88));
+        ctx.beginPath();
+        ctx.moveTo(prevMidX, prevMidY);
+        ctx.quadraticCurveTo(x0, y0, midX, midY);
+        ctx.stroke();
+        prevMidX = midX;
+        prevMidY = midY;
+      }
+      // Final tail
+      const lastP = pts[pts.length - 1];
+      ctx.beginPath();
+      ctx.moveTo(prevMidX, prevMidY);
+      ctx.lineTo(lastP[0] * w, lastP[1] * h);
+      ctx.stroke();
+      ctx.restore();
     }
 
-    function restoreCanvasImage(canvasId, dataUrl) {
-      const canvas = $(canvasId);
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      ctx.save();
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.restore();
-      if (!dataUrl) return;
-      const img = new Image();
-      img.onload = () => {
+    function createInkSurface(cfg) {
+      const baseCanvas = $(cfg.baseId);
+      const liveCanvas = $(cfg.liveId);
+      const wrapEl = $(cfg.wrapId);
+      if (!baseCanvas || !liveCanvas || !wrapEl) return null;
+
+      let cssW = 0, cssH = 0, dpr = 1;
+      let drawing = false;
+      let activePointerId = null;
+      let currentStroke = null;
+      let smoothX = 0, smoothY = 0, smoothP = 0.5;
+      let lastTs = 0;
+      let rafId = null;
+      let legacyImgCache = null;
+      let legacySrcCache = '';
+
+      function syncSizeAndRedraw() {
+        const w = wrapEl.clientWidth;
+        const h = wrapEl.clientHeight;
+        if (w < 10 || h < 10) return;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cssW = w;
+        cssH = h;
+        const targetW = Math.floor(w * dpr);
+        const targetH = Math.floor(h * dpr);
+        if (baseCanvas.width !== targetW || baseCanvas.height !== targetH) {
+          baseCanvas.width = targetW;
+          baseCanvas.height = targetH;
+          liveCanvas.width = targetW;
+          liveCanvas.height = targetH;
+        }
+        redrawAllCommitted();
+      }
+
+      function clearCtx(c) {
+        const ctx = c.getContext('2d');
         ctx.save();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        ctx.clearRect(0, 0, c.width, c.height);
         ctx.restore();
-      };
-      img.src = dataUrl;
-    }
-
-    function setupDrawingCanvas(canvasId, options) {
-      const canvas = $(canvasId);
-      if (!canvas) return;
-      let drawing = false;
-      let lastX = 0, lastY = 0;
-
-      function getPos(e) {
-        const r = canvas.getBoundingClientRect();
-        return { x: e.clientX - r.left, y: e.clientY - r.top };
       }
 
-      canvas.addEventListener('pointerdown', (e) => {
-        if (options.requirePenMode && !app.penOn) return;
-        if (options.respectStylusOnly && app.stylusOnly && e.pointerType === 'touch') return;
-        e.preventDefault();
-        canvas.setPointerCapture(e.pointerId);
-        drawing = true;
-        const pos = getPos(e);
-        lastX = pos.x; lastY = pos.y;
-      });
+      function redrawAllCommitted() {
+        clearCtx(baseCanvas);
+        clearCtx(liveCanvas);
+        if (cssW < 10 || cssH < 10) return;
+        const ctx = baseCanvas.getContext('2d');
+        const legacyUrl = cfg.getLegacyDataUrl ? cfg.getLegacyDataUrl() : '';
+        const strokes = cfg.getStrokes() || [];
 
-      canvas.addEventListener('pointermove', (e) => {
-        if (!drawing) return;
-        e.preventDefault();
-        const pos = getPos(e);
-        const ctx = canvas.getContext('2d');
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        if (options.allowEraser && app.penEraser) {
-          ctx.globalCompositeOperation = 'destination-out';
-          ctx.lineWidth = 18;
+        const drawAll = () => {
+          ctx.save();
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          for (const st of strokes) drawVectorStroke(ctx, st, cssW, cssH);
+          ctx.restore();
+        };
+
+        if (legacyUrl) {
+          if (legacySrcCache === legacyUrl && legacyImgCache && legacyImgCache.complete) {
+            ctx.save();
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.drawImage(legacyImgCache, 0, 0, baseCanvas.width, baseCanvas.height);
+            ctx.restore();
+            drawAll();
+          } else {
+            legacySrcCache = legacyUrl;
+            const img = new Image();
+            legacyImgCache = img;
+            img.onload = () => {
+              ctx.save();
+              ctx.setTransform(1, 0, 0, 1, 0, 0);
+              ctx.drawImage(img, 0, 0, baseCanvas.width, baseCanvas.height);
+              ctx.restore();
+              drawAll();
+            };
+            img.src = legacyUrl;
+          }
         } else {
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.strokeStyle = options.getColor();
-          ctx.lineWidth = options.lineWidth || 2.2;
+          drawAll();
         }
-        ctx.beginPath();
-        ctx.moveTo(lastX, lastY);
-        ctx.lineTo(pos.x, pos.y);
-        ctx.stroke();
-        lastX = pos.x; lastY = pos.y;
+      }
+
+      function renderLiveFrame() {
+        rafId = null;
+        if (!currentStroke || cssW < 10 || cssH < 10) return;
+        if (currentStroke.tool === 'eraser') {
+          // Erase directly on base canvas smoothly
+          const ctx = baseCanvas.getContext('2d');
+          ctx.save();
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const pts = currentStroke.pts;
+          if (pts.length >= 2) {
+            drawVectorStroke(ctx, {
+              tool: 'eraser',
+              size: currentStroke.size,
+              pts: pts.slice(-3)
+            }, cssW, cssH);
+          }
+          ctx.restore();
+          return;
+        }
+        clearCtx(liveCanvas);
+        const lctx = liveCanvas.getContext('2d');
+        lctx.save();
+        lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawVectorStroke(lctx, currentStroke, cssW, cssH);
+        lctx.restore();
+      }
+
+      function getNormPos(ev, rect) {
+        const x = Math.max(0, Math.min(rect.width, ev.clientX - rect.left));
+        const y = Math.max(0, Math.min(rect.height, ev.clientY - rect.top));
+        return { x, y };
+      }
+
+      function calcPressure(ev, dx, dy, dt) {
+        if (ev.pointerType === 'pen' && ev.pressure > 0 && ev.pressure <= 1) {
+          return Math.max(0.18, Math.min(1.0, ev.pressure));
+        }
+        // Smooth velocity-based calligraphy feel for mouse/finger
+        const speed = Math.hypot(dx, dy) / Math.max(1, dt);
+        return Math.max(0.28, Math.min(0.85, 0.78 - speed * 0.22));
+      }
+
+      // Only block touch scrolling on iPad when Apple Pencil touches (fingers scroll 100% natively!)
+      const blockStylusScroll = (e) => {
+        if (cfg.isEnabled && !cfg.isEnabled()) return;
+        if (!app.stylusOnly) { e.preventDefault(); return; }
+        if (e.touches && Array.from(e.touches).some(t => t.touchType === 'stylus')) {
+          e.preventDefault();
+        }
+      };
+      liveCanvas.addEventListener('touchstart', blockStylusScroll, { passive: false });
+      liveCanvas.addEventListener('touchmove', blockStylusScroll, { passive: false });
+
+      liveCanvas.addEventListener('pointerdown', (e) => {
+        if (cfg.isEnabled && !cfg.isEnabled()) return;
+        if (app.stylusOnly && e.pointerType === 'touch') return;
+        if (e.button && e.button !== 0) return;
+
+        if (cssW < 10 || cssH < 10) syncSizeAndRedraw();
+        if (cssW < 10 || cssH < 10) return;
+
+        e.preventDefault();
+        try { liveCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+
+        const rect = liveCanvas.getBoundingClientRect();
+        const pos = getNormPos(e, rect);
+        const toolSpec = cfg.getToolSpec();
+
+        drawing = true;
+        activePointerId = e.pointerId;
+        smoothX = pos.x;
+        smoothY = pos.y;
+        smoothP = (e.pointerType === 'pen' && e.pressure > 0) ? e.pressure : 0.55;
+        lastTs = e.timeStamp || performance.now();
+
+        currentStroke = {
+          tool: toolSpec.tool,
+          color: toolSpec.color,
+          size: toolSpec.size,
+          pts: [[+(pos.x / cssW).toFixed(4), +(pos.y / cssH).toFixed(4), +smoothP.toFixed(2)]]
+        };
+        if (!rafId) rafId = requestAnimationFrame(renderLiveFrame);
       });
 
-      const finish = () => {
-        if (!drawing) return;
+      liveCanvas.addEventListener('pointermove', (e) => {
+        if (!drawing || e.pointerId !== activePointerId || !currentStroke) return;
+        e.preventDefault();
+        const rect = liveCanvas.getBoundingClientRect();
+        const samples = (typeof e.getCoalescedEvents === 'function') ? e.getCoalescedEvents() : [e];
+        const list = samples && samples.length ? samples : [e];
+
+        for (const ev of list) {
+          const pos = getNormPos(ev, rect);
+          const dx = pos.x - smoothX;
+          const dy = pos.y - smoothY;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 1.1) continue; // skip sub-pixel jitter
+
+          // EMA coordinate & pressure smoothing (GoodNotes buttery curve feel)
+          const alpha = currentStroke.tool === 'hl' ? 0.55 : 0.72;
+          smoothX = smoothX + dx * alpha;
+          smoothY = smoothY + dy * alpha;
+          const ts = ev.timeStamp || performance.now();
+          const pRaw = calcPressure(ev, dx, dy, ts - lastTs);
+          smoothP = smoothP * 0.65 + pRaw * 0.35;
+          lastTs = ts;
+
+          currentStroke.pts.push([
+            +(smoothX / cssW).toFixed(4),
+            +(smoothY / cssH).toFixed(4),
+            +smoothP.toFixed(2)
+          ]);
+        }
+
+        if (!rafId) rafId = requestAnimationFrame(renderLiveFrame);
+      });
+
+      const finishStroke = (e) => {
+        if (!drawing || (e && e.pointerId !== activePointerId)) return;
         drawing = false;
-        options.onSave(canvas.toDataURL('image/png'));
+        activePointerId = null;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        try { if (e) liveCanvas.releasePointerCapture(e.pointerId); } catch (err) {}
+
+        const committed = currentStroke;
+        currentStroke = null;
+        clearCtx(liveCanvas);
+
+        if (committed && committed.pts.length > 0) {
+          // Commit single stroke directly to base canvas (ZERO full redraw, ZERO toDataURL!)
+          const bctx = baseCanvas.getContext('2d');
+          bctx.save();
+          bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          drawVectorStroke(bctx, committed, cssW, cssH);
+          bctx.restore();
+
+          const strokes = cfg.getStrokes();
+          if (Array.isArray(strokes)) strokes.push(committed);
+          scheduleSave();
+        }
       };
-      canvas.addEventListener('pointerup', finish);
-      canvas.addEventListener('pointercancel', finish);
+
+      liveCanvas.addEventListener('pointerup', finishStroke);
+      liveCanvas.addEventListener('pointercancel', finishStroke);
+
+      function undo() {
+        const strokes = cfg.getStrokes();
+        if (!Array.isArray(strokes) || !strokes.length) return false;
+        strokes.pop();
+        redrawAllCommitted();
+        scheduleSave();
+        return true;
+      }
+
+      function clear() {
+        const strokes = cfg.getStrokes();
+        if (Array.isArray(strokes)) strokes.length = 0;
+        if (cfg.clearLegacyDataUrl) cfg.clearLegacyDataUrl();
+        redrawAllCommitted();
+        scheduleSave();
+      }
+
+      function exportPngDataUrl() {
+        const strokes = cfg.getStrokes() || [];
+        const legacy = cfg.getLegacyDataUrl ? cfg.getLegacyDataUrl() : '';
+        if (!strokes.length && !legacy) return '';
+        if (cssW < 10 || cssH < 10) syncSizeAndRedraw();
+        if (baseCanvas.width < 10 || baseCanvas.height < 10) return legacy || '';
+        return baseCanvas.toDataURL('image/png');
+      }
+
+      return { syncSizeAndRedraw, redrawAllCommitted, undo, clear, exportPngDataUrl };
+    }
+
+    function updateToolButtonsUI() {
+      const hlStyles = {
+        criteria: { active: 'border-2 border-brand-600 bg-brand-100 text-brand-900 ring-2 ring-brand-200', idle: 'border border-slate-200 bg-white text-brand-800 hover:bg-brand-50' },
+        axis1:    { active: 'border-2 border-crimson-600 bg-crimson-100 text-crimson-900 ring-2 ring-crimson-200', idle: 'border border-slate-200 bg-white text-crimson-700 hover:bg-crimson-50' },
+        axis2:    { active: 'border-2 border-amber-500 bg-amber-100 text-amber-900 ring-2 ring-amber-200', idle: 'border border-slate-200 bg-white text-amber-700 hover:bg-amber-50' },
+        axis3:    { active: 'border-2 border-blue-600 bg-blue-100 text-blue-900 ring-2 ring-blue-200', idle: 'border border-slate-200 bg-white text-blue-700 hover:bg-blue-50' }
+      };
+      document.querySelectorAll('.hl-btn').forEach(b => {
+        const key = b.dataset.hl;
+        const on = !app.penOn && app.hlMode === key;
+        const st = hlStyles[key] || hlStyles.criteria;
+        b.className = 'hl-btn px-2.5 py-1 rounded-lg text-xs font-bold transition ' + (on ? st.active : st.idle);
+      });
     }
 
     function updatePenCanvasInteraction() {
-      const penC = $('penCanvas');
-      const photoC = $('photoDrawCanvas');
+      const penLive = $('penLiveCanvas');
+      const photoLive = $('photoLiveCanvas');
+      const noteLive = $('noteLiveCanvas');
+      const paraBox = $('passageParagraphs');
+
+      // Digital penLiveCanvas: active ONLY when penOn is true
+      if (penLive) {
+        penLive.classList.toggle('drawing-active', app.penOn);
+        penLive.classList.toggle('stylus-scroll', app.stylusOnly);
+      }
+      // Photo photoLiveCanvas: active in BOTH highlighter mode AND pen mode
+      if (photoLive) {
+        photoLive.classList.add('drawing-active');
+        photoLive.classList.toggle('stylus-scroll', app.stylusOnly);
+      }
+      // Scratchpad noteLiveCanvas: always active for Apple Pencil/Mouse, finger scrolls smoothly when stylusOnly ON!
+      if (noteLive) {
+        noteLive.classList.add('drawing-active');
+        noteLive.classList.toggle('stylus-scroll', app.stylusOnly);
+      }
+
+      if (paraBox) paraBox.classList.toggle('hl-swipe-cursor', !app.penOn);
+
       if (app.penOn) {
-        penC.classList.add('drawing-active');
-        photoC.classList.add('drawing-active');
         $('penModeBtn').textContent = '✒️ 만년필 ON';
         $('penModeBtn').classList.add('bg-slate-900', 'text-white', 'border-slate-900');
         $('penModeBtn').classList.remove('bg-white', 'text-slate-700');
       } else {
-        penC.classList.remove('drawing-active');
-        photoC.classList.remove('drawing-active');
         $('penModeBtn').textContent = '✒️ 만년필 OFF';
         $('penModeBtn').classList.remove('bg-slate-900', 'text-white', 'border-slate-900');
         $('penModeBtn').classList.add('bg-white', 'text-slate-700');
       }
+      updateToolButtonsUI();
+    }
+
+    function setLayoutMode(mode) {
+      app.layoutMode = mode;
+      const lp = $('leftPane');
+      const rp = $('rightPane');
+      document.querySelectorAll('.layout-btn').forEach(b => {
+        const on = b.dataset.layout === mode;
+        b.className = 'layout-btn px-2 py-1 rounded-lg transition ' +
+          (on ? 'bg-white text-brand-800 shadow-2xs' : 'text-slate-600 hover:bg-white/70');
+      });
+      if (mode === 'left') {
+        lp.classList.remove('hidden', 'md:w-[56%]');
+        lp.classList.add('w-full', 'flex-1');
+        rp.classList.add('hidden');
+      } else if (mode === 'right') {
+        lp.classList.add('hidden');
+        rp.classList.remove('hidden', 'h-[52%]', 'md:w-[44%]');
+        rp.classList.add('w-full', 'flex-1', 'h-full');
+      } else {
+        lp.classList.remove('hidden', 'w-full');
+        lp.classList.add('flex-1', 'md:w-[56%]');
+        rp.classList.remove('hidden', 'w-full', 'flex-1', 'h-full');
+        rp.classList.add('h-[52%]', 'md:h-auto', 'md:w-[44%]');
+      }
+      setTimeout(() => {
+        app.surfaces.digital?.syncSizeAndRedraw();
+        app.surfaces.photo?.syncSizeAndRedraw();
+        app.surfaces.note?.syncSizeAndRedraw();
+      }, 60);
     }
 
     /* =====================================================================
@@ -1811,6 +2543,7 @@
             id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
             name: f.name || ('사진 ' + (app.state.photos.length + 1)),
             dataUrl,
+            strokes: [],
             markupUrl: ''
           });
         } catch (err) {
@@ -1830,6 +2563,7 @@
         id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         name: label || ('붙여넣기 ' + (app.state.photos.length + 1)),
         dataUrl,
+        strokes: [],
         markupUrl: ''
       });
       app.activePhotoIdx = app.state.photos.length - 1;
@@ -1852,6 +2586,7 @@
         ctx.rotate(Math.PI / 2);
         ctx.drawImage(img, -img.width / 2, -img.height / 2);
         p.dataUrl = c.toDataURL('image/jpeg', 0.88);
+        p.strokes = [];
         p.markupUrl = '';
         renderPhotosUI();
         scheduleSave();
@@ -1895,10 +2630,10 @@
       }).join('');
 
       const active = photos[app.activePhotoIdx];
+      if (!Array.isArray(active.strokes)) active.strokes = [];
       const imgEl = $('activePhotoImg');
       imgEl.onload = () => {
-        resizeOverlayCanvas('photoDrawCanvas', 'photoCanvasBox', active.markupUrl || '');
-        restoreCanvasImage('photoDrawCanvas', active.markupUrl || '');
+        app.surfaces.photo?.syncSizeAndRedraw();
       };
       imgEl.src = active.dataUrl;
     }
@@ -2063,9 +2798,9 @@
       $('pdfView').classList.toggle('hidden', mode !== 'pdf');
       $('photoView').classList.toggle('hidden', mode !== 'photo');
       if (mode === 'pdf') loadDefaultPdfForYear(app.passage.year);
-      if (mode === 'digital') setTimeout(() => resizeOverlayCanvas('penCanvas', 'digitalPaper', app.state.penDataUrl), 60);
+      if (mode === 'digital') setTimeout(() => app.surfaces.digital?.syncSizeAndRedraw(), 40);
       if (mode === 'photo' && app.state.photos.length) {
-        setTimeout(() => resizeOverlayCanvas('photoDrawCanvas', 'photoCanvasBox', app.state.photos[app.activePhotoIdx]?.markupUrl || ''), 60);
+        setTimeout(() => app.surfaces.photo?.syncSizeAndRedraw(), 40);
       }
     }
 
@@ -2119,7 +2854,7 @@
     function renderExamPassageList(examData) {
       $('examListHeader').textContent = `✅ ${examData.examTitle || (examData.year + '학년도')} — 총 ${(examData.passages || []).length}개 지문`;
       $('examPassageList').innerHTML = (examData.passages || []).map((p, idx) => {
-        const hasLocal = !!localStorage.getItem('rt_state_' + p.id);
+        const hasLocal = !!(localStorage.getItem('rt_has_' + p.id) || localStorage.getItem('rt_state_' + p.id));
         const badge = hasLocal ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">이어풀기</span>' : '';
         return `<button type="button" data-pick-year="${examData.year}" data-pick-idx="${idx}" class="pick-passage-btn text-left p-3 rounded-2xl border border-slate-200 bg-white hover:border-brand-500 hover:bg-brand-50/40 transition">
           <div class="flex items-center justify-between gap-1 mb-1">
@@ -2691,9 +3426,9 @@ ${hlSummary}
     }
 
     async function callGeminiWithFallback(promptText, imageDataUrls) {
-      const apiKey = (localStorage.getItem('rt_gemini_key') || '').trim();
+      const apiKey = (app.apiKey || localStorage.getItem('rt_gemini_key') || '').trim();
       if (!apiKey) throw new Error('NO_API_KEY');
-      const preferred = localStorage.getItem('rt_gemini_model') || 'gemini-2.5-flash';
+      const preferred = app.apiModel || localStorage.getItem('rt_gemini_model') || 'gemini-2.5-flash';
       const models = Array.from(new Set([preferred, 'gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash']));
 
       const parts = [{ text: promptText }];
@@ -2736,7 +3471,8 @@ ${hlSummary}
       try {
         const prompt = buildAiPromptText();
         const imgs = (app.state.photos || []).map(p => p.dataUrl);
-        if (app.state.noteDataUrl) imgs.push(app.state.noteDataUrl);
+        const notePng = app.surfaces.note?.exportPngDataUrl() || app.state.noteDataUrl;
+        if (notePng) imgs.push(notePng);
         const { model, parsed } = await callGeminiWithFallback(prompt, imgs);
         app.state.aiAnalysis = parsed;
         scheduleSave();
@@ -2822,14 +3558,15 @@ ${hlSummary}
       }
 
       // Section 2: Notes & Offline Photos
-      if (incNotes && (st.memo || st.noteDataUrl || (st.photos && st.photos.length))) {
+      const exportedNotePng = app.surfaces.note?.exportPngDataUrl() || st.noteDataUrl || '';
+      if (incNotes && (st.memo || exportedNotePng || (st.photos && st.photos.length))) {
         html += `<div class="pdf-section pdf-avoid-break">
           <h2 style="font-size:14px;font-weight:800;color:#0f766e;border-left:4px solid #0f766e;padding-left:8px;margin:0 0 10px;">내 손글씨 노트 · 메타 메모 &amp; 오프라인 필기 사진</h2>`;
         if (st.memo) {
           html += `<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:10px;white-space:pre-line;"><b>✍️ 메타 메모:</b>\n${escHtml(st.memo)}</div>`;
         }
-        if (st.noteDataUrl) {
-          html += `<div style="margin-bottom:10px;"><div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;">손글씨 스냅샷</div><img src="${st.noteDataUrl}" style="max-width:100%;max-height:180px;border:1px solid #cbd5e1;border-radius:8px;" /></div>`;
+        if (exportedNotePng) {
+          html += `<div style="margin-bottom:10px;"><div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;">손글씨 스냅샷</div><img src="${exportedNotePng}" style="max-width:100%;max-height:180px;border:1px solid #cbd5e1;border-radius:8px;" /></div>`;
         }
         if (st.photos && st.photos.length) {
           html += `<div style="display:grid;grid-template-columns:1fr;gap:10px;">` +
@@ -2944,7 +3681,7 @@ ${hlSummary}
         </div>`;
       }
 
-      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v3.7.1 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
+      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v3.8 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
       return html;
     }
 
@@ -3013,51 +3750,76 @@ ${hlSummary}
       workspaceInited = true;
 
       await openIDB();
+      await loadPersistentApiConfig();
       renderYearButtons();
       renderMemberList();
-      $('apiKeyInput').value = localStorage.getItem('rt_gemini_key') || '';
-      $('modelSelect').value = localStorage.getItem('rt_gemini_model') || 'gemini-2.5-flash';
+      $('apiKeyInput').value = app.apiKey || '';
+      $('modelSelect').value = app.apiModel || 'gemini-2.5-flash';
 
-      // Setup Canvases
-      setupDrawingCanvas('penCanvas', {
-        requirePenMode: true,
-        respectStylusOnly: true,
-        allowEraser: true,
-        getColor: () => app.penColor,
-        onSave: (url) => { app.state.penDataUrl = url; scheduleSave(); }
+      // Setup 3 GoodNotes 120Hz Vector Ink Surfaces
+      app.surfaces.digital = createInkSurface({
+        baseId: 'penCanvas',
+        liveId: 'penLiveCanvas',
+        wrapId: 'digitalPaper',
+        isEnabled: () => app.penOn && app.leftMode === 'digital',
+        getStrokes: () => app.state?.penStrokes || [],
+        getLegacyDataUrl: () => app.state?.penDataUrl || '',
+        clearLegacyDataUrl: () => { if (app.state) app.state.penDataUrl = ''; },
+        getToolSpec: () => app.penEraser
+          ? { tool: 'eraser', color: '#000', size: 22 }
+          : { tool: 'pen', color: app.penColor, size: app.penWidth }
       });
-      setupDrawingCanvas('photoDrawCanvas', {
-        requirePenMode: true,
-        respectStylusOnly: true,
-        allowEraser: true,
-        getColor: () => app.penColor,
-        onSave: (url) => {
-          const p = app.state.photos[app.activePhotoIdx];
-          if (p) { p.markupUrl = url; scheduleSave(); }
+
+      app.surfaces.photo = createInkSurface({
+        baseId: 'photoDrawCanvas',
+        liveId: 'photoLiveCanvas',
+        wrapId: 'photoCanvasBox',
+        isEnabled: () => app.leftMode === 'photo' && (app.state?.photos?.length || 0) > 0,
+        getStrokes: () => {
+          const p = app.state?.photos?.[app.activePhotoIdx];
+          if (!p) return [];
+          if (!Array.isArray(p.strokes)) p.strokes = [];
+          return p.strokes;
+        },
+        getLegacyDataUrl: () => app.state?.photos?.[app.activePhotoIdx]?.markupUrl || '',
+        clearLegacyDataUrl: () => {
+          const p = app.state?.photos?.[app.activePhotoIdx];
+          if (p) p.markupUrl = '';
+        },
+        getToolSpec: () => {
+          if (app.penEraser) return { tool: 'eraser', color: '#000', size: 24 };
+          if (app.penOn) return { tool: 'pen', color: app.penColor, size: app.penWidth };
+          const c = (HL_COLORS[app.hlMode] || HL_COLORS.criteria).border;
+          return { tool: 'hl', color: c, size: 24 };
         }
       });
-      setupDrawingCanvas('noteCanvas', {
-        requirePenMode: false,
-        respectStylusOnly: false,
-        allowEraser: false,
-        lineWidth: 2,
-        getColor: () => app.noteColor,
-        onSave: (url) => { app.state.noteDataUrl = url; scheduleSave(); }
-      });
-      setTimeout(() => resizeOverlayCanvas('noteCanvas', 'noteCanvas', ''), 50);
-      const nc = $('noteCanvas');
-      if (nc && nc.parentElement) {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        nc.width = nc.parentElement.clientWidth * dpr;
-        nc.height = nc.parentElement.clientHeight * dpr;
-      }
 
-      // Highlighting on mouseup / touchend
-      $('passageParagraphs').addEventListener('mouseup', applySelectionHighlight);
-      $('passageParagraphs').addEventListener('touchend', () => setTimeout(applySelectionHighlight, 120));
+      app.surfaces.note = createInkSurface({
+        baseId: 'noteCanvas',
+        liveId: 'noteLiveCanvas',
+        wrapId: 'noteCanvasWrap',
+        isEnabled: () => true,
+        getStrokes: () => app.state?.noteStrokes || [],
+        getLegacyDataUrl: () => app.state?.noteDataUrl || '',
+        clearLegacyDataUrl: () => { if (app.state) app.state.noteDataUrl = ''; },
+        getToolSpec: () => ({ tool: 'pen', color: app.noteColor, size: 2.0 })
+      });
+
+      // Layout switcher & quick jump to questions
+      document.querySelectorAll('.layout-btn').forEach(btn => {
+        btn.addEventListener('click', () => setLayoutMode(btn.dataset.layout));
+      });
+      $('jumpQuestionsBtn')?.addEventListener('click', () => {
+        $('questionsSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      // Direct Swipe Highlighter (Apple Pencil + Mouse + optional Finger) + Native Selection Bar
+      setupDirectHighlighterSwipe();
       $('passageParagraphs').addEventListener('click', (e) => {
+        // Fallback click-to-remove when user tapped with finger while stylusOnly ON
+        if (app.penOn || e.pointerType !== 'touch' || !app.stylusOnly) return;
         const mk = e.target.closest('.rt-mark');
-        if (!mk || app.penOn) return;
+        if (!mk) return;
         const id = mk.dataset.hlid;
         app.state.highlights = app.state.highlights.filter(h => h.id !== id);
         renderParagraphs();
@@ -3071,14 +3833,18 @@ ${hlSummary}
         btn.addEventListener('click', () => {
           app.hlMode = btn.dataset.hl;
           app.penOn = false;
+          app.penEraser = false;
+          $('penEraserBtn').classList.remove('bg-slate-900', 'text-white');
           updatePenCanvasInteraction();
-          document.querySelectorAll('.hl-btn').forEach(b => {
-            const on = b.dataset.hl === app.hlMode;
-            b.classList.toggle('border-2', on);
-            b.classList.toggle('border-brand-600', on);
-            b.classList.toggle('ring-2', on);
-            b.classList.toggle('ring-brand-200', on);
-          });
+          const labels = { criteria: '🎯 기준점', axis1: '🟥 1축', axis2: '🟨 2축', axis3: '🟦 3축' };
+          showToast(`${labels[app.hlMode] || '형광펜'} 선택됨 — 텍스트 위를 쓱 그어주세요!`);
+        });
+      });
+      document.querySelectorAll('.float-hl-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          app.hlMode = btn.dataset.floathl;
+          updateToolButtonsUI();
+          applySelectionHighlight(btn.dataset.floathl);
         });
       });
 
@@ -3119,22 +3885,32 @@ ${hlSummary}
         $('penEraserBtn').classList.toggle('bg-slate-900', app.penEraser);
         $('penEraserBtn').classList.toggle('text-white', app.penEraser);
       });
+      document.querySelectorAll('.pen-width-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          app.penWidth = Number(btn.dataset.penwidth) || 2.2;
+          document.querySelectorAll('.pen-width-btn').forEach(b => {
+            const on = b === btn;
+            b.className = 'pen-width-btn px-1.5 py-0.5 rounded ' + (on ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600');
+          });
+        });
+      });
+      $('penUndoBtn').addEventListener('click', () => {
+        const surf = app.leftMode === 'photo' ? app.surfaces.photo : app.surfaces.digital;
+        if (surf?.undo()) showToast('↩ 한 획 되돌렸습니다.');
+        else showToast('되돌릴 필기가 없습니다.', 'warn');
+      });
       $('penClearBtn').addEventListener('click', () => {
-        if (app.leftMode === 'photo' && app.state.photos[app.activePhotoIdx]) {
-          app.state.photos[app.activePhotoIdx].markupUrl = '';
-          restoreCanvasImage('photoDrawCanvas', '');
-        } else {
-          app.state.penDataUrl = '';
-          restoreCanvasImage('penCanvas', '');
-        }
-        scheduleSave();
-        showToast('필기를 지웠습니다.');
+        if (app.leftMode === 'photo') app.surfaces.photo?.clear();
+        else app.surfaces.digital?.clear();
+        showToast('필기를 모두 지웠습니다.');
       });
       $('stylusOnlyBtn').addEventListener('click', () => {
         app.stylusOnly = !app.stylusOnly;
         $('stylusOnlyBtn').textContent = app.stylusOnly ? '✏️ 펜전용 ON' : '👆 손가락 허용';
         $('stylusOnlyBtn').classList.toggle('bg-brand-700', app.stylusOnly);
         $('stylusOnlyBtn').classList.toggle('bg-slate-600', !app.stylusOnly);
+        updatePenCanvasInteraction();
+        showToast(app.stylusOnly ? '✏️ 애플펜슬 전용 ON (손가락은 스크롤)' : '👆 손가락 그리기·형광펜 허용됨');
       });
 
       // X-Ray, Replay, Zoom, Clear Highlights
@@ -3176,10 +3952,11 @@ ${hlSummary}
           btn.classList.add('bg-slate-900', 'text-white');
         });
       });
+      $('noteUndoBtn').addEventListener('click', () => {
+        app.surfaces.note?.undo();
+      });
       $('noteClearBtn').addEventListener('click', () => {
-        app.state.noteDataUrl = '';
-        restoreCanvasImage('noteCanvas', '');
-        scheduleSave();
+        app.surfaces.note?.clear();
       });
       $('userMemoInput').addEventListener('input', (e) => {
         app.state.memo = e.target.value;
@@ -3290,15 +4067,24 @@ ${hlSummary}
         }
       });
 
-      // Settings actions
+      // Settings actions (Instant auto-save on input/change — enter once forever!)
+      $('apiKeyInput').addEventListener('input', () => {
+        persistApiConfig($('apiKeyInput').value, $('modelSelect').value);
+      });
+      $('modelSelect').addEventListener('change', () => {
+        persistApiConfig($('apiKeyInput').value, $('modelSelect').value);
+        showToast('💾 우선 모델이 자동 저장되었습니다.');
+      });
+      $('toggleApiVisBtn').addEventListener('click', () => {
+        const inp = $('apiKeyInput');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
       $('saveApiBtn').addEventListener('click', () => {
-        localStorage.setItem('rt_gemini_key', $('apiKeyInput').value.trim());
-        localStorage.setItem('rt_gemini_model', $('modelSelect').value);
-        showToast('💾 API 설정이 저장되었습니다.');
+        persistApiConfig($('apiKeyInput').value, $('modelSelect').value);
+        showToast('✅ API 키가 영구 저장되었습니다! 이제 다시 입력하지 않아도 됩니다.');
       });
       $('testApiBtn').addEventListener('click', async () => {
-        localStorage.setItem('rt_gemini_key', $('apiKeyInput').value.trim());
-        localStorage.setItem('rt_gemini_model', $('modelSelect').value);
+        persistApiConfig($('apiKeyInput').value, $('modelSelect').value);
         const resEl = $('apiTestResult');
         resEl.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-crimson-50', 'text-crimson-800');
         resEl.classList.add('bg-slate-100', 'text-slate-700');
@@ -3546,11 +4332,13 @@ ${hlSummary}
       });
 
       window.addEventListener('resize', () => {
-        if (app.leftMode === 'digital') resizeOverlayCanvas('penCanvas', 'digitalPaper', app.state.penDataUrl);
-        if (app.leftMode === 'photo' && app.state.photos.length) {
-          resizeOverlayCanvas('photoDrawCanvas', 'photoCanvasBox', app.state.photos[app.activePhotoIdx]?.markupUrl || '');
-        }
+        app.surfaces.digital?.syncSizeAndRedraw();
+        app.surfaces.photo?.syncSizeAndRedraw();
+        app.surfaces.note?.syncSizeAndRedraw();
       });
+
+      // Sync initial highlighter & canvas interaction state
+      updatePenCanvasInteraction();
 
       // Load initial built-in demo passage
       await loadPassage(DEMO_PASSAGE);
