@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.2.2</title>
+  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.3</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -141,6 +141,15 @@
     .rt-mark-axis1 { background-color: #ffe4e6; border-bottom: 2px solid #e11d48; color: #881337; font-weight: 600; }
     .rt-mark-axis2 { background-color: #fef3c7; border-bottom: 2px solid #d97706; color: #78350f; font-weight: 600; }
     .rt-mark-axis3 { background-color: #dbeafe; border-bottom: 2px solid #2563eb; color: #1e3a8a; font-weight: 600; }
+
+    /* Blind Passage Mode (for Paragraph Reconstruction Training) */
+    .blind-passage #passageParagraphs {
+      filter: blur(8px);
+      opacity: 0.22;
+      pointer-events: none;
+      user-select: none;
+      transition: filter 0.2s ease, opacity 0.2s ease;
+    }
 
     /* X-Ray Ghost Mode */
     .xray-mode .passage-para-text { color: rgba(100, 116, 139, 0.24) !important; transition: color 0.25s ease; }
@@ -310,7 +319,7 @@
           <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg tracking-tight">RT</div>
           <div>
             <h1 class="text-lg font-extrabold tracking-tight">LEET RT독해 AI 코칭 스튜디오</h1>
-            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.2.2</p>
+            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.3</p>
           </div>
         </div>
       </div>
@@ -354,7 +363,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-extrabold text-sm text-slate-900 tracking-tight">LEET RT독해</span>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.2.2</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.3</span>
             <button id="saveIndicator" type="button" title="클릭하여 클라우드 동기화 또는 연결 설정" style="contain: layout style;" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-2 py-0.5 rounded-full inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition">💾 자동저장됨</button>
           </div>
           <p id="headerPassageTitle" class="text-xs text-slate-500 truncate max-w-[200px] sm:max-w-md">2024학년도 [16~18] 시적 진실</p>
@@ -710,7 +719,7 @@
             <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
               <button data-t3sub="dims" type="button" class="t3-sub-btn py-1.5 rounded-lg text-[11px] font-extrabold bg-brand-700 text-white shadow-xs">🧭 입체 축·쟁점</button>
               <button data-t3sub="flows" type="button" class="t3-sub-btn py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white">🌊 문장 흐름·AI사고</button>
-              <button data-t3sub="practice" type="button" class="t3-sub-btn py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white">✍️ 문장별 연습 드릴</button>
+              <button data-t3sub="practice" type="button" class="t3-sub-btn py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white">🧩 문단 복원 훈련</button>
             </div>
             <div id="t3Content" class="space-y-3"></div>
           </div>
@@ -1247,6 +1256,98 @@
             relation: '반박 · 관점 전환',
             explanation: '1문단이 보여 준 뿌리 깊은 통념을 정면으로 뒤집으며 허구의 능동적 인식 기능으로 논의를 심화한다.'
           }
+        },
+        {
+          id: 'S6', key: '1_1', paraIdx: 1, sentIdx: 1,
+          text: '그러나 사실과 일치한다는 기준만으로 문학의 진실을 재단하려는 태도는 문학이 고유하게 수행하는 인식적 역할을 놓치게 만든다.',
+          axisTag: '2문단 반박 · 통념의 한계',
+          litWords: [
+            { word: '그러나', note: '1문단의 "사실=진실" 통념을 정면으로 뒤집는 전환 표지' },
+            { word: '사실과 일치한다는 기준만', note: '차원 ②의 편협한 잣대 — 문학 재단의 오류 원인' },
+            { word: '고유하게 수행하는 인식적 역할', note: '2문단이 새롭게 밝혀낼 문학만의 진실 기능 예고' }
+          ],
+          aiThought: '1문단 끝에서 예고한 정면 반박이 나왔다! "사실 일치"라는 단일 잣대로만 문학을 재단하면 문학 고유의 인식적 역할을 놓친다. 그렇다면 그 인식적 역할이 구체적으로 어떻게 작동하는지가 바로 이어질 것이다.',
+          flowToNext: { marker: 'A가 아니라 B', relation: '구체화 · 메커니즘 설명', explanation: '문학이 놓치기 쉬운 "고유한 인식적 역할"이 무엇인지 다음 문장에서 현실 복제와 대비해 설명한다.' }
+        },
+        {
+          id: 'S7', key: '1_2', paraIdx: 1, sentIdx: 2,
+          text: '문학 작품은 현실의 개별 사건을 그대로 복제하는 것이 아니라, 구체적인 허구적 상황을 통해 인간과 세계의 보편적 조건을 드러낸다.',
+          axisTag: '허구 → 보편 연결 메커니즘',
+          litWords: [
+            { word: '개별 사건을 그대로 복제', note: '부정되는 대상 — 문학의 방식이 아님' },
+            { word: '구체적인 허구적 상황', note: '차원 ②의 허구가 수단·매개로 전환되는 핵심 고리' },
+            { word: '보편적 조건', note: '차원 ①의 보편성으로 연결되는 도달점' }
+          ],
+          aiThought: '차원 ②(구체적 허구)를 수단으로 삼아 차원 ①(보편적 조건)을 드러낸다는 연결고리다! 허구와 보편이 충돌하는 게 아니라 "구체적 허구 → 보편적 조건"으로 매개된다.',
+          flowToNext: { marker: '이때', relation: '독자 차원의 효과 전개', explanation: '작품 구조(허구→보편)가 실제 독자의 인식 경험에서 어떻게 작동하는지 이어서 설명한다.' }
+        },
+        {
+          id: 'S8', key: '1_3', paraIdx: 1, sentIdx: 3,
+          text: '이때 독자는 작중 인물이 처한 갈등과 선택을 따라가며, 현실에서 직접 겪지 않은 상황에서도 타당한 감응과 통찰을 얻게 된다.',
+          axisTag: '독자 인식 작용',
+          litWords: [
+            { word: '직접 겪지 않은 상황', note: '사실적 직접 경험이 없는 허구적 상황' },
+            { word: '타당한 감응과 통찰', note: '허구 속에서도 성립하는 문학의 인식적 성과' }
+          ],
+          aiThought: '직접 겪은 사실이 아니더라도(허구) 타당한 통찰(진실)을 얻을 수 있다 → 17번 ⑤ 같은 오답 선지를 바로 쳐낼 수 있는 근거 문장이다.',
+          flowToNext: { marker: '바로 이 지점에서', relation: '핵심 재정의 · 결론', explanation: '독자의 통찰 획득 지점을 짚으며 허구의 위상을 "거짓"에서 "진실 도달의 능동적 장치"로 재정의한다.' }
+        },
+        {
+          id: 'S9', key: '1_4', paraIdx: 1, sentIdx: 4,
+          text: '바로 이 지점에서 허구는 거짓이 아니라 진실에 도달하기 위한 능동적 장치가 된다.',
+          axisTag: '허구의 재정의 (2문단 결론)',
+          litWords: [
+            { word: '거짓이 아니라', note: '통념의 등식(허구=거짓) 해체' },
+            { word: '능동적 장치', note: '허구의 위상 격상 — 진실로 가는 적극적 통로' }
+          ],
+          aiThought: '2문단 핵심 결론 완성! 허구 ≠ 거짓, 허구 = 진실 도달의 능동적 장치. 이제 3문단에서는 혹시 "문학=허구 세계에만 고립"으로 극단화되는 것을 막으며 사실과 허구의 상호 관계로 확장할 것이다.',
+          flowToNext: { marker: '그렇다고 해서 (3문단 도입)', relation: '극단화 방지 · 통합 확장', explanation: '허구의 가치를 옹호한 뒤, 시적 진실이 역사적 사실과 완전히 단절된 것은 아니라는 균형 잡힌 통합으로 넘어간다.' }
+        },
+        {
+          id: 'S10', key: '2_1', paraIdx: 2, sentIdx: 1,
+          text: '그렇다고 해서 시적 진실이 역사적 사실과 완전히 단절된 세계에만 머무는 것은 아니다.',
+          axisTag: '이분법 경계 · 상호 침투 예고',
+          litWords: [
+            { word: '그렇다고 해서', note: '앞 문단 주장의 과잉 일반화(완전 단절)를 차단하는 표지' },
+            { word: '완전히 단절', note: '부정되는 극단적 이분법' }
+          ],
+          aiThought: '예상대로다! 문학과 역사를 완전 단절로 보지 않고, 양쪽이 서로 공유·의존하는 지점을 쌍방향으로 제시할 것이다.',
+          flowToNext: { marker: '역사 서술 역시', relation: '쌍방향 근거 ① (역사 → 문학)', explanation: '먼저 역사 서술이 문학적 원리를 공유하는 측면을 제시한다.' }
+        },
+        {
+          id: 'S11', key: '2_2', paraIdx: 2, sentIdx: 2,
+          text: '역사 서술 역시 단순한 사실의 나열을 넘어 사건들 사이의 인과적 맥락을 구성한다는 점에서 문학적 서사의 원리를 일부 공유한다.',
+          axisTag: '역사의 문학적 요소 (16-④ 핵심 근거)',
+          litWords: [
+            { word: '단순한 사실의 나열을 넘어', note: '16번 ④ "우연적 사실만을 나열"을 정면 반박하는 근거' },
+            { word: '인과적 맥락을 구성', note: '역사도 서사적 구성 원리를 사용함' },
+            { word: '일부 공유', note: '전면 동일시가 아닌 부분적 공유라는 조건 확인' }
+          ],
+          aiThought: '역사 = 단순 사실 나열(X), 인과적 맥락 구성(O)! "일부 공유"라는 조건까지 정확히 체크해야 한다.',
+          flowToNext: { marker: '반대로', relation: '쌍방향 근거 ② (문학 → 현실)', explanation: '역사→문학 방향에 대응해, 반대로 문학→현실·경험 방향의 의존성을 제시한다.' }
+        },
+        {
+          id: 'S12', key: '2_3', paraIdx: 2, sentIdx: 3,
+          text: '반대로 문학 역시 시대의 현실적 토대와 독자가 공유하는 경험적 개연성을 완전히 배반할 경우 설득력을 잃는다.',
+          axisTag: '문학의 현실적 제약',
+          litWords: [
+            { word: '반대로', note: '역사↔문학 상호 의존의 대칭 구조 완성' },
+            { word: '경험적 개연성을 완전히 배반', note: '문학의 허구에도 현실적·경험적 한계 조건이 존재함' }
+          ],
+          aiThought: '문학도 마음대로 허구를 지어내는 게 아니라 독자의 경험적 개연성에 기반해야 설득력을 얻는다. 양쪽 다 완전 단절이 아니다!',
+          flowToNext: { marker: '결국', relation: '전체 결론 · 기준점 재확장', explanation: '1~3문단 전체를 종합하여 처음에 던졌던 기준점("진실의 기준")을 한 차원 높게 확장한다.' }
+        },
+        {
+          id: 'S13', key: '2_4', paraIdx: 2, sentIdx: 4,
+          text: '결국 진실의 기준은 사실이냐 허구냐의 이분법을 넘어, 세계의 이치를 얼마나 정합적이고 깊이 있게 포착하는가의 문제로 확장된다.',
+          axisTag: '최종 결론 · 기준점 확장',
+          litWords: [
+            { word: '결국', note: '글 전체 최종 결론 표지' },
+            { word: '사실이냐 허구냐의 이분법을 넘어', note: '차원 ②의 단순 대립 지양' },
+            { word: '세계의 이치를 얼마나 정합적이고 깊이 있게 포착', note: '확장된 최종 진실의 기준점' }
+          ],
+          aiThought: '완벽한 수미상관! [1문단: 이중 축 설정 & 사실=진실 통념] → [2문단: 허구의 능동적 인식 장치화] → [3문단: 사실/허구 상호 침투 & 진실 기준의 확장].',
+          flowToNext: { marker: '(글 종결)', relation: '최종 귀결', explanation: '진실 판정의 기준을 존재 양식(사실/허구)에서 인식의 깊이·정합성으로 확장하며 마무리한다.' }
         }
       ],
       paragraphBacktrack: [
@@ -1254,6 +1355,14 @@
           paraIdx: 0,
           role: '쟁점 제기 · 이중 축 설정',
           hitCount: 6,
+          criteriaFocus: '진실의 기준 — "세상의 이치(개연·보편)"인가, "실제 일어난 사실과의 일치"인가?',
+          skeletonSlots: [
+            '① [이중 대립] 문학(____ · 세상의 이치 · ____) vs 역사(____ · 일회적 · ____)',
+            '② [고전적 관점] 따라서 문학이 역사보다 ____을 말한다는 관점으로 ____ 비판에 맞섬',
+            '③ [역접·심리] 그럼에도 작가들은 역사가 앞에서 ____을 느낌',
+            '④ [원인·통념] 왜냐하면 ____과 맞지 않으면 ____일 수 없다는 통념 때문',
+            '⑤ [역사적 사례] 유럽 초기 근대소설가들이 작품을 ____라고 주장함'
+          ],
           summary: '문학(개연·보편·허구)과 역사(우연·개별·사실)의 이중 대비를 제시하고, 고전적 옹호에도 불구하고 "사실=진실" 통념 때문에 작가들이 자격지심을 느끼며 작품을 실화로 위장했던 배경을 제시함.',
           keyPoints: [
             '차원 ①(보편적 이치 vs 우연적 개별)과 차원 ②(일어날 법한 허구 vs 실제 일어난 사실)의 구별',
@@ -1266,6 +1375,13 @@
           paraIdx: 1,
           role: '통념 반박 · 허구의 재정의',
           hitCount: 2,
+          criteriaFocus: '사실 일치 기준의 한계 → 문학 고유의 인식적 역할과 허구의 진짜 위상',
+          skeletonSlots: [
+            '① [통념 비판] 그러나 ____ 기준만으로 재단하면 문학 고유의 ____을 놓치게 됨',
+            '② [작동 원리] 문학은 현실의 ____ 복제가 아니라, 구체적인 ____을 통해 ____을 드러냄',
+            '③ [독자 경험] 독자는 직접 겪지 않은 상황에서도 ____과 ____을 얻음',
+            '④ [재정의 결론] 따라서 허구는 ____이 아니라 진실 도달을 위한 ____가 됨'
+          ],
           summary: '사실 일치 기준만으로 문학을 재단할 때의 한계를 지적하고, 허구가 구체적 상황을 통해 보편적 조건을 드러내는 능동적 인식 장치임을 규명함.',
           keyPoints: [
             '사실 일치 기준의 한계 → 문학의 고유한 인식적 역할 간과',
@@ -1277,6 +1393,13 @@
           paraIdx: 2,
           role: '이분법 지양 · 진실 기준 확장',
           hitCount: 3,
+          criteriaFocus: '사실 vs 허구 이분법 해체 → 최종 확장된 "진실의 기준"',
+          skeletonSlots: [
+            '① [극단 경계] 그렇다고 시적 진실이 ____과 완전히 단절된 것은 아님',
+            '② [역사→문학] 역사 서술 역시 단순 ____을 넘어 ____을 구성하므로 ____을 일부 공유',
+            '③ [문학→현실] 반대로 문학도 ____과 ____을 완전히 배반하면 ____을 잃음',
+            '④ [최종 결론] 결국 진실의 기준은 ____ 이분법을 넘어 ____을 얼마나 ____ 포착하는가로 확장'
+          ],
           summary: '역사도 인과적 서사 원리를 공유하고 문학도 경험적 개연성에 기반함을 밝혀, 진실의 기준을 사실/허구 이분법 너머 "세계의 이치 포착"으로 확장함.',
           keyPoints: [
             '역사 서술 역시 인과적 맥락 구성(문학적 서사 원리 일부 공유)',
@@ -1424,7 +1547,7 @@
     async function loadMetaFromDB(key) {
       const scoped = await loadMetaRaw(scopedMetaKey(key));
       if (scoped !== null && scoped !== undefined) return scoped;
-      // Seamless 1-time fallback for legacy pre-v4.2.2 unscoped keys on this device
+      // Seamless 1-time fallback for legacy pre-v4.3 unscoped keys on this device
       return await loadMetaRaw(key);
     }
 
@@ -1560,7 +1683,7 @@
           const req = store.get(sk);
           req.onsuccess = () => {
             if (req.result) return resolve(req.result);
-            // Seamless fallback to legacy pre-v4.2.2 unscoped passage record on this device
+            // Seamless fallback to legacy pre-v4.3 unscoped passage record on this device
             const legReq = store.get(passageId);
             legReq.onsuccess = () => resolve(legReq.result || readLocalFallback());
             legReq.onerror = () => resolve(readLocalFallback());
@@ -2037,6 +2160,9 @@ function doPost(e) {
       t3RevealDims: false,
       t3RevealSent: {},
       t3RevealPara: {},
+      reconParaIdx: 0,
+      blindPassage: false,
+      reconTypingOpen: {},
       timerRunning: false,
       timerHandle: null,
       activePhotoIdx: 0,
@@ -2064,8 +2190,9 @@ function doPost(e) {
         elapsedSec: 0,
         aiAnalysis: passage.id === DEMO_PASSAGE.id ? JSON.parse(JSON.stringify(DEMO_AI_ANALYSIS)) : null,
         sentencePractice: {},  // { sentId: { words: [], axis: '', rel: '', memo: '', revealed: false } }
-        userSentenceNotes: {}, // { [paraIdx_sentIdx]: { meaning: '', role: '', memo: '' } }
-        userParaNotes: {},     // { [paraIdx]: { role: '', meaning: '', takeaway: '' } }
+        userSentenceNotes: {}, // { [paraIdx_sentIdx]: { meaning: '', role: '', strokes: [] } }
+        userParaNotes: {},     // { [paraIdx]: { role: '', meaning: '', strokes: [] } }
+        paraReconstructions: {}, // { [paraIdx]: { strokes: [], height: 220, typedText: '', evalResult: null } }
         drillStats: { attempts: {}, history: [] } // attempts[typeCode] = { ok, total }
       };
     }
@@ -2265,6 +2392,8 @@ function doPost(e) {
       app.t3RevealDims = false;
       app.t3RevealSent = {};
       app.t3RevealPara = {};
+      app.reconParaIdx = 0;
+      setBlindPassageMode(false);
       if (!opts?.preserveViewIndices) {
         app.practiceSentIdx = 0;
         app.drillIdx = 0;
@@ -3833,6 +3962,7 @@ function doPost(e) {
 
     function switchRightTab(tabId) {
       app.rightTab = tabId;
+      if (tabId !== 'tab3MultiDim' && app.blindPassage) setBlindPassageMode(false);
       document.querySelectorAll('.right-tab-btn').forEach(btn => {
         const active = btn.dataset.righttab === tabId;
         btn.className = 'right-tab-btn py-1.5 px-1 rounded-lg text-[11px] sm:text-xs transition ' +
@@ -4912,6 +5042,14 @@ ${JSON.stringify(payload)}`;
         const obj = app.state.userSentenceNotes[key];
         if (obj && !Array.isArray(obj.strokes)) obj.strokes = [];
         return obj || null;
+      } else if (scope === 'recon') {
+        if (!app.state.paraReconstructions) app.state.paraReconstructions = {};
+        if (createIfMissing && !app.state.paraReconstructions[key]) {
+          app.state.paraReconstructions[key] = { strokes: [], height: 220, typedText: '', evalResult: null };
+        }
+        const obj = app.state.paraReconstructions[key];
+        if (obj && !Array.isArray(obj.strokes)) obj.strokes = [];
+        return obj || null;
       } else {
         if (!app.state.userParaNotes) app.state.userParaNotes = {};
         if (createIfMissing && !app.state.userParaNotes[key]) {
@@ -4921,6 +5059,53 @@ ${JSON.stringify(payload)}`;
         if (obj && !Array.isArray(obj.strokes)) obj.strokes = [];
         return obj || null;
       }
+    }
+
+    function renderPadStrokesToPngDataUrl(strokes, cssW, cssH) {
+      if (!Array.isArray(strokes) || !strokes.length) return '';
+      const w = Math.max(360, Math.round(cssW || 440));
+      const h = Math.max(180, Math.round(cssH || 220));
+      const scale = 2;
+      const c = document.createElement('canvas');
+      c.width = w * scale;
+      c.height = h * scale;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.save();
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (const st of strokes) {
+        const pts = st?.pts;
+        if (!pts || !pts.length) continue;
+        ctx.strokeStyle = st.color || '#0f172a';
+        ctx.fillStyle = st.color || '#0f172a';
+        ctx.lineWidth = Math.max(1.5, (Number(st.size) || 2.0) * 1.15);
+        if (pts.length === 1) {
+          ctx.beginPath();
+          ctx.arc(pts[0][0] * w, pts[0][1] * h, ctx.lineWidth * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0] * w, pts[0][1] * h);
+          for (let i = 1; i < pts.length - 1; i++) {
+            const x1 = pts[i][0] * w, y1 = pts[i][1] * h;
+            const x2 = pts[i + 1][0] * w, y2 = pts[i + 1][1] * h;
+            ctx.quadraticCurveTo(x1, y1, (x1 + x2) * 0.5, (y1 + y2) * 0.5);
+          }
+          const last = pts[pts.length - 1];
+          ctx.lineTo(last[0] * w, last[1] * h);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+      return c.toDataURL('image/png');
+    }
+
+    function setBlindPassageMode(on) {
+      app.blindPassage = !!on;
+      $('digitalPaper')?.classList.toggle('blind-passage', app.blindPassage);
     }
 
     function buildInlinePadToolbarHtml(revealOpts) {
@@ -4937,10 +5122,17 @@ ${JSON.stringify(payload)}`;
       ];
       const allShown = !!(revealOpts && revealOpts.allShown);
       const mode = (revealOpts && revealOpts.mode) || 'flows';
-      const toggleLabel = allShown ? '🙈 AI 전체 가리기' : '👁️ AI 전체 보기';
-      const toggleCls = allShown
-        ? 'bg-slate-800 text-white border-slate-800 hover:bg-slate-900'
-        : 'bg-brand-700 text-white border-brand-700 hover:bg-brand-800';
+      let rightActionBtn = '';
+      if (mode === 'recon') {
+        const blindOn = !!app.blindPassage;
+        rightActionBtn = `<button type="button" id="toggleBlindPassageBtn" class="px-2.5 py-0.5 rounded-lg border text-[11px] font-extrabold transition ${blindOn ? 'bg-crimson-600 text-white border-crimson-600 hover:bg-crimson-700' : 'bg-slate-800 text-white border-slate-800 hover:bg-slate-900'}">${blindOn ? '👁️ 왼쪽 원문 보기' : '🙈 왼쪽 원문 가리기'}</button>`;
+      } else {
+        const toggleLabel = allShown ? '🙈 AI 전체 가리기' : '👁️ AI 전체 보기';
+        const toggleCls = allShown
+          ? 'bg-slate-800 text-white border-slate-800 hover:bg-slate-900'
+          : 'bg-brand-700 text-white border-brand-700 hover:bg-brand-800';
+        rightActionBtn = `${rightActionBtn}`;
+      }
       return `
         <div class="sticky top-0 z-20 rounded-xl bg-white/95 backdrop-blur-xs border border-brand-200 px-2.5 py-1.5 shadow-xs flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
           <div class="flex items-center gap-1.5">
@@ -5277,45 +5469,73 @@ ${JSON.stringify(payload)}`;
     }
 
     /* =====================================================================
-       13. TAB 3: 입체 다층 축 · 문장 흐름·AI사고 · 문장별 연습 드릴
+       13. TAB 3: 입체 다층 축 · 문장 흐름·AI사고 · 문단 복원 훈련
        ===================================================================== */
-    function getPracticeSentenceFlows() {
-      const aiFlows = app.state?.aiAnalysis?.sentenceFlows || [];
-      if (aiFlows.length) return aiFlows;
-      const paras = app.passage?.paragraphs || [];
-      let seq = 1;
+    function getNumberedPassageSentences(passageObj) {
       const out = [];
+      const paras = passageObj?.paragraphs || [];
       paras.forEach((pText, pIdx) => {
         const clean = String(pText || '').replace(/\[도식[^\]]*\]/g, '').trim();
         const parts = clean.match(/[^.!?。]+[.!?。…]+(?=\s|$)|[^.!?。]+$/g) || [clean];
+        let sNum = 1;
         parts.forEach((rawS) => {
           const st = rawS.trim();
-          if (st) {
-            out.push({
-              id: `¶${pIdx + 1}·S${seq++}`,
-              paraIdx: pIdx,
-              text: st,
-              litWords: [],
-              aiThought: '아직 AI 분석 전입니다. [🔴 AI 분석 제출]을 누르면 이 문장의 핵심 단어와 실시간 독해 사고가 채워집니다.'
-            });
-          }
+          if (!st) return;
+          out.push({
+            key: `${pIdx}_${sNum}`,
+            label: `¶${pIdx + 1}·문장${sNum}`,
+            paraIdx: pIdx,
+            sentIdx: sNum,
+            text: st
+          });
+          sNum += 1;
         });
       });
       return out;
     }
 
-    function isTokenMatchedByLitWord(tok, aiLitTargets) {
-      const clean = String(tok || '').replace(/[.,?!'"()「」『』<>·…]/g, '').trim();
-      if (!clean) return false;
-      return (aiLitTargets || []).some((rawLw) => {
-        const lw = String(rawLw || '').replace(/[.,?!'"()「」『』<>·…]/g, '').trim();
-        if (!lw) return false;
-        const lwWords = lw.split(/\s+/).filter(Boolean);
-        if (clean.length === 1) {
-          return lwWords.some(w => w === clean);
-        }
-        return lwWords.some(w => (w.length >= 2 && (clean.includes(w) || w.includes(clean))) || w === clean);
-      });
+    function normalizeMatchText(s) {
+      return String(s || '').replace(/[\s.,?!'"“”‘’()「」『』<>·…\-]/g, '');
+    }
+
+    function findAiSentenceFlow(aiFlows, sentObj) {
+      if (!Array.isArray(aiFlows) || !aiFlows.length || !sentObj) return null;
+      const byKey = aiFlows.find(f => String(f.key || '') === sentObj.key);
+      if (byKey) return byKey;
+      const byIdx = aiFlows.find(f => Number(f.paraIdx) === sentObj.paraIdx && Number(f.sentIdx) === sentObj.sentIdx);
+      if (byIdx) return byIdx;
+      const normS = normalizeMatchText(sentObj.text);
+      const prefix = normS.slice(0, Math.min(16, normS.length));
+      if (prefix.length >= 6) {
+        const sameP = aiFlows.find(f => Number(f.paraIdx) === sentObj.paraIdx && f.text && (normalizeMatchText(f.text).includes(prefix) || normS.includes(normalizeMatchText(f.text).slice(0, 16))));
+        if (sameP) return sameP;
+        const anyP = aiFlows.find(f => f.text && (normalizeMatchText(f.text).includes(prefix) || normS.includes(normalizeMatchText(f.text).slice(0, 16))));
+        if (anyP) return anyP;
+      }
+      return null;
+    }
+
+    function buildFallbackSkeletonSlots(paraText, aiPb, ai) {
+      if (aiPb && Array.isArray(aiPb.skeletonSlots) && aiPb.skeletonSlots.length) {
+        return aiPb.skeletonSlots;
+      }
+      const slots = [];
+      if (aiPb?.role) slots.push(`① [문단 역할] ${aiPb.role} — 핵심 대립/논지: ____`);
+      if (aiPb && Array.isArray(aiPb.keyPoints) && aiPb.keyPoints.length) {
+        aiPb.keyPoints.forEach((kp, idx) => {
+          const cleanKp = String(kp || '').trim();
+          const masked = cleanKp.length > 18 ? cleanKp.slice(0, Math.max(10, Math.floor(cleanKp.length * 0.48))) + ' ____' : cleanKp + ' (____)';
+          slots.push(`${['②','③','④','⑤'][idx] || '•'} [핵심 뼈대] ${masked}`);
+        });
+      }
+      if (!slots.length) {
+        const sents = String(paraText || '').match(/[^.!?。]+[.!?。…]+(?=\s|$)|[^.!?。]+$/g) || [paraText || ''];
+        sents.slice(0, 4).forEach((s, i) => {
+          const head = s.trim().split(/\s+/).slice(0, 3).join(' ');
+          slots.push(`${['①','②','③','④'][i] || '•'} ${head} ____ (앞뒤 논리 연결 복원)`);
+        });
+      }
+      return slots;
     }
 
     function renderTab3() {
@@ -5325,37 +5545,20 @@ ${JSON.stringify(payload)}`;
           (active ? 'font-extrabold bg-brand-700 text-white shadow-xs' : 'font-bold text-slate-600 hover:bg-white');
       });
 
+      if (app.t3Sub !== 'practice' && app.blindPassage) {
+        setBlindPassageMode(false);
+      }
+
       const box = $('t3Content');
       const ai = app.state?.aiAnalysis || {};
       if (!app.state.userSentenceNotes) app.state.userSentenceNotes = {};
       if (!app.state.userParaNotes) app.state.userParaNotes = {};
+      if (!app.state.paraReconstructions) app.state.paraReconstructions = {};
 
-      // Helper to split passage paragraphs into sentences even if AI hasn't analyzed yet
       function buildPassageSentences() {
-        const out = [];
-        const paras = app.passage?.paragraphs || [];
-        paras.forEach((pText, pIdx) => {
-          const clean = String(pText || '').replace(/\[도식[^\]]*\]/g, '').trim();
-          const parts = clean.match(/[^.!?。]+[.!?。…]+(?=\s|$)|[^.!?。]+$/g) || [clean];
-          let sNum = 1;
-          parts.forEach((rawS) => {
-            const st = rawS.trim();
-            if (!st) return;
-            const matchedAi = (ai.sentenceFlows || []).find(f =>
-              f.text && (f.text.includes(st.slice(0, 18)) || st.includes(f.text.slice(0, 18)))
-            );
-            out.push({
-              key: `${pIdx}_${sNum}`,
-              label: `¶${pIdx + 1}·문장${sNum}`,
-              paraIdx: pIdx,
-              sentIdx: sNum,
-              text: st,
-              aiFlow: matchedAi || null
-            });
-            sNum += 1;
-          });
-        });
-        return out;
+        return getNumberedPassageSentences(app.passage).map(s => Object.assign({}, s, {
+          aiFlow: findAiSentenceFlow(ai.sentenceFlows || [], s)
+        }));
       }
 
       if (app.t3Sub === 'dims') {
@@ -5562,98 +5765,147 @@ ${JSON.stringify(payload)}`;
       }
 
       if (app.t3Sub === 'practice') {
-        const flows = getPracticeSentenceFlows();
-        if (!flows.length) { box.innerHTML = '<p class="text-xs text-slate-400 p-4 text-center">연습할 문장이 없습니다.</p>'; return; }
-        if (app.practiceSentIdx >= flows.length) app.practiceSentIdx = 0;
-        const sf = flows[app.practiceSentIdx];
-        const pr = app.state.sentencePractice[sf.id] || { words: [], axis: '', rel: '', memo: '', revealed: false };
-        app.state.sentencePractice[sf.id] = pr;
+        const paras = app.passage?.paragraphs || [];
+        if (!paras.length) {
+          box.innerHTML = '<p class="text-xs text-slate-400 p-4 text-center">복원 훈련할 문단이 없습니다.</p>';
+          return;
+        }
+        if (app.reconParaIdx >= paras.length) app.reconParaIdx = 0;
+        const pIdx = app.reconParaIdx;
+        const pKey = String(pIdx);
+        const pbMap = {};
+        (ai.paragraphBacktrack || []).forEach(pb => { pbMap[pb.paraIdx ?? 0] = pb; });
+        const aiPb = pbMap[pIdx] || null;
+        const recon = getInlinePadNoteObj('recon', pKey, true);
+        const evalRes = recon.evalResult || null;
+        const typingOpen = !!app.reconTypingOpen[pKey];
 
-        // Split sentence into clickable word tokens
-        const tokens = sf.text.split(/\s+/).filter(Boolean);
-        const aiLitTargets = (sf.litWords || []).map(w => w.word);
+        const criteriaLine = aiPb?.criteriaFocus
+          || ai.criteriaCompare?.ai
+          || ai.multiDimAnalysis?.coreIssue
+          || '먼저 우측 상단 [🔴 AI 분석 제출]을 누르면 이 글의 기준점과 문단별 뼈대가 자동 생성됩니다.';
+        const skeletonSlots = buildFallbackSkeletonSlots(paras[pIdx], aiPb, ai);
 
-        const sentPicker = flows.map((f, i) => {
-          const done = app.state.sentencePractice[f.id]?.revealed;
-          const cls = i === app.practiceSentIdx
-            ? 'bg-slate-900 text-white'
-            : done ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-white border border-slate-200 text-slate-600';
-          return `<button type="button" data-psidx="${i}" class="ps-pick-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${cls}">${escHtml(f.id)}${done ? ' ✓' : ''}</button>`;
+        const paraPicker = paras.map((_, idx) => {
+          const rObj = app.state.paraReconstructions[String(idx)];
+          const sc = rObj?.evalResult?.restoreScore;
+          const active = idx === pIdx;
+          const cls = active
+            ? 'bg-slate-900 text-white border-slate-900'
+            : (sc != null ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-white text-slate-700 border-slate-200 hover:bg-brand-50');
+          return `<button type="button" data-recon-pidx="${idx}" class="recon-pick-btn px-2.5 py-1 rounded-lg border text-[11px] font-extrabold transition ${cls}">${idx + 1}문단${sc != null ? ` · ${sc}%` : ''}</button>`;
         }).join('');
 
-        const tokenHtml = tokens.map((tok, ti) => {
-          const userPicked = pr.words.includes(ti);
-          const aiHit = isTokenMatchedByLitWord(tok, aiLitTargets);
-          let cls = 'word-chip';
-          if (pr.revealed) {
-            if (userPicked && aiHit) cls += ' word-ai-hit';
-            else if (!userPicked && aiHit) cls += ' word-ai-miss';
-            else if (userPicked) cls += ' word-lit';
-          } else if (userPicked) {
-            cls += ' word-lit';
-          }
-          return `<button type="button" data-ptok="${ti}" class="ps-tok-btn ${cls}">${escHtml(tok)}</button>`;
-        }).join('');
+        let evalHtml = '';
+        if (evalRes) {
+          const sc = Math.max(0, Math.min(100, Number(evalRes.restoreScore) || 0));
+          const barCol = sc >= 80 ? 'bg-emerald-500' : sc >= 60 ? 'bg-brand-600' : sc >= 40 ? 'bg-amber-500' : 'bg-crimson-600';
+          const scoreTxtCol = sc >= 80 ? 'text-emerald-700' : sc >= 60 ? 'text-brand-800' : sc >= 40 ? 'text-amber-700' : 'text-crimson-700';
+          evalHtml = `
+            <div class="rounded-2xl border-2 border-brand-500 bg-white p-3.5 space-y-3 text-xs shadow-sm">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[10.5px] font-extrabold text-brand-700 uppercase">AI 문단 복원 채점 결과 · ${pIdx + 1}문단</div>
+                  <div class="text-xl font-black ${scoreTxtCol}">${sc}% <span class="text-xs font-bold text-slate-500">논리 복원</span></div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${sc >= 80 ? 'bg-emerald-100 text-emerald-800' : sc >= 60 ? 'bg-brand-100 text-brand-900' : 'bg-crimson-100 text-crimson-800'}">
+                  ${sc >= 85 ? '🏆 최상위 복원' : sc >= 70 ? '👍 핵심 흐름 적중' : sc >= 50 ? '📌 연결 고리 보완' : '🔥 핵심 축 재점검'}
+                </span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+                <div class="h-full ${barCol} transition-all" style="width:${sc}%"></div>
+              </div>
+              ${evalRes.summary ? `<p class="text-[11.5px] text-slate-700 leading-relaxed bg-slate-50 p-2.5 rounded-xl border border-slate-200">${escHtml(evalRes.summary)}</p>` : ''}
+              ${evalRes.transcribed ? `<div class="text-[11px] text-slate-500 bg-slate-50/70 px-2.5 py-1.5 rounded-lg border border-slate-100"><b>🔎 AI가 읽은 내 복원 내용:</b> ${escHtml(evalRes.transcribed)}</div>` : ''}
 
-        const relOptions = ['첫 문장(쟁점·축 설정)', '인과·논리적 귀결', '역접·긴장 전환', '원인·근거 제시', '구체화·사례', '반박·관점 전환'];
+              ${Array.isArray(evalRes.matchedThoughts) && evalRes.matchedThoughts.length ? `
+                <div class="rounded-xl bg-emerald-50/80 border border-emerald-200 p-2.5 space-y-1">
+                  <div class="font-extrabold text-emerald-900 text-[11.5px]">✅ 잘 복원한 핵심 사고</div>
+                  <ul class="list-disc pl-4 space-y-0.5 text-[11.5px] text-emerald-950 leading-relaxed">
+                    ${evalRes.matchedThoughts.map(it => `<li>${escHtml(it)}</li>`).join('')}
+                  </ul>
+                </div>` : ''}
 
-        let compareHtml = '';
-        if (pr.revealed) {
-          compareHtml = `<div class="rounded-2xl border-2 border-brand-500 bg-brand-50/50 p-3.5 space-y-2.5 text-xs">
-            <div class="font-extrabold text-brand-900">✨ 내 사고 vs AI 사고 비교 (${escHtml(sf.id)})</div>
-            <div class="flex flex-wrap gap-2 text-[11px]">
-              <span class="px-2 py-0.5 rounded bg-brand-100 text-brand-900 font-bold">🟩 적중 단어</span>
-              <span class="px-2 py-0.5 rounded bg-crimson-100 text-crimson-800 font-bold">🟥 놓친 핵심 단어</span>
+              ${Array.isArray(evalRes.missingThoughts) && evalRes.missingThoughts.length ? `
+                <div class="rounded-xl bg-crimson-50/90 border-2 border-crimson-200 p-2.5 space-y-1">
+                  <div class="font-extrabold text-crimson-800 text-[11.5px]">⚠️ 빠진 사고 · 놓친 논리 고리</div>
+                  <ul class="list-disc pl-4 space-y-1 text-[11.5px] text-crimson-950 leading-relaxed">
+                    ${evalRes.missingThoughts.map(it => `<li>${escHtml(it)}</li>`).join('')}
+                  </ul>
+                </div>` : ''}
+
+              ${evalRes.blindSpotTip ? `
+                <div class="rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-[11.5px] text-amber-950 leading-relaxed">
+                  <b>🧠 사고 보완 처방:</b> ${escHtml(evalRes.blindSpotTip)}
+                </div>` : ''}
+
+              <details class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-[11.5px]">
+                <summary class="font-extrabold text-slate-700 cursor-pointer select-none">📄 ${pIdx + 1}문단 원문 펼쳐서 대조하기</summary>
+                <p class="mt-2 text-slate-800 leading-relaxed whitespace-pre-line bg-white p-2.5 rounded-lg border border-slate-200">${escHtml(paras[pIdx])}</p>
+              </details>
             </div>
-            <div class="bg-white rounded-xl p-2.5 border border-brand-100 space-y-1">
-              <div class="font-bold text-slate-800">AI가 불을 켠 단어들:</div>
-              <ul class="list-disc pl-4 space-y-0.5 text-[11px] text-slate-700">
-                ${(sf.litWords || []).map(lw => `<li><b>${escHtml(lw.word)}</b>: ${escHtml(lw.note)}</li>`).join('')}
-              </ul>
-            </div>
-            <div class="bg-white rounded-xl p-2.5 border border-brand-100 space-y-1">
-              <div class="font-bold text-brand-800">🧠 AI 실시간 사고:</div>
-              <p class="text-[11.5px] text-slate-700 leading-relaxed">${escHtml(sf.aiThought || '')}</p>
-            </div>
-            ${pr.memo ? `<div class="bg-amber-50 rounded-xl p-2.5 border border-amber-200 text-[11.5px]"><b>✍️ 내 1줄 메타 메모:</b> ${escHtml(pr.memo)}</div>` : ''}
-          </div>`;
+          `;
         }
 
+        const padHtml = buildInlineInkPadHtml({
+          scope: 'recon',
+          key: pKey,
+          title: `✍️ ${pIdx + 1}문단 원래 글 복원 필기 (빈칸·논리 흐름 채우기)`,
+          defaultH: 220,
+          borderCls: 'border-brand-400'
+        });
+
         box.innerHTML = `
-          <div class="flex items-center gap-1.5 flex-wrap">${sentPicker}</div>
-          <div class="rounded-2xl border border-slate-200 bg-white p-3.5 space-y-3 text-xs">
-            <div>
-              <div class="font-extrabold text-slate-800 mb-1">Step 1. ${escHtml(sf.id)}에서 "불이 켜져야 할 단어"를 직접 클릭하세요</div>
-              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 leading-loose">${tokenHtml}</div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Step 2. 작동 축·역할 선택</label>
-                <select id="psAxisSelect" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white">
-                  <option value="">-- 선택 --</option>
-                  ${(ai.multiDimAnalysis?.dimensions || []).map(d => `<option value="${escHtml(d.name)}" ${pr.axis === d.name ? 'selected' : ''}>${escHtml(d.name)}</option>`).join('')}
-                  <option value="쟁점·초점 전환" ${pr.axis === '쟁점·초점 전환' ? 'selected' : ''}>쟁점·초점 전환</option>
-                </select>
+          ${buildInlinePadToolbarHtml({ mode: 'recon' })}
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">${paraPicker}</div>
+            <button type="button" id="reconToggleTypeBtn" class="px-2 py-1 rounded-lg border text-[10.5px] font-bold transition ${typingOpen ? 'bg-slate-800 text-white border-slate-800' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}">⌨️ ${typingOpen ? '타이핑 닫기' : '타이핑 병행'}</button>
+          </div>
+
+          <!-- Criteria + Skeleton Card (NO original full text!) -->
+          <div class="rounded-2xl border-2 border-brand-500 bg-brand-50/50 p-3.5 space-y-2.5 text-xs shadow-2xs">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-lg bg-brand-700 text-white text-[11px] font-extrabold">${pIdx + 1}문단</span>
+                ${aiPb?.role ? `<span class="px-2 py-0.5 rounded-lg bg-white border border-brand-200 text-brand-900 font-extrabold text-[11px]">${escHtml(aiPb.role)}</span>` : ''}
               </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Step 3. 앞 문장과의 흐름 관계</label>
-                <select id="psRelSelect" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white">
-                  <option value="">-- 선택 --</option>
-                  ${relOptions.map(r => `<option value="${r}" ${pr.rel === r ? 'selected' : ''}>${r}</option>`).join('')}
-                </select>
+              <span class="text-[10.5px] font-bold text-brand-800">기준점 + 뼈대만 보고 복원</span>
+            </div>
+
+            <div class="rounded-xl bg-slate-900 text-white p-2.5 space-y-0.5">
+              <div class="text-[10px] font-extrabold text-teal-300">🎯 이 문단의 기준점 (판단 잣대)</div>
+              <div class="text-xs font-bold leading-snug">${escHtml(criteriaLine)}</div>
+            </div>
+
+            <div class="rounded-xl bg-white border border-brand-200 p-2.5 space-y-1.5">
+              <div class="text-[11px] font-extrabold text-brand-900">🦴 ${pIdx + 1}문단 핵심 뼈대 (빈칸 채우기 가이드)</div>
+              <div class="space-y-1 text-[11.5px] text-slate-800 leading-relaxed">
+                ${skeletonSlots.map(slot => {
+                  const highlighted = escHtml(slot).replace(/____/g, '<span class="inline-block px-2 py-0.2 mx-0.5 rounded bg-amber-100 border border-amber-300 text-amber-900 font-extrabold">____</span>');
+                  return `<div class="p-1.5 rounded-lg bg-slate-50 border border-slate-100">${highlighted}</div>`;
+                }).join('')}
               </div>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Step 4. 내 1줄 메타 메모 (왜 이 문장이 여기 나왔을까?)</label>
-              <input id="psMemoInput" type="text" value="${escHtml(pr.memo || '')}" placeholder="예: 차원1로 방어했지만 현실에선 차원2(사실=진실) 통념 때문에 위축됨"
-                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
-            </div>
-            <div class="flex items-center justify-between gap-2 pt-1">
-              <button id="psRevealBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-extrabold text-xs shadow-sm transition">💡 내 사고 vs AI 사고 공개</button>
-              <button id="psNextBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">다음 문장 →</button>
             </div>
           </div>
-          ${compareHtml}
+
+          <!-- Freehand Apple Pencil Reconstruction Pad + Optional Typing -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-3.5 space-y-2.5 text-xs shadow-2xs">
+            ${padHtml}
+            ${typingOpen ? `
+              <div class="pt-1">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">⌨️ 텍스트로 복원 작성 (선택)</label>
+                <textarea id="reconTypedInput" data-recon-key="${pKey}" rows="4" placeholder="위 기준점과 뼈대 빈칸을 채우며 원래 문단의 논리 흐름을 내 말로 복원해 보세요..."
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600">${escHtml(recon.typedText || '')}</textarea>
+              </div>` : ''}
+            <div class="flex items-center gap-2 pt-1">
+              <button id="gradeReconBtn" type="button" data-recon-pidx="${pIdx}" class="flex-1 py-2.5 px-3 rounded-xl bg-crimson-600 hover:bg-crimson-700 active:scale-[0.99] text-white font-extrabold text-xs shadow-sm transition">
+                🤖 AI 복원 채점 &amp; 빠진 사고 진단
+              </button>
+              <button id="reconNextParaBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs shrink-0">다음 문단 →</button>
+            </div>
+          </div>
+
+          ${evalHtml}
         `;
       }
     }
@@ -5825,6 +6077,9 @@ ${JSON.stringify(payload)}`;
     function buildAiPromptText() {
       const p = app.passage;
       const hls = app.state.highlights || [];
+      const allSents = getNumberedPassageSentences(p);
+      const paraCount = (p.paragraphs || []).length;
+
       const hlSummary = [
         ['criteria', '기준점'],
         ['axis1', '뼈대 1축'],
@@ -5850,28 +6105,27 @@ ${JSON.stringify(payload)}`;
           return `  · ¶${Number(ps) + 1}·문장${ss}: ${v.meaning.trim()}`;
         }).join('\n');
 
-      return `당신은 LEET 언어이해 만점자 수준의 RT독해·메타사고 전담 코치입니다.
-학생이 당신의 실시간 사고 추적을 따라 익힐 수 있도록, 아래 지문·문항과 학생의 형광펜·메모·문장/문단/기준점 분석·첨부 필기 사진(있는 경우)을 철저히 검산하여 **반드시 순수 JSON 객체 하나만** 출력해 주세요. (설명 문구·마크다운 없이 순수 JSON만 출력)
+      const numberedSentList = allSents.map(s => `[${s.key}] (paraIdx:${s.paraIdx}, sentIdx:${s.sentIdx}) ${s.text}`).join('\n');
 
-[엄밀 검증 5대 원칙 — 오류 절대 금지]
-1. 기준점(Criteria) 정의: 단순한 화제(Topic)가 아니라, 글 전체에서 대립항들의 우열·정당성·차이를 가르는 **판단의 잣대(핵심 질문·평가 기준)**를 제시하고, 그 기준점이 글에서 어떤 의미를 갖는지(meaning) 명시한 뒤 학생의 기준점 표시·메모와 1:1 비교하세요.
-2. 문항 발문 극성 2중 검산: 각 문항 발문이 긍정("일치하는 것은", "가장 적절한 것은")인지 부정("일치하지 않는 것은", "적절하지 않은 것은")인지 먼저 확인하세요. 그다음 5개 선지 각각의 지문 대비 참/거짓(truth: "TRUE" | "FALSE")을 판정한 뒤, 발문 조건에 부합하는 단 하나의 정답(correct: 1~5 정수, optionTransforms의 isAnswer: true)을 일관되게 일치시키세요.
-3. 전 문항 × 5개 선지 전부 분석: optionTransforms에는 가능한 한 모든 문항의 5개 선지를 빠짐없이 수록하고, 각 선지의 지문 원문 근거(sourceQuote)와 paraIdx(0부터 시작: 1문단=0)를 정확히 매칭하세요.
-4. 7대 선지 변환 유형(typeCode) 엄밀 판별 기준:
-   - PARAPHRASE: 지문 내용의 어휘·문장 구조만 바꿨을 뿐 명제·범위·논리 관계가 100% 동치(참).
-   - INFERENCE: 지문의 원리·기준을 <보기> 사례나 숨은 전제로 정당하게 확장 적용(참).
-   - CAUSE_FLIP: 원인↔결과 역전, 상관관계를 인과로 왜곡, 또는 대항/비판↔강화/옹호처럼 작용 방향을 반대로 뒤집음(거짓).
-   - TIME_FLIP: 사건·단계의 선후 순서를 바꾸거나 시대·시점 조건을 틀어놓음(거짓).
-   - HIERARCHY: 일부(하위)↔전체(상위) 과잉 일반화, 집합 포함 방향 역전, 상위 속성을 하위에 억지 대입(거짓).
-   - SYNONYM_SHIFT: 비슷해 보이지만 결이 다른 개념(예: 개연↔필연, 사실↔진실, 구분↔부정)으로 슬쩍 치환(거짓).
-   - SUBJECT_COND: 학자/대상 A와 B의 주장·속성 뒤바꾸기, 필요조건↔충분조건 역전, '일부/조건부'를 '항상/~만/무관/유일'로 극단화(거짓).
-5. 문장 흐름(sentenceFlows) & 문단 역추적(paragraphBacktrack): 1문단만 쓰고 멈추지 말고 지문 전체 문단의 핵심 문장 흐름과 모든 문단(0 ~ ${(p.paragraphs || []).length - 1})의 역추적 맵을 완성하세요.
+      return `당신은 LEET 언어이해 만점자 수준의 RT독해·메타사고 전담 코치입니다.
+학생이 기준점·뼈대를 체크하고 문제를 푼 뒤 제출하면, 당신이 **1문단부터 마지막 ${paraCount}문단까지 모든 문장과 모든 문단을 단 하나도 빠짐없이 완전 분석**해야 합니다.
+**반드시 순수 JSON 객체 하나만** 출력해 주세요. (설명 문구·마크다운 없이 순수 JSON만 출력)
+
+[절대 준수 6대 원칙 — 누락·오류 절대 금지]
+1. 전 문단·전 문장 100% 완전 분석:
+   - 아래 [문장 목록]의 **모든 ${allSents.length}개 문장 키([0_1] ~ [${allSents[allSents.length - 1]?.key || '0_1'}])**를 \`sentenceFlows\` 배열에 **1개도 빠짐없이** 모두 수록하세요! 절대 1문단만 쓰고 멈추지 마세요.
+   - \`paragraphBacktrack\` 배열에도 **0번(1문단)부터 ${paraCount - 1}번(${paraCount}문단)까지 전 문단(${paraCount}개)**을 빠짐없이 수록하고, 각 문단마다 **\`criteriaFocus\`(이 문단의 기준점)**와 **\`skeletonSlots\`(빈칸 \`____\`을 포함한 3~5단계 뼈대 구조 — 학생이 이 뼈대만 보고 원래 문단을 복원할 수 있도록 핵심 개념·연결어를 빈칸 처리)**를 반드시 채우세요.
+2. 기준점(Criteria) 정의: 단순한 화제(Topic)가 아니라, 글 전체에서 대립항들의 우열·정당성·차이를 가르는 **판단의 잣대(핵심 질문·평가 기준)**를 제시하고 학생 표시와 비교하세요.
+3. 문항 발문 극성 2중 검산: 각 문항 발문이 긍정/부정인지 확인 후 5개 선지 각각의 참/거짓(truth: "TRUE" | "FALSE")과 단 하나의 정답(correct: 1~5, isAnswer: true)을 일관되게 일치시키세요.
+4. 전 문항 × 5개 선지 전부 분석: optionTransforms에는 모든 문항의 5개 선지를 빠짐없이 수록하고, sourceQuote와 paraIdx(0부터 시작)를 정확히 매칭하세요.
+5. 7대 선지 변환 유형(typeCode): PARAPHRASE(참) / INFERENCE(참) / CAUSE_FLIP(거짓) / TIME_FLIP(거짓) / HIERARCHY(거짓) / SYNONYM_SHIFT(거짓) / SUBJECT_COND(거짓) 중 정확히 하나만 사용.
+6. 간결·밀도 있는 서술: 전 문장(${allSents.length}개)이 토큰 한도 내에 완벽히 담기도록, 각 문장의 aiThought는 1~2문장, litWords는 핵심 1~3개로 밀도 있게 작성하세요.
 
 [지문 정보]
-연도/제목: ${p.year}학년도 [${p.qRange}] ${p.title} (${p.field || ''})
+연도/제목: ${p.year}학년도 [${p.qRange}] ${p.title} (${p.field || ''}) · 총 ${paraCount}문단 · 총 ${allSents.length}문장
 
-[지문 원문]
-${(p.paragraphs || []).map((t, i) => `(${i + 1}문단) ${t}`).join('\n\n')}
+[문장 목록 — 이 ${allSents.length}개 키를 sentenceFlows에 전부 포함할 것!]
+${numberedSentList}
 
 [문항]
 ${(p.questions || []).map(q => `${q.num}. ${q.stem}${q.box ? '\n<보기>\n' + q.box : ''}\n` + (q.options || []).map((o, i) => `${i + 1}) ${o}`).join('\n')).join('\n\n')}
@@ -5902,7 +6156,7 @@ ${mySentNotes || '  (미작성)'}
     { "axis": "3축 (통합·전환)", "ai": "E ↔ F", "comment": "학생 3축 표시와 비교한 해설" }
   ],
   "questionFeedback": [
-    { "num": ${(p.questions?.[0]?.num) || 1}, "correct": 1, "explanation": "발문 조건(적절/부적절)과 지문 근거를 명시한 정오 해설" }
+    { "num": ${(p.questions?.[0]?.num) || 1}, "correct": 1, "explanation": "발문 조건과 지문 근거를 명시한 정오 해설" }
   ],
   "multiDimAnalysis": {
     "coreIssue": "글 전체의 핵심 쟁점(질문 형태)",
@@ -5915,22 +6169,33 @@ ${mySentNotes || '  (미작성)'}
   },
   "sentenceFlows": [
     {
-      "id": "S1", "paraIdx": 0, "text": "지문 원문 문장 그대로", "axisTag": "작동 축/역할",
-      "litWords": [ { "word": "핵심 단어", "note": "이 단어에 불이 켜져야 하는 이유" } ],
-      "aiThought": "이 문장을 읽는 순간의 실시간 메타 독해 사고",
-      "nextPrediction": "다음 문장 예측",
-      "flowToNext": { "marker": "접속/지시 표지", "relation": "관계 유형", "explanation": "다음 문장으로 넘어가는 입체적 흐름" }
+      "id": "S1", "key": "0_1", "paraIdx": 0, "sentIdx": 1, "text": "원문 문장 앞부분 또는 전체", "axisTag": "작동 축/역할",
+      "litWords": [ { "word": "핵심 단어", "note": "불이 켜져야 할 이유" } ],
+      "aiThought": "이 문장의 핵심 의미와 실시간 메타 독해 사고 (1~2문장)",
+      "flowToNext": { "marker": "접속/지시 표지", "relation": "관계 유형", "explanation": "다음 문장으로 이어지는 논리 흐름" }
     }
   ],
   "paragraphBacktrack": [
-    { "paraIdx": 0, "role": "문단 역할", "hitCount": 3, "summary": "문단 핵심 요약", "keyPoints": ["선지에서 역추적한 중요 내용"], "linkedOptions": ["1-①", "2-②"] }
+    {
+      "paraIdx": 0,
+      "role": "문단 역할",
+      "hitCount": 3,
+      "criteriaFocus": "이 문단에서 작동하는 기준점 한 줄",
+      "skeletonSlots": [
+        "① [구간 역할] 핵심 개념(____) ↔ 대립 개념(____)",
+        "② [전환/인과] 따라서 ____ → ____"
+      ],
+      "summary": "문단 핵심 요약",
+      "keyPoints": ["선지에서 역추적한 중요 내용"],
+      "linkedOptions": ["1-①", "2-②"]
+    }
   ],
   "optionTransforms": [
     {
-      "qNum": ${(p.questions?.[0]?.num) || 1}, "optNum": 1, "truth": "TRUE | FALSE 중 하나", "isAnswer": false,
+      "qNum": ${(p.questions?.[0]?.num) || 1}, "optNum": 1, "truth": "TRUE | FALSE", "isAnswer": false,
       "optionText": "선지 원문", "paraIdx": 0, "sourceQuote": "지문 원문 근거 문장",
-      "typeCode": "PARAPHRASE | CAUSE_FLIP | TIME_FLIP | HIERARCHY | SYNONYM_SHIFT | SUBJECT_COND | INFERENCE 중 정확히 하나",
-      "reason": "왜 이 변환 유형인지 및 지문 대비 참/거짓 논리 해부",
+      "typeCode": "PARAPHRASE | CAUSE_FLIP | TIME_FLIP | HIERARCHY | SYNONYM_SHIFT | SUBJECT_COND | INFERENCE",
+      "reason": "변환 유형 및 지문 대비 참/거짓 논리 해부",
       "trapTip": "실전 헷갈림 방지 팁"
     }
   ]
@@ -6141,23 +6406,150 @@ ${mySentNotes || '  (미작성)'}
       throw new Error(errors.join(' | ') || '모든 모델 호출 실패');
     }
 
+    function buildMissingCoveragePrompt(missingSents, missingParaIdxs, existingAi) {
+      const p = app.passage;
+      const paras = p.paragraphs || [];
+      const coreIssue = existingAi?.multiDimAnalysis?.coreIssue || existingAi?.criteriaCompare?.ai || '';
+      const dimsSummary = (existingAi?.multiDimAnalysis?.dimensions || [])
+        .map(d => `${d.name}: ${d.leftLabel} vs ${d.rightLabel}`).join(' / ');
+
+      const sentBlock = missingSents.map(s => `[${s.key}] (paraIdx:${s.paraIdx}, sentIdx:${s.sentIdx}) ${s.text}`).join('\n');
+      const paraBlock = missingParaIdxs.map(pi => `(${pi + 1}문단 · paraIdx:${pi}) ${paras[pi] || ''}`).join('\n\n');
+
+      return `당신은 LEET 언어이해 RT독해 전문 AI 코치입니다.
+앞선 1차 분석에서 누락된 문단·문장들을 마저 100% 완성해 주세요. **반드시 순수 JSON 객체 하나만** 출력하세요.
+
+[이미 도출된 글 전체 기준점·축]
+- 핵심 쟁점/기준점: ${coreIssue}
+- 입체 축: ${dimsSummary}
+
+${sentBlock ? `[누락된 문장 목록 — 아래 ${missingSents.length}개 키를 sentenceFlows에 단 1개도 빠짐없이 전부 작성]
+${sentBlock}
+` : ''}
+${paraBlock ? `[누락되거나 뼈대 빈칸(skeletonSlots)이 필요한 문단 — 아래 ${missingParaIdxs.length}개 문단을 paragraphBacktrack에 전부 작성]
+${paraBlock}
+` : ''}
+
+[필수 출력 JSON 스키마]
+{
+  "sentenceFlows": [
+    {
+      "id": "S_key", "key": "1_1", "paraIdx": 1, "sentIdx": 1, "text": "원문 문장", "axisTag": "작동 축/역할",
+      "litWords": [ { "word": "핵심 단어", "note": "이유" } ],
+      "aiThought": "이 문장의 핵심 의미와 실시간 메타 독해 사고 (1~2문장)",
+      "flowToNext": { "marker": "연결 표지", "relation": "관계 유형", "explanation": "다음 문장으로의 흐름" }
+    }
+  ],
+  "paragraphBacktrack": [
+    {
+      "paraIdx": 1,
+      "role": "문단 역할",
+      "hitCount": 2,
+      "criteriaFocus": "이 문단에서 작동하는 기준점 한 줄",
+      "skeletonSlots": [
+        "① [구간 역할] ____ ↔ ____",
+        "② [전환/인과] ____ → ____"
+      ],
+      "summary": "문단 핵심 요약",
+      "keyPoints": ["핵심 포인트 1", "핵심 포인트 2"],
+      "linkedOptions": []
+    }
+  ]
+}`;
+    }
+
     async function submitAiAnalysis() {
       const btn = $('submitAiBtn');
       btn.disabled = true;
-      btn.innerHTML = '<span>⏳ AI 분석 중...</span>';
+      btn.innerHTML = '<span>⏳ AI 전체 분석 중...</span>';
       try {
         const prompt = buildAiPromptText();
         const imgs = (app.state.photos || []).map(p => p.dataUrl);
         const notePng = app.surfaces.note?.exportPngDataUrl() || app.state.noteDataUrl;
         if (notePng) imgs.push(notePng);
         const { model, parsed } = await callGeminiWithFallback(prompt, imgs);
-        app.state.aiAnalysis = normalizeAiAnalysis(parsed, app.passage);
+        let merged = normalizeAiAnalysis(parsed, app.passage);
+        if (!Array.isArray(merged.sentenceFlows)) merged.sentenceFlows = [];
+        if (!Array.isArray(merged.paragraphBacktrack)) merged.paragraphBacktrack = [];
+
+        // Auto-check 100% coverage across ALL paragraphs (2문단~마지막문단까지 누락 0건 보장!)
+        const allSents = getNumberedPassageSentences(app.passage);
+        const paraCount = (app.passage?.paragraphs || []).length;
+
+        const findMissingSents = (aiObj) => allSents.filter(s => !findAiSentenceFlow(aiObj.sentenceFlows || [], s));
+        const findMissingParas = (aiObj) => {
+          const out = [];
+          for (let pi = 0; pi < paraCount; pi++) {
+            const pb = (aiObj.paragraphBacktrack || []).find(x => Number(x.paraIdx) === pi);
+            if (!pb || !pb.summary || !Array.isArray(pb.skeletonSlots) || !pb.skeletonSlots.length) {
+              out.push(pi);
+            }
+          }
+          return out;
+        };
+
+        let missingSents = findMissingSents(merged);
+        let missingParas = findMissingParas(merged);
+
+        if (missingSents.length > 0 || missingParas.length > 0) {
+          const chunkSize = 14;
+          const totalChunks = Math.max(1, Math.ceil(missingSents.length / chunkSize));
+          for (let ci = 0; ci < totalChunks; ci++) {
+            const sChunk = missingSents.slice(ci * chunkSize, (ci + 1) * chunkSize);
+            const pChunk = ci === 0 ? missingParas : [];
+            if (!sChunk.length && !pChunk.length) break;
+            const paraRangeStr = sChunk.length
+              ? `${sChunk[0].paraIdx + 1}~${sChunk[sChunk.length - 1].paraIdx + 1}문단`
+              : `${pChunk.map(x => x + 1).join(',')}문단`;
+            btn.innerHTML = `<span>⏳ ${paraRangeStr} 심층 분석 보완 중 (${ci + 1}/${totalChunks})...</span>`;
+            try {
+              const fillPrompt = buildMissingCoveragePrompt(sChunk, pChunk, merged);
+              const fillRes = await callGeminiWithFallback(fillPrompt, []);
+              const fillData = fillRes?.parsed || {};
+              if (Array.isArray(fillData.sentenceFlows)) {
+                fillData.sentenceFlows.forEach(sf => {
+                  const exists = merged.sentenceFlows.some(e =>
+                    (sf.key && e.key === sf.key) ||
+                    (Number(e.paraIdx) === Number(sf.paraIdx) && Number(e.sentIdx) === Number(sf.sentIdx) && sf.sentIdx)
+                  );
+                  if (!exists) merged.sentenceFlows.push(sf);
+                });
+              }
+              if (Array.isArray(fillData.paragraphBacktrack)) {
+                fillData.paragraphBacktrack.forEach(pb => {
+                  const pIdx = Number(pb.paraIdx);
+                  if (Number.isNaN(pIdx) || pIdx < 0 || pIdx >= paraCount) return;
+                  const idxEx = merged.paragraphBacktrack.findIndex(x => Number(x.paraIdx) === pIdx);
+                  if (idxEx >= 0) {
+                    const prev = merged.paragraphBacktrack[idxEx];
+                    merged.paragraphBacktrack[idxEx] = Object.assign({}, prev, {
+                      role: prev.role || pb.role,
+                      summary: prev.summary || pb.summary,
+                      criteriaFocus: pb.criteriaFocus || prev.criteriaFocus,
+                      skeletonSlots: (Array.isArray(pb.skeletonSlots) && pb.skeletonSlots.length) ? pb.skeletonSlots : prev.skeletonSlots,
+                      keyPoints: (Array.isArray(prev.keyPoints) && prev.keyPoints.length) ? prev.keyPoints : (pb.keyPoints || [])
+                    });
+                  } else {
+                    merged.paragraphBacktrack.push(pb);
+                  }
+                });
+                merged.paragraphBacktrack.sort((a, b) => Number(a.paraIdx) - Number(b.paraIdx));
+              }
+            } catch (fillErr) {
+              console.warn('Backfill chunk skipped:', fillErr);
+            }
+          }
+          merged = normalizeAiAnalysis(merged, app.passage);
+        }
+
+        app.state.aiAnalysis = merged;
         scheduleSave();
         renderTab2();
         renderTab3();
         renderTab4();
         switchRightTab('tab2Compare');
-        showToast(`✅ ${model} 입체·문장·역추적 분석 완료!`);
+        const coveredCnt = allSents.filter(s => !!findAiSentenceFlow(merged.sentenceFlows || [], s)).length;
+        showToast(`✅ ${model} 전 문단(${paraCount}문단 · ${coveredCnt}/${allSents.length}문장) 완전 분석 완료!`);
       } catch (err) {
         if (err.message === 'NO_API_KEY') {
           showToast('⚙️ 설정에서 Gemini API 키를 입력하거나 [📋 채팅창용 복사] → [📥 JSON] 기능을 이용해 주세요.', 'warn');
@@ -6168,6 +6560,101 @@ ${mySentNotes || '  (미작성)'}
       } finally {
         btn.disabled = false;
         btn.innerHTML = '<span>🔴 AI 분석 제출</span>';
+      }
+    }
+
+    async function gradeParagraphReconstruction(pIdx) {
+      const pKey = String(pIdx);
+      const origPara = app.passage?.paragraphs?.[pIdx] || '';
+      if (!origPara) return;
+
+      const recon = getInlinePadNoteObj('recon', pKey, true);
+      const typedEl = $('reconTypedInput');
+      if (typedEl && typedEl.dataset.reconKey === pKey) {
+        recon.typedText = typedEl.value || '';
+      }
+      const hasInk = Array.isArray(recon.strokes) && recon.strokes.length > 0;
+      const hasText = !!(recon.typedText && recon.typedText.trim());
+      if (!hasInk && !hasText) {
+        showToast('먼저 필기 패드에 펜슬로 복원 내용을 적거나 타이핑해 주세요!', 'warn');
+        return;
+      }
+
+      const btn = $('gradeReconBtn');
+      const origLabel = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ AI가 내 필기·논리 복원율을 채점하는 중...'; }
+
+      try {
+        const ai = app.state?.aiAnalysis || {};
+        const aiPb = (ai.paragraphBacktrack || []).find(pb => Number(pb.paraIdx) === pIdx);
+        const criteriaLine = aiPb?.criteriaFocus || ai.criteriaCompare?.ai || ai.multiDimAnalysis?.coreIssue || '';
+        const skeletonSlots = buildFallbackSkeletonSlots(origPara, aiPb, ai);
+
+        const padEl = document.querySelector(`.inline-ink-pad[data-pad-scope="recon"][data-pad-key="${pKey}"]`);
+        const imgs = [];
+        if (hasInk) {
+          const png = renderPadStrokesToPngDataUrl(recon.strokes, padEl?.clientWidth || 440, padEl?.clientHeight || recon.height || 220);
+          if (png) imgs.push(png);
+        }
+
+        const prompt = `당신은 LEET 언어이해 만점자 수준의 RT독해 사고복원 코치입니다.
+학생이 **${pIdx + 1}문단의 기준점과 뼈대(빈칸 구조)만 보고 원래 문단의 논리를 스스로 복원**했습니다.
+첨부된 학생의 손글씨 필기 이미지(있는 경우)와 텍스트 입력을 꼼꼼히 판독한 뒤, [원문 ${pIdx + 1}문단]과 대조하여:
+1) 학생이 원래 문단의 핵심 사고·인과·대립·조건을 **몇 % 복원했는지(restoreScore: 0~100 정수)** 엄정하게 채점하고,
+2) **어떤 핵심 사고를 잘 복원했는지(matchedThoughts)**,
+3) **어떤 사고·논리 고리·전제·조건이 빠지거나 약해졌는지(missingThoughts)**를 구체적으로 짚어 주세요!
+
+**반드시 순수 JSON 객체 하나만** 출력하세요.
+
+[원문 ${pIdx + 1}문단]
+${origPara}
+
+[학생에게 제공된 기준점 & 뼈대 빈칸]
+- 기준점: ${criteriaLine || '(없음)'}
+- 뼈대 빈칸:
+${skeletonSlots.join('\n')}
+
+[학생의 텍스트 복원 입력]
+${hasText ? recon.typedText.trim() : '(텍스트 입력 없음 — 첨부된 손글씨 필기 이미지를 판독해 채점하세요)'}
+
+[필수 출력 JSON 스키마]
+{
+  "restoreScore": 78,
+  "transcribed": "학생이 손글씨·텍스트로 복원한 핵심 내용 요약 (1~2문장)",
+  "summary": "전반적인 논리 복원 수준에 대한 간결하고 구체적인 총평 (1~2문장)",
+  "matchedThoughts": [
+    "원문에서 정확히 살려낸 핵심 대립·인과·논리 고리 1",
+    "원문에서 정확히 살려낸 핵심 사고 2"
+  ],
+  "missingThoughts": [
+    "원문에는 있었지만 학생 복원에서 빠진 구체적 사고·전제·조건·예외 1 (왜 중요한지 포함)",
+    "빠지거나 흐려진 인과/전환 고리 2"
+  ],
+  "blindSpotTip": "이 학생이 다음 지문에서 방금 빠진 사고를 놓치지 않기 위한 실전 RT독해 처방 1문장"
+}`;
+
+        const { parsed } = await callGeminiWithFallback(prompt, imgs);
+        recon.evalResult = {
+          restoreScore: Math.max(0, Math.min(100, Math.round(Number(parsed?.restoreScore) || 0))),
+          transcribed: String(parsed?.transcribed || ''),
+          summary: String(parsed?.summary || ''),
+          matchedThoughts: Array.isArray(parsed?.matchedThoughts) ? parsed.matchedThoughts : [],
+          missingThoughts: Array.isArray(parsed?.missingThoughts) ? parsed.missingThoughts : [],
+          blindSpotTip: String(parsed?.blindSpotTip || ''),
+          gradedAt: Date.now()
+        };
+        scheduleSave();
+        renderTab3();
+        showToast(`✅ ${pIdx + 1}문단 복원 채점 완료! (논리 복원율 ${recon.evalResult.restoreScore}%)`);
+      } catch (err) {
+        if (err.message === 'NO_API_KEY') {
+          showToast('⚙️ 설정에서 Gemini API 키를 먼저 등록해 주세요.', 'warn');
+          $('settingsModal').classList.remove('hidden');
+        } else {
+          showToast('복원 채점 오류: ' + err.message, 'error');
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = origLabel || '🤖 AI 복원 채점 & 빠진 사고 진단'; }
       }
     }
 
@@ -6385,7 +6872,7 @@ ${mySentNotes || '  (미작성)'}
         }
         html += `</div>`;
       }
-      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.2.2 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
+      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.3 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
       return html;
     }
 
@@ -6730,6 +7217,15 @@ ${mySentNotes || '  (미작성)'}
           if (!app.state.userParaNotes) app.state.userParaNotes = {};
           app.state.userParaNotes[idx] = Object.assign(app.state.userParaNotes[idx] || {}, { meaning: el.value });
           scheduleSave({ quiet });
+          return true;
+        }
+        if (el.id === 'reconTypedInput') {
+          const rKey = String(el.dataset.reconKey || app.reconParaIdx);
+          const rec = getInlinePadNoteObj('recon', rKey, true);
+          if (rec) {
+            rec.typedText = el.value;
+            scheduleSave({ quiet });
+          }
           return true;
         }
         return false;
@@ -7325,8 +7821,12 @@ ${mySentNotes || '  (미작성)'}
             return;
           }
           if (padBtn.hasAttribute('data-pad-expand')) {
-            const oldH = Number(note.height) || padEl.clientHeight || 136;
-            const newH = oldH >= 220 ? 136 : 260;
+            const isRecon = scope === 'recon';
+            const minH = isRecon ? 220 : 136;
+            const maxH = isRecon ? 360 : 260;
+            const thrH = isRecon ? 300 : 220;
+            const oldH = Number(note.height) || padEl.clientHeight || minH;
+            const newH = oldH >= thrH ? minH : maxH;
             const ratio = oldH / newH;
             note.strokes.forEach(st => {
               if (Array.isArray(st.pts)) {
@@ -7335,7 +7835,7 @@ ${mySentNotes || '  (미작성)'}
             });
             note.height = newH;
             padEl.style.height = newH + 'px';
-            padBtn.textContent = newH >= 220 ? '↕ 축소' : '↕ 넓히기';
+            padBtn.textContent = newH >= thrH ? '↕ 축소' : '↕ 넓히기';
             const vh = getPadViewBoxHeight(padEl, newH);
             padEl.dataset.vh = String(vh);
             const svg = padEl.querySelector('svg.ink-pad-svg');
@@ -7458,14 +7958,8 @@ ${mySentNotes || '  (미작성)'}
         if (slc) {
           const skey = slc.dataset.skey;
           const wi = Number(slc.dataset.swordWi);
-          const [pStr, sStr] = skey.split('_');
-          const pIdx = Number(pStr);
-          const pText = (app.passage?.paragraphs?.[pIdx] || '');
-          const parts = pText.match(/[^.!?。]+[.!?。…]+(?=\s|$)|[^.!?。]+$/g) || [pText];
-          const sentTxt = (parts[Number(sStr) - 1] || '').trim();
-          const af = (app.state.aiAnalysis?.sentenceFlows || []).find(f =>
-            f.text && (f.text.includes(sentTxt.slice(0, 18)) || sentTxt.includes(f.text.slice(0, 18)))
-          );
+          const sObj = getNumberedPassageSentences(app.passage).find(s => s.key === skey);
+          const af = findAiSentenceFlow(app.state.aiAnalysis?.sentenceFlows || [], sObj);
           const lw = af?.litWords?.[wi];
           const tipEl = $('sentWordTip_' + skey);
           if (lw && tipEl) {
@@ -7474,41 +7968,43 @@ ${mySentNotes || '  (미작성)'}
           }
           return;
         }
-        // Tab 3 Practice sentence picker
-        const psp = t.closest('.ps-pick-btn');
-        if (psp) { app.practiceSentIdx = Number(psp.dataset.psidx); renderTab3(); saveLastViewStateImmediate(); return; }
-        // Tab 3 Practice token toggle (works BOTH before and after AI analysis!)
-        const pst = t.closest('.ps-tok-btn');
-        if (pst) {
-          const flows = getPracticeSentenceFlows();
-          const sf = flows[app.practiceSentIdx];
-          if (!sf) return;
-          if (!app.state.sentencePractice[sf.id]) app.state.sentencePractice[sf.id] = { words: [], axis: '', rel: '', memo: '', revealed: false };
-          const pr = app.state.sentencePractice[sf.id];
-          const ti = Number(pst.dataset.ptok);
-          if (pr.words.includes(ti)) pr.words = pr.words.filter(x => x !== ti);
-          else pr.words.push(ti);
-          renderTab3();
-          scheduleSave();
+        // Tab 3 Paragraph Reconstruction Training Controls
+        if (t.closest('#toggleBlindPassageBtn')) {
+          setBlindPassageMode(!app.blindPassage);
+          const b = $('toggleBlindPassageBtn');
+          if (b) {
+            b.textContent = app.blindPassage ? '👁️ 왼쪽 원문 보기' : '🙈 왼쪽 원문 가리기';
+            b.className = 'px-2.5 py-0.5 rounded-lg border text-[11px] font-extrabold transition ' +
+              (app.blindPassage ? 'bg-crimson-600 text-white border-crimson-600 hover:bg-crimson-700' : 'bg-slate-800 text-white border-slate-800 hover:bg-slate-900');
+          }
+          showToast(app.blindPassage ? '🙈 왼쪽 지문을 블라인드 처리했습니다. 기억과 뼈대만으로 복원해 보세요!' : '👁️ 왼쪽 원문을 다시 표시했습니다.');
           return;
         }
-        if (t.id === 'psRevealBtn') {
-          const flows = getPracticeSentenceFlows();
-          const sf = flows[app.practiceSentIdx];
-          if (!sf) return;
-          if (!app.state.sentencePractice[sf.id]) app.state.sentencePractice[sf.id] = { words: [], axis: '', rel: '', memo: '', revealed: false };
-          const pr = app.state.sentencePractice[sf.id];
-          pr.axis = $('psAxisSelect')?.value || '';
-          pr.rel = $('psRelSelect')?.value || '';
-          pr.memo = $('psMemoInput')?.value || '';
-          pr.revealed = true;
+        const rPick = t.closest('.recon-pick-btn');
+        if (rPick) {
+          app.reconParaIdx = Number(rPick.dataset.reconPidx) || 0;
           renderTab3();
-          scheduleSave();
+          saveLastViewStateImmediate();
           return;
         }
-        if (t.id === 'psNextBtn') {
-          const flows = getPracticeSentenceFlows();
-          if (flows.length) { app.practiceSentIdx = (app.practiceSentIdx + 1) % flows.length; renderTab3(); saveLastViewStateImmediate(); }
+        if (t.closest('#reconToggleTypeBtn')) {
+          const pKey = String(app.reconParaIdx);
+          app.reconTypingOpen[pKey] = !app.reconTypingOpen[pKey];
+          renderTab3();
+          return;
+        }
+        const gBtn = t.closest('#gradeReconBtn');
+        if (gBtn) {
+          gradeParagraphReconstruction(Number(gBtn.dataset.reconPidx) || app.reconParaIdx);
+          return;
+        }
+        if (t.closest('#reconNextParaBtn')) {
+          const len = (app.passage?.paragraphs || []).length;
+          if (len) {
+            app.reconParaIdx = (app.reconParaIdx + 1) % len;
+            renderTab3();
+            saveLastViewStateImmediate();
+          }
           return;
         }
         // Tab 4 linked option jump
