@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.1.3</title>
+  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.1.4</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -43,12 +43,27 @@
     html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
       height: 100%;
-      height: 100dvh;
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
       background-color: #f4f6f8;
       color: #0f172a;
       overflow: hidden;
+      overscroll-behavior: none;
+    }
+    /* iPadOS Safari & Apple Pencil Scribble freeze/zoom prevention:
+       16px min font-size on touch devices prevents Safari auto-zoom & fixed-layer hit-test deadlock */
+    @media (pointer: coarse) {
+      textarea, input[type="text"], input[type="url"], input[type="password"] {
+        font-size: 16px !important;
+        line-height: 1.45 !important;
+      }
+    }
+    textarea, input[type="text"] {
+      touch-action: manipulation;
+    }
+    body.typing-active .ink-live-canvas {
+      pointer-events: none !important;
     }
     .smooth-scroll {
       -webkit-overflow-scrolling: touch;
@@ -264,7 +279,7 @@
           <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg tracking-tight">RT</div>
           <div>
             <h1 class="text-lg font-extrabold tracking-tight">LEET RT독해 AI 코칭 스튜디오</h1>
-            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.1.3</p>
+            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.1.4</p>
           </div>
         </div>
       </div>
@@ -299,7 +314,7 @@
   </div>
 
   <!-- ==================== 2. MAIN APP SHELL ==================== -->
-  <div id="appShell" class="hidden fixed inset-0 flex flex-col overflow-hidden" style="height: 100dvh;">
+  <div id="appShell" class="hidden fixed inset-0 flex flex-col overflow-hidden" style="height: 100%; max-height: 100%;">
 
     <!-- Top Header -->
     <header class="shrink-0 bg-white border-b border-slate-200 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 z-30 shadow-xs">
@@ -308,8 +323,8 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-extrabold text-sm text-slate-900 tracking-tight">LEET RT독해</span>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.1.3</span>
-            <button id="saveIndicator" type="button" title="클릭하여 클라우드 동기화 또는 연결 설정" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-2 py-0.5 rounded-full inline-flex items-center gap-1 transition">💾 자동저장됨</button>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.1.4</span>
+            <button id="saveIndicator" type="button" title="클릭하여 클라우드 동기화 또는 연결 설정" style="contain: layout style;" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-2 py-0.5 rounded-full inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition">💾 자동저장됨</button>
           </div>
           <p id="headerPassageTitle" class="text-xs text-slate-500 truncate max-w-[200px] sm:max-w-md">2024학년도 [16~18] 시적 진실</p>
         </div>
@@ -1379,7 +1394,7 @@
     async function loadMetaFromDB(key) {
       const scoped = await loadMetaRaw(scopedMetaKey(key));
       if (scoped !== null && scoped !== undefined) return scoped;
-      // Seamless 1-time fallback for legacy pre-v4.1.3 unscoped keys on this device
+      // Seamless 1-time fallback for legacy pre-v4.1.4 unscoped keys on this device
       return await loadMetaRaw(key);
     }
 
@@ -1515,7 +1530,7 @@
           const req = store.get(sk);
           req.onsuccess = () => {
             if (req.result) return resolve(req.result);
-            // Seamless fallback to legacy pre-v4.1.3 unscoped passage record on this device
+            // Seamless fallback to legacy pre-v4.1.4 unscoped passage record on this device
             const legReq = store.get(passageId);
             legReq.onsuccess = () => resolve(legReq.result || readLocalFallback());
             legReq.onerror = () => resolve(readLocalFallback());
@@ -1555,10 +1570,14 @@
       updateCloudStatusUI(u ? 'idle' : 'local');
     }
 
+    let lastCloudUiKey = '';
     function updateCloudStatusUI(mode, msg) {
+      const hasUrl = !!getCloudSyncUrl();
+      const uiKey = `${hasUrl ? 1 : 0}|${mode}|${msg || ''}`;
+      if (uiKey === lastCloudUiKey) return;
+      lastCloudUiKey = uiKey;
       const ind = $('saveIndicator');
       const badge = $('cloudSyncStatus');
-      const hasUrl = !!getCloudSyncUrl();
 
       if (badge) {
         if (!hasUrl) {
@@ -1595,13 +1614,17 @@
     function sanitizeStateForCloud(st) {
       if (!st) return st;
       const copy = Object.assign({}, st, { updatedAt: st.updatedAt || Date.now() });
-      try {
-        const str = JSON.stringify(copy);
-        if (str.length <= 4500000) return copy;
-      } catch (e) {}
-      // If oversized offline photos exceed 4.5MB, keep all text/strokes/AI/notes intact
-      const light = Object.assign({}, copy, { photos: [] });
-      return light;
+      // Fast size check on photos without blocking main thread with double JSON.stringify
+      let photoBytes = 0;
+      if (Array.isArray(copy.photos)) {
+        for (const ph of copy.photos) {
+          if (ph && typeof ph.dataUrl === 'string') photoBytes += ph.dataUrl.length;
+        }
+      }
+      if (photoBytes > 3500000) {
+        return Object.assign({}, copy, { photos: [] });
+      }
+      return copy;
     }
 
     function parseCloudJsonOrExplain(rawText) {
@@ -2038,8 +2061,9 @@ function doPost(e) {
     }
 
     let saveTimer = null;
-    function scheduleSave() {
-      updateCloudStatusUI('saving');
+    function scheduleSave(opts) {
+      const quiet = !!(opts && opts.quiet);
+      if (!quiet) updateCloudStatusUI('saving');
       clearTimeout(saveTimer);
       saveTimer = setTimeout(async () => {
         if (!app.passage || !app.state) return;
@@ -2050,7 +2074,7 @@ function doPost(e) {
         } else {
           updateCloudStatusUI('local');
         }
-      }, 900);
+      }, quiet ? 1500 : 900);
     }
 
     // Account-Scoped Last-Session View Persistence (local + cloud)
@@ -2584,6 +2608,7 @@ function doPost(e) {
 
       container.addEventListener('pointerup', finishSwipe);
       container.addEventListener('pointercancel', finishSwipe);
+      container.addEventListener('lostpointercapture', finishSwipe);
 
       // Show floating confirm bar when user selects text with iPad finger long-press
       document.addEventListener('selectionchange', () => {
@@ -2999,15 +3024,21 @@ function doPost(e) {
       let legacyImgCache = null;
       let legacySrcCache = '';
 
-      function syncSizeAndRedraw() {
+      function syncSizeAndRedraw(onlyIfChanged) {
         const w = wrapEl.clientWidth;
         const h = wrapEl.clientHeight;
         if (w < 10 || h < 10) return;
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        cssW = w;
-        cssH = h;
+        // Guard iPad Safari WebKit GPU canvas memory ceiling (max ~3.6M pixels per canvas = ~14MB)
+        const maxDpr = Math.min(window.devicePixelRatio || 1, 2);
+        const area = w * h;
+        const safeDpr = area > 0 ? Math.min(maxDpr, Math.sqrt(3600000 / area)) : maxDpr;
+        dpr = Math.max(0.75, Math.min(maxDpr, safeDpr));
         const targetW = Math.floor(w * dpr);
         const targetH = Math.floor(h * dpr);
+        const changed = (baseCanvas.width !== targetW || baseCanvas.height !== targetH || cssW !== w || cssH !== h);
+        if (onlyIfChanged && !changed) return;
+        cssW = w;
+        cssH = h;
         if (baseCanvas.width !== targetW || baseCanvas.height !== targetH) {
           baseCanvas.width = targetW;
           baseCanvas.height = targetH;
@@ -3209,6 +3240,18 @@ function doPost(e) {
 
       liveCanvas.addEventListener('pointerup', finishStroke);
       liveCanvas.addEventListener('pointercancel', finishStroke);
+      liveCanvas.addEventListener('lostpointercapture', finishStroke);
+
+      function abortActiveStroke() {
+        if (!drawing) return;
+        drawing = false;
+        const pid = activePointerId;
+        activePointerId = null;
+        currentStroke = null;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        clearCtx(liveCanvas);
+        try { if (pid != null) liveCanvas.releasePointerCapture(pid); } catch (err) {}
+      }
 
       function undo() {
         const strokes = cfg.getStrokes();
@@ -3236,7 +3279,7 @@ function doPost(e) {
         return baseCanvas.toDataURL('image/png');
       }
 
-      return { syncSizeAndRedraw, redrawAllCommitted, undo, clear, exportPngDataUrl };
+      return { syncSizeAndRedraw, redrawAllCommitted, abortActiveStroke, undo, clear, exportPngDataUrl };
     }
 
     function updateToolButtonsUI() {
@@ -4863,8 +4906,11 @@ ${JSON.stringify(payload)}`;
                 </div>
 
                 <div class="space-y-1.5 pt-0.5">
-                  <label class="block text-[11px] font-bold text-slate-700">✍️ 내 문장 의미·역할 분석</label>
-                  <textarea data-sentnote-key="${s.key}" rows="2" placeholder="이 문장의 핵심 의미와 앞·뒤 문장과의 연결을 내 말로 정리해 보세요..."
+                  <div class="flex items-center justify-between gap-2">
+                    <label class="block text-[11px] font-bold text-slate-700">✍️ 내 문장 의미·역할 분석</label>
+                    <button type="button" class="done-note-btn px-2 py-0.5 rounded-md bg-slate-100 hover:bg-brand-100 text-slate-600 hover:text-brand-800 text-[10px] font-bold">✓ 저장·완료</button>
+                  </div>
+                  <textarea data-sentnote-key="${s.key}" rows="2" enterkeyhint="done" placeholder="이 문장의 핵심 의미와 앞·뒤 문장과의 연결을 내 말로 정리해 보세요..."
                     class="user-sent-note-input w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600">${escHtml(sNote.meaning || '')}</textarea>
                 </div>
               </div>
@@ -5714,7 +5760,7 @@ ${mySentNotes || '  (미작성)'}
         }
         html += `</div>`;
       }
-      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.1.3 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
+      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.1.4 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
       return html;
     }
 
@@ -6025,34 +6071,85 @@ ${mySentNotes || '  (미작성)'}
       $('noteClearBtn').addEventListener('click', () => {
         app.surfaces.note?.clear();
       });
-      $('userMemoInput').addEventListener('input', (e) => {
-        app.state.memo = e.target.value;
-        scheduleSave();
-      });
-
-      // Delegated input listener for per-sentence & per-paragraph & criteria analysis notes
-      document.body.addEventListener('input', (e) => {
-        const el = e.target;
+      function syncNoteInputToState(el, quiet) {
+        if (!el || !app.state) return false;
+        if (el.id === 'userMemoInput') {
+          app.state.memo = el.value;
+          scheduleSave({ quiet });
+          return true;
+        }
         if (el.classList?.contains('user-sent-note-input')) {
           const key = el.dataset.sentnoteKey;
           if (!app.state.userSentenceNotes) app.state.userSentenceNotes = {};
           app.state.userSentenceNotes[key] = Object.assign(app.state.userSentenceNotes[key] || {}, { meaning: el.value });
-          scheduleSave();
-        } else if (el.classList?.contains('user-para-note-input')) {
+          scheduleSave({ quiet });
+          return true;
+        }
+        if (el.classList?.contains('user-para-note-input')) {
           const key = el.dataset.paranoteKey;
           if (!app.state.userParaNotes) app.state.userParaNotes = {};
           app.state.userParaNotes[key] = Object.assign(app.state.userParaNotes[key] || {}, { meaning: el.value });
-          scheduleSave();
-        } else if (el.classList?.contains('user-para-role-input')) {
+          scheduleSave({ quiet });
+          return true;
+        }
+        if (el.classList?.contains('user-para-role-input')) {
           const idx = String(el.dataset.paranoteRole);
           if (!app.state.userParaNotes) app.state.userParaNotes = {};
           app.state.userParaNotes[idx] = Object.assign(app.state.userParaNotes[idx] || {}, { role: el.value });
-          scheduleSave();
-        } else if (el.classList?.contains('user-para-meaning-input')) {
+          scheduleSave({ quiet });
+          return true;
+        }
+        if (el.classList?.contains('user-para-meaning-input')) {
           const idx = String(el.dataset.paranoteMeaning);
           if (!app.state.userParaNotes) app.state.userParaNotes = {};
           app.state.userParaNotes[idx] = Object.assign(app.state.userParaNotes[idx] || {}, { meaning: el.value });
-          scheduleSave();
+          scheduleSave({ quiet });
+          return true;
+        }
+        return false;
+      }
+
+      // iPadOS Safari Scribble / IME composition safety:
+      // NEVER mutate header DOM or reallocate canvases while Scribble/IME is actively composing!
+      let isImeComposing = false;
+      document.body.addEventListener('compositionstart', () => { isImeComposing = true; });
+      document.body.addEventListener('compositionend', (e) => {
+        isImeComposing = false;
+        syncNoteInputToState(e.target, true);
+      });
+      document.body.addEventListener('input', (e) => {
+        if (isImeComposing || e.isComposing) return;
+        syncNoteInputToState(e.target, true);
+      });
+      document.body.addEventListener('change', (e) => {
+        syncNoteInputToState(e.target, false);
+      });
+
+      // Prevent iPad fixed-viewport & canvas pointer deadlock whenever focusing/blurring any text field
+      document.body.addEventListener('focusin', (e) => {
+        const tag = e.target?.tagName;
+        if (tag === 'TEXTAREA' || tag === 'INPUT') {
+          document.body.classList.add('typing-active');
+          app.surfaces.digital?.abortActiveStroke();
+          app.surfaces.photo?.abortActiveStroke();
+          app.surfaces.note?.abortActiveStroke();
+        }
+      });
+      document.body.addEventListener('focusout', (e) => {
+        const tag = e.target?.tagName;
+        if (tag === 'TEXTAREA' || tag === 'INPUT') {
+          isImeComposing = false;
+          syncNoteInputToState(e.target, false);
+          setTimeout(() => {
+            const activeTag = document.activeElement?.tagName;
+            if (activeTag !== 'TEXTAREA' && activeTag !== 'INPUT') {
+              document.body.classList.remove('typing-active');
+              // Snap back any hidden Safari visualViewport scroll offset that breaks touch hit-testing
+              if (window.scrollX !== 0 || window.scrollY !== 0) {
+                window.scrollTo(0, 0);
+              }
+            }
+          }, 80);
         }
       });
 
@@ -6409,6 +6506,17 @@ ${mySentNotes || '  (미작성)'}
       document.body.addEventListener('click', (e) => {
         const t = e.target;
 
+        // Done button for iPad Scribble / textarea memo
+        if (t.closest('.done-note-btn')) {
+          if (document.activeElement && typeof document.activeElement.blur === 'function') {
+            document.activeElement.blur();
+          }
+          document.body.classList.remove('typing-active');
+          window.scrollTo(0, 0);
+          scheduleSave();
+          showToast('💾 메모를 저장했습니다.');
+          return;
+        }
         // Delete extracted highlight chip
         const delHl = t.closest('[data-delhl]');
         if (delHl) {
@@ -6660,11 +6768,24 @@ ${mySentNotes || '  (미작성)'}
         }
       });
 
+      let resizeSyncTimer = null;
       window.addEventListener('resize', () => {
-        app.surfaces.digital?.syncSizeAndRedraw();
-        app.surfaces.photo?.syncSizeAndRedraw();
-        app.surfaces.note?.syncSizeAndRedraw();
+        clearTimeout(resizeSyncTimer);
+        resizeSyncTimer = setTimeout(() => {
+          // Do NOT reallocate canvases while iPad keyboard/Scribble is open in an input/textarea!
+          if (document.body.classList.contains('typing-active')) return;
+          app.surfaces.digital?.syncSizeAndRedraw(true);
+          app.surfaces.photo?.syncSizeAndRedraw(true);
+          app.surfaces.note?.syncSizeAndRedraw(true);
+        }, 280);
       });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => {
+          if (!document.body.classList.contains('typing-active') && (window.scrollX !== 0 || window.scrollY !== 0)) {
+            window.scrollTo(0, 0);
+          }
+        });
+      }
 
       // Save scroll positions (debounced) & save state on page hide/unload
       $('leftScrollArea')?.addEventListener('scroll', scheduleSaveLastView, { passive: true });
