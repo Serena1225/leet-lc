@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.0.1</title>
+  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.1</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -261,7 +261,7 @@
           <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg tracking-tight">RT</div>
           <div>
             <h1 class="text-lg font-extrabold tracking-tight">LEET RT독해 AI 코칭 스튜디오</h1>
-            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.0.1</p>
+            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.1</p>
           </div>
         </div>
       </div>
@@ -305,7 +305,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-extrabold text-sm text-slate-900 tracking-tight">LEET RT독해</span>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.0.1</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.1</span>
             <button id="saveIndicator" type="button" title="클릭하여 클라우드 동기화 또는 연결 설정" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-2 py-0.5 rounded-full inline-flex items-center gap-1 transition">💾 자동저장됨</button>
           </div>
           <p id="headerPassageTitle" class="text-xs text-slate-500 truncate max-w-[200px] sm:max-w-md">2024학년도 [16~18] 시적 진실</p>
@@ -730,7 +730,8 @@
         <div id="examPassageListWrap" class="space-y-2 pt-2 border-t border-slate-100">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div id="examListHeader" class="text-xs font-extrabold text-slate-700">연도를 선택하거나 상단 [📑 PDF → 디지털 지문 변환]으로 시험지를 올려주세요.</div>
-            <div id="examListActions" class="hidden flex items-center gap-1.5">
+            <div id="examListActions" class="hidden flex items-center gap-1.5 flex-wrap">
+              <button id="aiPolishExamBtn" type="button" class="px-2.5 py-1 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-[11px] font-bold" title="Gemini API로 띄어쓰기·수식을 원문 그대로 100% 정밀 보정">✨ AI 원문 정밀 보정</button>
               <button id="downloadExamJsonBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold">⬇️ JSON 파일로 저장</button>
               <button id="deleteLocalExamBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-crimson-50 hover:bg-crimson-100 text-crimson-700 text-[11px] font-bold">🗑️ 기기 저장 삭제</button>
             </div>
@@ -767,6 +768,7 @@
             <button id="saveCloudUrlBtn" type="button" class="px-3 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold">💾 저장 &amp; 동기화</button>
             <button id="syncCloudNowBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold">☁️ 지금 동기화</button>
             <button id="testCloudBtn" type="button" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold">🔌 연결 테스트</button>
+            <button id="openCloudPingBtn" type="button" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-bold">🔗 새 창에서 서버 확인</button>
             <button id="copyGasCodeBtn" type="button" class="px-3 py-2 rounded-xl bg-white hover:bg-brand-100 border border-brand-300 text-brand-800 font-bold">📋 Apps Script 코드 복사</button>
           </div>
           <div id="cloudTestResult" class="hidden p-2.5 rounded-xl text-xs font-semibold"></div>
@@ -1374,7 +1376,7 @@
     async function loadMetaFromDB(key) {
       const scoped = await loadMetaRaw(scopedMetaKey(key));
       if (scoped !== null && scoped !== undefined) return scoped;
-      // Seamless 1-time fallback for legacy pre-v4.0.1 unscoped keys on this device
+      // Seamless 1-time fallback for legacy pre-v4.1 unscoped keys on this device
       return await loadMetaRaw(key);
     }
 
@@ -1492,7 +1494,7 @@
           const req = store.get(sk);
           req.onsuccess = () => {
             if (req.result) return resolve(req.result);
-            // Seamless fallback to legacy pre-v4.0.1 unscoped passage record on this device
+            // Seamless fallback to legacy pre-v4.1 unscoped passage record on this device
             const legReq = store.get(passageId);
             legReq.onsuccess = () => resolve(legReq.result || readLocalFallback());
             legReq.onerror = () => resolve(readLocalFallback());
@@ -1581,21 +1583,56 @@
       return light;
     }
 
+    function parseCloudJsonOrExplain(rawText) {
+      const trimmed = String(rawText || '').trim();
+      if (!trimmed) throw new Error('서버에서 빈 응답이 왔습니다.');
+      if (trimmed.startsWith('<')) {
+        throw new Error('Apps Script가 JSON 대신 HTML(로그인/권한 화면)을 반환했습니다. 배포 설정의 [액세스 권한이 있는 사용자]를 "모든 사용자"로 바꾸고 새 버전 배포해 주세요.');
+      }
+      let data;
+      try { data = JSON.parse(trimmed); } catch (e) {
+        throw new Error('JSON 파싱 실패: ' + trimmed.slice(0, 80));
+      }
+      if (!data || data.ok === false) {
+        throw new Error(data?.error === 'UNAUTHORIZED' ? '계정 인증 불일치(UNAUTHORIZED) — Apps Script의 Code.gs 코드를 최신으로 업데이트해 주세요.' : (data?.error || '클라우드 응답 오류'));
+      }
+      return data;
+    }
+
+    function formatCloudFetchError(err) {
+      const msg = String(err?.message || err || '알 수 없는 오류');
+      if (/Failed to fetch|Load failed|NetworkError/i.test(msg)) {
+        return '브라우저에서 Apps Script 서버에 접근하지 못했습니다(CORS 차단). Apps Script [배포 → 배포 관리 → 수정]에서 ① 실행: 나, ② 액세스 권한: "모든 사용자", ③ 버전: "새 버전"으로 배포했는지 확인한 뒤 [🔗 새 창에서 서버 확인]을 눌러 보세요.';
+      }
+      return msg;
+    }
+
     async function cloudPost(payload, opts) {
       const url = getCloudSyncUrl();
       if (!url || !app.user) return null;
-      const body = Object.assign({ uid: app.user.id, hash: app.user.hash }, payload);
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(body),
-        redirect: 'follow',
-        keepalive: !!(opts && opts.keepalive)
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      if (!data || data.ok === false) throw new Error(data?.error || '클라우드 응답 오류');
-      return data;
+      const bodyObj = Object.assign({ uid: app.user.id, hash: app.user.hash }, payload);
+      const bodyStr = JSON.stringify(bodyObj);
+      const safeKeepalive = !!(opts && opts.keepalive) && bodyStr.length < 55000;
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          mode: 'cors',
+          credentials: 'omit',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: bodyStr,
+          redirect: 'follow',
+          keepalive: safeKeepalive
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rawText = await res.text();
+        const data = parseCloudJsonOrExplain(rawText);
+        app.lastCloudError = '';
+        return data;
+      } catch (err) {
+        const friendly = formatCloudFetchError(err);
+        app.lastCloudError = friendly;
+        throw new Error(friendly);
+      }
     }
 
     async function cloudGet(action) {
@@ -1603,11 +1640,23 @@
       if (!url || !app.user) return null;
       const sep = url.includes('?') ? '&' : '?';
       const fullUrl = `${url}${sep}action=${encodeURIComponent(action)}&uid=${encodeURIComponent(app.user.id)}&hash=${encodeURIComponent(app.user.hash)}&_=${Date.now()}`;
-      const res = await fetch(fullUrl, { method: 'GET', redirect: 'follow' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      if (!data || data.ok === false) throw new Error(data?.error || '클라우드 불러오기 실패');
-      return data;
+      try {
+        const res = await fetch(fullUrl, {
+          method: 'GET',
+          mode: 'cors',
+          credentials: 'omit',
+          redirect: 'follow'
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rawText = await res.text();
+        const data = parseCloudJsonOrExplain(rawText);
+        app.lastCloudError = '';
+        return data;
+      } catch (err) {
+        const friendly = formatCloudFetchError(err);
+        app.lastCloudError = friendly;
+        throw new Error(friendly);
+      }
     }
 
     async function collectLocalAccountBundle() {
@@ -1797,6 +1846,10 @@ const ALLOWED_UID = 'lena1225';
 const ALLOWED_HASH = 'f479deb3abc6b5be0daaf00561481ef0528edb1195ce4fd9b812c3f6d7cc9ca';
 const FILE_PREFIX = 'LEET_RT_CLOUD_';
 
+function testSetup() {
+  const file = getOrCreateDataFile(ALLOWED_UID);
+  Logger.log('Drive 권한 승인 완료! 파일명: ' + file.getName());
+}
 function jsonOut(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -1880,6 +1933,7 @@ function doPost(e) {
     const app = {
       user: null,
       cloudSyncUrl: '',
+      lastCloudError: '',
       apiKey: '',
       apiModel: 'auto',
       passage: DEMO_PASSAGE,
@@ -3652,7 +3706,7 @@ function doPost(e) {
     }
 
     /* =====================================================================
-       11-B. BROWSER PDF.JS -> DIGITAL PASSAGE & QUESTIONS AUTO-CONVERTER
+       11-B. BROWSER PDF.JS -> DIGITAL PASSAGE & QUESTIONS FULL-TEXT RESTORER v2
        ===================================================================== */
     async function ensurePdfJsLoaded() {
       if (window.pdfjsLib) {
@@ -3683,16 +3737,152 @@ function doPost(e) {
       throw new Error('PDF.js 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.');
     }
 
-    const PDF_HEADER_NOISE_RE = /^(홀수형|짝수형|언어이해|언어이|이해|법학적성시험|\d+\s*(언어이|이해|언어이해)|(홀수형|짝수형)\s*(언어이|이해|언어이해)|(\d+\s+)?(언어이|이해)\s+(홀수형|짝수형)|제\s*1\s*교시|20\d{2}학년도|언\s*어|어\s*이\s*해|성명\s*수험|험\s*번호|험번호)$/;
+    const PDF_HEADER_NOISE_RE = /^(홀수형|짝수형|언어이해|언어이|이해|법학적성시험|법학적성시험\s*\d+.*|\d+\s*(언어이|이해|언어이해)|(홀수형|짝수형)\s*(언어이|이해|언어이해)|(\d+\s+)?(언어이|이해)\s+(홀수형|짝수형)|제\s*1\s*교시|20\d{2}학년도.*|언\s*어|어\s*이\s*해|성명.*|수험.*|험\s*번호|험번호|번호\s*(홀수형|짝수형)|확인하십시오\.?|\*\s*확인\s*사항)$/;
+
+    function decodeHancomEqnPua(str) {
+      if (!str) return '';
+      let out = '';
+      for (let i = 0; i < str.length; i++) {
+        const cp = str.charCodeAt(i);
+        if (cp >= 0xE000 && cp <= 0xE019) out += String.fromCharCode(65 + (cp - 0xE000));       // A-Z
+        else if (cp >= 0xE0E5 && cp <= 0xE0FE) out += String.fromCharCode(97 + (cp - 0xE0E5));  // a-z
+        else if (cp >= 0xE033 && cp <= 0xE03C) out += String.fromCharCode(48 + (cp - 0xE033));  // 0-9
+        else if (cp === 0xE046) out += '-';
+        else if (cp === 0xE047) out += '=';
+        else if (cp === 0xE048) out += '+';
+        else if (cp === 0xE049) out += '×';
+        else if (cp === 0xE06D) out += '/';
+        else out += str[i];
+      }
+      return out;
+    }
+
+    function toUnicodeSuperscript(str) {
+      const map = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻', 'n': 'ⁿ' };
+      return String(str || '').split('').map(c => map[c] || c).join('');
+    }
+
+    function normalizeLeetLineText(t) {
+      let s = decodeHancomEqnPua(t)
+        .replace(/[～〜]/g, '~')
+        .replace(/․/g, '·')
+        .replace(/｢/g, '「')
+        .replace(/｣/g, '」')
+        .replace(/<보\s*기>/g, '<보기>')
+        .replace(/\(\s*([A-Za-z])\s+\)/g, '($1)')
+        .replace(/\s+/g, ' ')
+        .trim();
+      // Remove any stray inline exam header/footer leaks
+      s = s.replace(/\s*법학적성시험\s*\d+(?:\s*번호)?(?:\s*(?:홀수형|짝수형))?/g, '')
+           .replace(/\s*확인하십시오\.?\s*$/g, '')
+           .replace(/\s+/g, ' ')
+           .trim();
+      return s;
+    }
+
+    // Smart Korean word-wrap joiner for justified 2-column HWP LEET PDFs
+    const KO_STANDALONE_NEXT_RE = /^(이|그|저|한|할|된|될|수|것|더|또|잘|못|안|다|큰|새|두|세|네|각|몇|매|온|전|현|위|아래|앞|뒤|속|안|밖|중|간|내|외|말|일|점|때|곳|바|뿐|채|듯|데|줄|터|편|쪽|측|등|및|또는|혹은|그리고|그러나|하지만|그런데|따라서|그러므로|즉|곧|단|왜|어느|어떤|모든|여러|다른|같은|많은|적은|높은|낮은|새로운|서로|모두|함께|이미|아직|다시|더욱|매우|아주|가장|비록|만약|만일|오직|다만|비단|결국|마침내|한편|반면|반대로|오히려|도리어|특히|주로|보통|대개|우선|먼저|나아가|게다가|아울러|이때|이를|이는|이런|이러한|이처럼|이와|이에|그가|그는|그의|그를|그에|그것|그러한|그러나|그리하여)(?=$|[\s.,?!'"’”):;·])/;
+    const KO_PREV_ENDED_WORD_RE = /(?:은|는|이|가|을|를|의|에|에서|에서는|에서의|에서도|에게|에게는|에게도|에는|에도|에만|으로|으로는|으로도|로|로는|로도|로서|로써|와|과|도|만|까지|부터|보다|처럼|같이|조차|마저|밖에|이나|이며|이고|이다|이었다|이지만|이므로|이기에|고|며|면|면서|지만|으나|는데|므로|기에|도록|거나|는지|는가|으며|으면|으면서|으므로|으니|으니까|더니|다면|라면|다고|라고|다는|라는|어|아|여|어서|아서|여서|어도|아도|여도|어야|아야|여야|하여|되어|해야|돼야|하고|되고|하며|되며|하는|되는|한|된|할|될|게|기|지|수|것|점|바|때|중|등|및)$/;
+    const KO_NEXT_STRICT_PARTICLE_RE = /^(?:으로는|으로도|으로|에서는|에서의|에서도|에서|에게는|에게도|에게|에는|에도|에만|로는|로도|로서|로써|까지|부터|보다|처럼|같이|조차|마저|밖에|이나|이며|이고|이다|이었다|이지만|이므로|이기에|이란|라는|이라고|라고|이라|인지|인지에|인지를|인지의|서는|서도|서만|서를|들은|들이|들을|들의|들에|들에서|들과|들도|들만|들이다|적이|적인|적으로|적은|적을|적|었다|았다|였다|했다|냈다|였다고|했다고|된다고|한다고|는다|는다고|지만|으나|는데|므로|기에|도록|거나|는지|는가|으며|으면|으면서|으므로|으니|으니까|더니|다면|라면|다고|다는|어지는|어졌다|어지며|어진|어질|어서|아서|여서|어도|아도|여도|어야|아야|여야|함은|함이|함을|함에|됨은|됨이|됨을|됨에|려는|려고|면서|부터|까지)(?=$|[\s.,?!'"’”):;·])/;
+    const KO_NEXT_AUX_VERB_RE = /^(?:한다|한다\.|한다,|하며|하고|하는|하는가|하는지|하여|하였다|하면|하면서|하지만|하므로|하기|하게|하지|해도|해야|해서|했으나|했으므로|했던|된다|되었다|되는|되고|되며|되어|되었고|되었으며|되면|되면서|되지만|되므로|되기|되게|되지|시켰다|시키는|시켜|시킨다|받는다|받는|받아|받았다|는다|렸다|렸다\.|냈다|낸다|내는|내어|내고|내며)(?=$|[\s.,?!'"’”):;·])/;
+    const KO_NEXT_SINGLE_PARTICLE_RE = /^(?:은|는|가|을|를|의|에|로|와|과|도|만|라|며|고|면|나|서|여|어|아|다)(?=$|[\s.,?!'"’”):;·])/;
+    const KO_PREV_INCOMPLETE_STEM_RE = /(?:그렇|그리|위하|관하|대하|통하|의하|따르|드러|이루|비롯|나타|가리|아뢰|지적|주목|제시|발생|이해|사료|처리|고려|판단|결정|적용|포함|형성|유지|존재|작용|기능|의미|설명|주장|인정|부정|규정|정의|평가|해석|비판|반박|추론|추정|전제|가정|예측|관찰|분석|종합|구분|분류|비교|대비|연결|결합|구성|전환|변화|확대|축소|강화|약화|억제|촉진|유발|초래|해소|극복|보존|복원|실현|달성|확보|수행|담당|제공|활용|이용|사용|채택|도입|적응|동화|타협|순응|저항|배제|포섭|격리|전락|침잠|관조|탐색|발견|확인|입증|증명|규명|산출|부과|전가|환수|대체|위축|침해|고발|징계|처벌|균분|분급|상실|소멸|출현|등장|성립|진행|계속|지속|유래|기인|근거|입각|의거|부합|일치|충돌|위배|모순|해당|속하|지니|가지|만들|바꾸|끄집|받아|들여|벗어|일어|살아|불러|뛰어|둘러|가까|어려|새로|성문화되|인정받|현상적으|실질|원칙적|대표적|보편적|개별적|구체적|추상적|직접적|간접적|적극적|소극적|긍정적|부정적|객관적|주관적|논리적|역사적|사회적|문화적|정치적|경제적|윤리적|도덕적|법률적|과학적|기술적|철학적|인식적|존재적|기능적|인과적|구조적|체계적|독자적|독립적|상대적|절대적|일시적|한시적|항구적|필연적|우연적|개연적|일회적|전통적|근대적|현대적|고전적|탈근대적|공적|사적|외적|내적|물리적|화학적|생물적|심리적|언어적|형식적|명시적|암묵적|실제적|실재적|상징적|표면적|근본적|본질적|핵심적|주요|유일|단순|단일|복합|이중|삼중|다중|상호|자발적|강제적|자의적|합리적|비합리적|효율적|비효율적|공정|불공정|평등|불평등|자유|평화|안정|불안정|관습이론에|구조이론에|갈등이론에|행동경제학에|동물감정론에|동물권리론에|공리주의에|의무론에|영원주의에|현재주의에|이원론에|동일론에|기능론에|온톨로지에|멜랑콜리에|포퓰리즘에|공화주의에|민주주의에|자유주의에|자본주의에|신자유주의에|민족주의에|전체주의에|것|것이|점이|점에|바가|바를|수가|수를|때가|때에|데가|데에|뿐이|뿐)$/;
+
+    function shouldJoinKoreanWrappedLines(prevText, nextText, prevFilledMargin) {
+      if (!prevText || !nextText) return false;
+      const p = prevText.trim();
+      const n = nextText.trim();
+      if (!p || !n) return false;
+      // Never glue across punctuation, quotes, brackets, bullet/number markers
+      if (/[.?!,:;”’)\]}·…\-]$/.test(p)) return false;
+      if (/^[“‘(\[{㉠-㉤ⓐ-ⓔ①-⑤ㄱ-ㅎ◦*\-\d]/.test(n)) return false;
+      if (!/[가-힣]$/.test(p) || !/^[가-힣]/.test(n)) return false;
+
+      // 1. Strict bound particle / ending / suffix starting nextLine (almost never starts a new Korean word)
+      if (KO_NEXT_STRICT_PARTICLE_RE.test(n)) return true;
+
+      // 2. Single-syllable particle/ending starting nextLine (e.g. '배려 를', '구조 를', '매체 로', '규칙 이나', '절차 와', '기금 도', '것이 다.')
+      if (KO_NEXT_SINGLE_PARTICLE_RE.test(n) && !KO_PREV_ENDED_WORD_RE.test(p)) return true;
+
+      // 3. '한다/된다/하였다/되었다/...' ONLY when prev doesn't already end with a particle/verb-ending
+      if (KO_NEXT_AUX_VERB_RE.test(n) && !KO_PREV_ENDED_WORD_RE.test(p)) return true;
+
+      // 4. Known broken stem at end of prevLine (e.g. '그렇 지만', '이루 어지는', '위하 여', '드러 냈다', '구조이론에 서는')
+      if (KO_PREV_INCOMPLETE_STEM_RE.test(p) && !KO_STANDALONE_NEXT_RE.test(n)) return true;
+
+      // 5. Explicit mid-word syllable break when prev line reached the right margin AND last token is 1 Hangul char (e.g. '로 봇이', '의 사나', '그리 고')
+      const lastTok = p.split(/\s+/).pop() || '';
+      const firstTok = (n.split(/[\s.,?!'"’”):;·]+/)[0] || '');
+      if (prevFilledMargin && lastTok.length === 1 && !KO_PREV_ENDED_WORD_RE.test(lastTok) && !KO_STANDALONE_NEXT_RE.test(n)) {
+        return true;
+      }
+      if (prevFilledMargin && firstTok.length === 1 && !KO_STANDALONE_NEXT_RE.test(firstTok) && !KO_PREV_ENDED_WORD_RE.test(p)) {
+        return true;
+      }
+      return false;
+    }
+
+    function joinKoreanLinesSmart(lineObjs) {
+      let acc = '';
+      for (let i = 0; i < lineObjs.length; i++) {
+        const cur = lineObjs[i];
+        const t = cur.text.trim();
+        if (!t) continue;
+        if (!acc) {
+          acc = t;
+        } else {
+          const prevFilled = !!(lineObjs[i - 1] && lineObjs[i - 1].filledMargin);
+          if (shouldJoinKoreanWrappedLines(acc, t, prevFilled)) {
+            acc += t;
+          } else {
+            acc += ' ' + t;
+          }
+        }
+      }
+      return cleanInlineKoreanSpacing(acc);
+    }
+
+    function cleanInlineKoreanSpacing(text) {
+      if (!text) return '';
+      let s = normalizeLeetLineText(text);
+      // Fix boxed keyword / mid-line particle gaps: '관습이론 에서는', '문제점 의', '비판 을', '온톨로지 에'
+      s = s.replace(/([가-힣\)”’」\]]) (에서는|에서의|에서도|에서|에게는|에게도|에게|에는|에도|에만|으로는|으로도|으로|로는|로도|로서|로써|이나|이며|이고|이다|이었다|이지만|이므로|이기에|라는|이라고|라고|인지|인지에|인지를|까지|부터|보다|처럼|같이|조차|마저|밖에)(?=$|[\s.,?!'"’”):;·])/g, '$1$2');
+      // Fix common broken particles after boxed nouns (only when preceding word doesn't already end with particle/ending)
+      s = s.replace(/([가-힣]{2,}) (은|는|을|를|의|에|와|과|도|만)(?=$|[\s.,?!'"’”):;·])/g, (m, w, pt) => {
+        if (KO_PREV_ENDED_WORD_RE.test(w)) return m;
+        // Keep genuine standalone '만'(10,000), '도'(degree), '의'(meaning) rare cases safe only after numbers; for 2+ Hangul words, particles attach directly!
+        return w + pt;
+      });
+      // Fix specific high-frequency broken mid-word spaces from justified PDFs
+      s = s.replace(/([가-힣]+적) (으로|인|이다|이었다|이며|이고|이지만|이므로)/g, '$1$2')
+           .replace(/([가-힣]+) (어지는|어졌다|어지며|어진|어질|었다|았다|였다|했다|냈다|지만|으나|는데|므로|기에|도록|거나|는지|는가|으며|으면|으면서|으므로|으니|으니까|더니|다면|라면|다고|다는)(?=$|[\s.,?!'"’”):;·])/g, (m, w, end) => {
+             if (KO_PREV_ENDED_WORD_RE.test(w) && !/(?:되|하|이|아니|그렇|같|없|있|않|못)$/.test(w)) return m;
+             return w + end;
+           })
+           .replace(/([가-힣]+에) (서는|서도|서만|서)(?=$|[\s.,?!'"’”):;·])/g, '$1$2')
+           .replace(/(것) (이다|이었다|이며|이고|이지만|이므로|이|은|을|에|도|만)(?=$|[\s.,?!'"’”):;·])/g, '$1$2')
+           .replace(/(것이) (다)(?=$|[\s.,?!'"’”):;·])/g, '$1$2')
+           .replace(/(위하|관하|대하|통하|의하) (여|여,|면|고|며|는)/g, '$1$2')
+           .replace(/(그리) (고)(?=$|[\s.,?!'"’”):;·])/g, '$1$2')
+           .replace(/(그렇) (지만|다면|다고|게|기)/g, '$1$2')
+           .replace(/(드러) (냈다|낸다|내는|내어|내고|내며|난|난다|나는|났다)/g, '$1$2')
+           .replace(/(이루) (어|어지|어지는|어졌다|어졌|어져|었다|고|며|는)/g, '$1$2')
+           .replace(/(인정|처벌|존중|지배|보호|영향|비판|공격|평가|지지|환영|차별)받 (는|은|아|았|고|며|게|기)/g, '$1받$2')
+           .replace(/\s+([.,?!])/g, '$1')
+           .replace(/\s+/g, ' ')
+           .trim();
+      return s;
+    }
 
     function groupPdfColumnItemsToLines(items, pageH, pageNo) {
-      const minTop = pageNo === 1 ? pageH * 0.05 : pageH * 0.105;
-      const maxTop = pageH * 0.905;
+      // Page 1 header (20XX학년도 법학적성시험 언어이해 제1교시 성명 수험번호 홀수형 1) ends around 18.5% height
+      const minTop = pageNo === 1 ? pageH * 0.195 : pageH * 0.105;
+      const maxTop = pageH * 0.895;
       const filtered = items
         .filter(it => it.str && it.str.trim() && it.top >= minTop && it.top <= maxTop)
         .sort((a, b) => (a.top - b.top) || (a.x - b.x));
 
-      const yTol = Math.max(4.5, pageH * 0.0052);
+      const yTol = Math.max(4.8, pageH * 0.0055);
       const rawLines = [];
       for (const it of filtered) {
         let target = null;
@@ -3708,15 +3898,23 @@ function doPost(e) {
       const lines = [];
       for (const ln of rawLines) {
         ln.parts.sort((a, b) => a.x - b.x);
+        const bodyFontSize = ln.parts.reduce((m, p) => Math.max(m, p.fontSize || 10), 9);
         let text = '';
         let prev = null;
         for (const p of ln.parts) {
-          const s = p.str;
+          let s = decodeHancomEqnPua(p.str);
+          // Detect superscript (e.g. 1/10^10, v^2) using smaller fontSize + raised baseline
+          const isSup = prev && p.fontSize < bodyFontSize * 0.78 && (p.yBase - prev.yBase > 1.8) && /^[0-9+\-n]+$/.test(s.trim());
+          if (isSup) {
+            text += toUnicodeSuperscript(s.trim());
+            prev = p;
+            continue;
+          }
           if (!prev) {
             text = s;
           } else {
             const gap = p.x - (prev.x + prev.w);
-            const spaceThr = Math.max(1.8, (prev.fontSize || 10) * 0.22);
+            const spaceThr = Math.max(1.8, (prev.fontSize || 10) * 0.24);
             if (text.endsWith(' ') || s.startsWith(' ')) {
               text += s;
             } else if (gap > spaceThr) {
@@ -3727,7 +3925,7 @@ function doPost(e) {
           }
           prev = p;
         }
-        const t = text.replace(/\s+/g, ' ').trim();
+        const t = normalizeLeetLineText(text);
         if (!t || /^\d+(\s+\d+)?$/.test(t)) continue;
         if (PDF_HEADER_NOISE_RE.test(t)) continue;
         if (
@@ -3736,30 +3934,31 @@ function doPost(e) {
           t.includes('확인 사항') || t.includes('필요한 내용을 정확하게') ||
           t.includes('반드시 지켜야 하는 사항')
         ) continue;
-        lines.push({ x0: ln.parts[0].x, text: t });
+        const x0 = ln.parts[0].x;
+        const lastP = ln.parts[ln.parts.length - 1];
+        const x1 = lastP.x + (lastP.w || 0);
+        lines.push({
+          x0,
+          x1,
+          text: t,
+          isBoxHeader: /^<보기>$/.test(t)
+        });
       }
       return lines;
     }
 
-    function detectColumnBaseX(lines) {
-      const xs = lines
-        .filter(l => l.text.length >= 18 && !/^(\[?\d+[～~.]|[①②③④⑤◦*])/.test(l.text))
-        .map(l => Math.round(l.x0 / 2) * 2);
-      if (!xs.length) return null;
+    function detectColumnBounds(lines) {
+      const bodyLines = lines.filter(l => l.text.length >= 16 && !/^(\[?\d+[～~.]|[①②③④⑤◦*]|<보기>)/.test(l.text));
+      if (!bodyLines.length) return { baseX: null, rightX: null };
+      const xs = bodyLines.map(l => Math.round(l.x0 / 2) * 2);
       const counts = {};
       xs.forEach(x => { counts[x] = (counts[x] || 0) + 1; });
       const topCount = Math.max(...Object.values(counts));
-      const cands = Object.keys(counts).map(Number).filter(b => counts[b] >= Math.max(2, topCount * 0.4));
-      return cands.length ? Math.min(...cands) : Number(Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0]);
-    }
-
-    function normalizeLeetLineText(t) {
-      return t
-        .replace(/[～〜]/g, '~')
-        .replace(/․/g, '·')
-        .replace(/｢/g, '「')
-        .replace(/｣/g, '」')
-        .replace(/<보\s*기>/g, '<보기>');
+      const cands = Object.keys(counts).map(Number).filter(b => counts[b] >= Math.max(2, topCount * 0.35));
+      const baseX = cands.length ? Math.min(...cands) : Number(Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0]);
+      const rightXs = bodyLines.map(l => l.x1).sort((a, b) => a - b);
+      const rightX = rightXs[Math.floor(rightXs.length * 0.85)] || null;
+      return { baseX, rightX };
     }
 
     function buildPassageObjFromLines(items, year, idx) {
@@ -3776,68 +3975,189 @@ function doPost(e) {
       const pItems = items.slice(1, splitPos);
       const qItems = items.slice(splitPos);
 
-      // Join lines into paragraphs by indent detection
+      // Build paragraphs properly: distinguish normal 1-em paragraph indents from [A]/[B] block indents & footnotes!
+      const rawParaGroups = [];
+      let curGroup = [];
+      let inShiftedBlock = false;
+      let inFootnote = false;
+
+      const flushGroup = () => {
+        if (!curGroup.length) return;
+        // If [A]/[B]/[C] label appeared on a middle line of a shifted block, move it to the very beginning!
+        let blockTag = '';
+        const cleaned = curGroup.map(obj => {
+          const m = obj.text.match(/^(\[[A-Z]\])\s+([\s\S]*)$/);
+          if (m) {
+            if (!blockTag) blockTag = m[1];
+            return Object.assign({}, obj, { text: m[2] });
+          }
+          const mMid = obj.text.match(/^([\s\S]*?)\s+(\[[A-Z]\])\s+([\s\S]*)$/);
+          if (mMid && inShiftedBlock) {
+            if (!blockTag) blockTag = mMid[2];
+            return Object.assign({}, obj, { text: (mMid[1] + ' ' + mMid[3]).trim() });
+          }
+          return obj;
+        });
+        let joined = joinKoreanLinesSmart(cleaned);
+        if (blockTag && !joined.startsWith(blockTag)) {
+          joined = `${blockTag} ${joined}`;
+        }
+        if (joined) rawParaGroups.push(joined);
+        curGroup = [];
+      };
+
+      for (let i = 0; i < pItems.length; i++) {
+        const it = pItems[i];
+        const isFootnoteStart = /^\*\s*/.test(it.text);
+        const isBlockTagLine = /^\[[A-Z]\]\s+/.test(it.text);
+        const isShiftedLine = !!it.isBlockShift || (inShiftedBlock && isBlockTagLine);
+
+        if (isFootnoteStart) {
+          flushGroup();
+          inShiftedBlock = false;
+          inFootnote = true;
+          curGroup.push(it);
+          continue;
+        }
+        if (inFootnote) {
+          // Footnote wrapped continuation stays in the same footnote unless normal body resumes
+          if (it.indent || it.isBlockShift || (it.diffX != null && it.diffX >= 4)) {
+            curGroup.push(it);
+            continue;
+          } else {
+            flushGroup();
+            inFootnote = false;
+          }
+        }
+        if (isShiftedLine) {
+          if (!inShiftedBlock) {
+            flushGroup();
+            inShiftedBlock = true;
+          }
+          curGroup.push(it);
+          continue;
+        }
+        if (inShiftedBlock) {
+          flushGroup();
+          inShiftedBlock = false;
+        }
+        if (it.indent && curGroup.length) {
+          flushGroup();
+        }
+        curGroup.push(it);
+      }
+      flushGroup();
+
+      // Merge any standalone footnote onto the end of the previous paragraph cleanly if desired, or keep as clean note
       const paragraphs = [];
-      let curPara = [];
-      for (const it of pItems) {
-        if (it.indent && curPara.length) {
-          paragraphs.push(curPara.join(' '));
-          curPara = [it.text];
+      for (const pg of rawParaGroups) {
+        if (/^\*\s*/.test(pg) && paragraphs.length) {
+          paragraphs[paragraphs.length - 1] += '\n' + pg;
         } else {
-          curPara.push(it.text);
+          paragraphs.push(pg);
         }
       }
-      if (curPara.length) paragraphs.push(curPara.join(' '));
 
-      // Parse questions & options ①~⑤
+      // Parse questions & options ①~⑤ with EXACT standalone <보기> header splitting
       const questions = [];
-      let curQLines = [];
+      let curQItems = [];
       const qPages = new Set();
       const qNumRe = /^(\d+)\.\s*/;
 
-      const flushQ = (lines) => {
-        if (!lines.length) return;
-        const joined = lines.join('\n').trim();
-        const m = joined.match(/^(\d+)\.\s*([\s\S]*)$/);
-        if (!m) return;
-        const qNum = Number(m[1]);
+      const flushQ = (qLines) => {
+        if (!qLines.length) return;
+        const firstText = qLines[0].text;
+        const mNum = firstText.match(/^(\d+)\.\s*([\s\S]*)$/);
+        if (!mNum) return;
+        const qNum = Number(mNum[1]);
         if (qNum < qStart || qNum > qEnd) return;
-        const rest = m[2].trim();
-        const optIdx = rest.indexOf('①');
-        const stemArea = optIdx !== -1 ? rest.slice(0, optIdx).trim() : rest;
-        const optsArea = optIdx !== -1 ? rest.slice(optIdx).trim() : '';
 
-        let stem = stemArea;
-        let box = '';
-        if (stemArea.includes('<보기>')) {
-          const parts = stemArea.split('<보기>');
-          stem = parts[0].replace(/\s*\n\s*/g, ' ').trim();
-          box = parts.slice(1).join('<보기>').replace(/\n{2,}/g, '\n').trim();
-        } else {
-          stem = stemArea.replace(/\s*\n\s*/g, ' ').trim();
+        // Locate standalone <보기> header line and option ① start
+        let boxHeaderIdx = -1;
+        let optStartIdx = -1;
+        for (let i = 0; i < qLines.length; i++) {
+          if (boxHeaderIdx === -1 && qLines[i].isBoxHeader) boxHeaderIdx = i;
+          if (optStartIdx === -1 && qLines[i].text.includes('①')) optStartIdx = i;
         }
 
-        const opts = optsArea
-          .split(/[①②③④⑤]/)
-          .map(o => o.replace(/\s*\n\s*/g, ' ').trim())
-          .filter(Boolean)
-          .slice(0, 5);
+        const stemEnd = boxHeaderIdx !== -1 ? boxHeaderIdx : (optStartIdx !== -1 ? optStartIdx : qLines.length);
+        const stemLines = qLines.slice(0, stemEnd).map((obj, idx2) =>
+          idx2 === 0 ? Object.assign({}, obj, { text: mNum[2] }) : obj
+        );
 
-        questions.push({ num: qNum, stem, box, options: opts });
+        let stem = '';
+        let box = '';
+        let optsRawLines = [];
+
+        if (optStartIdx !== -1 && optStartIdx < stemEnd) {
+          // Option ① appeared on the same line as stem end
+          const pre = qLines[optStartIdx].text.slice(0, qLines[optStartIdx].text.indexOf('①')).trim();
+          const post = qLines[optStartIdx].text.slice(qLines[optStartIdx].text.indexOf('①')).trim();
+          stem = joinKoreanLinesSmart(stemLines.slice(0, optStartIdx).concat(pre ? [{ text: pre, filledMargin: false }] : []));
+          optsRawLines = [{ text: post, filledMargin: qLines[optStartIdx].filledMargin }].concat(qLines.slice(optStartIdx + 1));
+        } else {
+          stem = joinKoreanLinesSmart(stemLines);
+          if (boxHeaderIdx !== -1) {
+            const boxEnd = optStartIdx !== -1 ? optStartIdx : qLines.length;
+            const boxObjs = qLines.slice(boxHeaderIdx + 1, boxEnd);
+            // Group <보기> lines smartly: keep ㄱ./ㄴ./ㄷ./◦/*/- bullets and speaker lines on new lines, join wrapped prose!
+            const boxParas = [];
+            let curB = [];
+            for (const bo of boxObjs) {
+              if (/^(?:[ㄱ-ㅎ]\.|◦|\*|-\s|[A-Z]\s*:|「|“)/.test(bo.text) && curB.length) {
+                boxParas.push(joinKoreanLinesSmart(curB));
+                curB = [bo];
+              } else {
+                curB.push(bo);
+              }
+            }
+            if (curB.length) boxParas.push(joinKoreanLinesSmart(curB));
+            box = boxParas.join('\n').trim();
+          }
+          if (optStartIdx !== -1) {
+            const firstOptText = qLines[optStartIdx].text.slice(qLines[optStartIdx].text.indexOf('①'));
+            optsRawLines = [{ text: firstOptText, filledMargin: qLines[optStartIdx].filledMargin }].concat(qLines.slice(optStartIdx + 1));
+          }
+        }
+
+        // Split options ①②③④⑤ cleanly and join wrapped option lines smartly!
+        const opts = [];
+        let curOptLines = [];
+        for (const ol of optsRawLines) {
+          const chunks = ol.text.split(/(?=[①②③④⑤])/);
+          for (const ch of chunks) {
+            const trimmed = ch.trim();
+            if (!trimmed) continue;
+            if (/^[①②③④⑤]/.test(trimmed)) {
+              if (curOptLines.length) opts.push(joinKoreanLinesSmart(curOptLines));
+              curOptLines = [{ text: trimmed.replace(/^[①②③④⑤]\s*/, ''), filledMargin: ol.filledMargin }];
+            } else {
+              curOptLines.push({ text: trimmed, filledMargin: ol.filledMargin });
+            }
+          }
+        }
+        if (curOptLines.length) opts.push(joinKoreanLinesSmart(curOptLines));
+
+        questions.push({
+          num: qNum,
+          stem: stem.trim(),
+          box: box.trim(),
+          options: opts.slice(0, 5)
+        });
       };
 
       for (const it of qItems) {
         const m = it.text.match(qNumRe);
         if (m && Number(m[1]) >= qStart && Number(m[1]) <= qEnd) {
-          if (curQLines.length) flushQ(curQLines);
-          curQLines = [it.text];
+          if (curQItems.length) flushQ(curQItems);
+          curQItems = [it];
           qPages.add(it.page);
-        } else if (curQLines.length) {
-          curQLines.push(it.text);
+        } else if (curQItems.length) {
+          curQItems.push(it);
           qPages.add(it.page);
         }
       }
-      flushQ(curQLines);
+      flushQ(curQItems);
       questions.sort((a, b) => a.num - b.num);
 
       const pageSet = new Set();
@@ -3846,7 +4166,12 @@ function doPost(e) {
       const pages = Array.from(pageSet).sort((a, b) => a - b);
 
       const firstSent = (paragraphs[0] || '').split(/[.!?]/)[0].trim();
-      const titleSnippet = firstSent.length > 36 ? firstSent.slice(0, 36) + '…' : (firstSent || `지문 ${idx}`);
+      let titleSnippet = firstSent || `지문 ${idx}`;
+      if (titleSnippet.length > 38) {
+        const cut = titleSnippet.slice(0, 38);
+        const lastSp = cut.lastIndexOf(' ');
+        titleSnippet = (lastSp > 18 ? cut.slice(0, lastSp) : cut) + '…';
+      }
 
       const combinedText = paragraphs.join(' ') + ' ' + questions.map(q => q.stem + ' ' + q.box).join(' ');
       const hasVisual = /(<그림|그림으로 나타내면|아래 그래프|찍은 사진이며|그림에서 볼 수 있듯이|<표>)/.test(combinedText);
@@ -3861,13 +4186,148 @@ function doPost(e) {
         qRange: `${qStart}~${qEnd}`,
         qNums: Array.from({ length: qEnd - qStart + 1 }, (_, k) => qStart + k),
         pages,
-        field: '언어이해 (PDF 자동변환)',
+        field: '언어이해 (원문 복원)',
         title: titleSnippet,
         hasVisual,
         visualNote,
         paragraphs,
         questions
       };
+    }
+
+    // Also auto-repair legacy JSON files (e.g. older 2019.json / 2020.json) on import!
+    function repairLegacyExamJson(examData) {
+      if (!examData || !Array.isArray(examData.passages)) return examData;
+      examData.passages.forEach(p => {
+        // 1. Merge shattered [A]/[B] 1-line paragraphs & clean text
+        const rawParas = (p.paragraphs || []).map(t => cleanInlineKoreanSpacing(t)).filter(Boolean);
+        const merged = [];
+        for (let i = 0; i < rawParas.length; i++) {
+          const cur = rawParas[i];
+          if (/^\*\s*/.test(cur) && merged.length) {
+            merged[merged.length - 1] += '\n' + cur;
+            continue;
+          }
+          // Detect consecutive short broken lines from [A]/[B] blocks (length < 52 and not ending in sentence punctuation)
+          if (merged.length && cur.length < 56 && merged[merged.length - 1].length < 56 && !/[.?!…]$/.test(merged[merged.length - 1]) && !/^[ⓐ-ⓔ]/.test(cur)) {
+            const prev = merged[merged.length - 1];
+            merged[merged.length - 1] = shouldJoinKoreanWrappedLines(prev, cur, true) ? (prev + cur) : (prev + ' ' + cur);
+          } else if (merged.length && cur.length < 56 && !/[.?!…]$/.test(merged[merged.length - 1]) && (cur.includes('[A]') || cur.includes('[B]') || merged[merged.length - 1].includes('[A]') || merged[merged.length - 1].includes('[B]'))) {
+            const prev = merged[merged.length - 1];
+            merged[merged.length - 1] = shouldJoinKoreanWrappedLines(prev, cur, true) ? (prev + cur) : (prev + ' ' + cur);
+          } else {
+            merged.push(cur);
+          }
+        }
+        p.paragraphs = merged.map(pg => {
+          // Hoist mid-sentence [A]/[B] label if embedded inside a single paragraph
+          const m = pg.match(/^([\s\S]+?)\s+(\[[A-Z]\])\s+([\s\S]+)$/);
+          if (m && !pg.startsWith('[')) {
+            return `${m[2]} ${cleanInlineKoreanSpacing(m[1] + ' ' + m[3])}`;
+          }
+          return cleanInlineKoreanSpacing(pg);
+        });
+
+        // 2. Fix broken <보기> stem/box splits & clean options
+        (p.questions || []).forEach(q => {
+          if (q.box && q.box.includes('<보기>')) {
+            const parts = q.box.split(/(?:^|\n)\s*<보기>\s*(?:\n|$)/);
+            if (parts.length >= 2) {
+              const tailOfStem = parts[0].replace(/\s*\n\s*/g, ' ').trim();
+              const realBox = parts.slice(1).join('\n').trim();
+              q.stem = cleanInlineKoreanSpacing((q.stem ? q.stem + ' ' : '') + '<보기>' + tailOfStem);
+              q.box = realBox.split('\n').map(l => cleanInlineKoreanSpacing(l)).join('\n').trim();
+            }
+          } else {
+            q.stem = cleanInlineKoreanSpacing(q.stem || '');
+            if (q.box) q.box = q.box.split('\n').map(l => cleanInlineKoreanSpacing(l)).join('\n').trim();
+          }
+          q.options = (q.options || []).map(o => cleanInlineKoreanSpacing(o));
+        });
+
+        // 3. Refresh clean title
+        const firstSent = (p.paragraphs[0] || '').split(/[.!?]/)[0].trim();
+        if (firstSent) {
+          if (firstSent.length > 38) {
+            const cut = firstSent.slice(0, 38);
+            const lastSp = cut.lastIndexOf(' ');
+            p.title = (lastSp > 18 ? cut.slice(0, lastSp) : cut) + '…';
+          } else {
+            p.title = firstSent;
+          }
+        }
+      });
+      return examData;
+    }
+
+    async function aiPolishCurrentExamJson() {
+      const ex = app.currentModalExam;
+      if (!ex || !Array.isArray(ex.passages) || !ex.passages.length) {
+        showToast('먼저 연도를 선택하거나 PDF/JSON을 불러와 주세요.', 'warn');
+        return;
+      }
+      const apiKey = (app.apiKey || localStorage.getItem('rt_gemini_key') || '').trim();
+      if (!apiKey) {
+        showToast('⚙️ 설정에서 Gemini API 키를 먼저 등록해 주세요.', 'warn');
+        $('settingsModal').classList.remove('hidden');
+        return;
+      }
+      const prog = $('pdfConvertProgress');
+      const btn = $('aiPolishExamBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ AI 정밀 보정 중...'; }
+      try {
+        for (let i = 0; i < ex.passages.length; i++) {
+          const p = ex.passages[i];
+          if (prog) {
+            prog.textContent = `✨ AI 원문 정밀 보정 중... (${i + 1} / ${ex.passages.length} 지문: [${p.qRange}])`;
+            prog.classList.remove('hidden');
+          }
+          const payload = {
+            paragraphs: p.paragraphs,
+            questions: p.questions
+          };
+          const prompt = `당신은 한국어 법학적성시험(LEET) PDF 추출 텍스트 원문 교정 전문가입니다.
+아래 JSON의 paragraphs와 questions(stem, box, options)에서 PDF 추출 과정에서 생긴 오류만 **원문 그대로 100% 복원**해 주세요.
+
+[절대 규칙]
+1. 내용을 요약·의역·삭제·추가하지 마세요. 모든 문장과 어휘를 원문 그대로 유지하세요.
+2. PDF 줄바꿈으로 갈라진 한국어 띄어쓰기 오류만 정확히 붙이세요 (예: "원칙적 으로" → "원칙적으로", "파나이 티오스" → "파나이티오스", "로 봇이" → "로봇이", "관습이론 에서는" → "관습이론에서는").
+3. 깨진 수식이나 분수 표현이 있으면 읽기 쉬운 정확한 표기로 복원하세요 (예: "1 2 GMm K= /mv , U=- / , 2 r" → "K = (1/2)mv², U = -GMm/r").
+4. 문단 수(paragraphs)가 깨져 있으면 실제 논리 문단 구조대로 깔끔히 정리하고, 질문 발문(stem)과 <보기>(box)가 섞여 있으면 정확히 분리하세요.
+5. 헤더/푸터 잔재(법학적성시험, 홀수형, 확인하십시오 등)가 남아 있으면 제거하세요.
+6. 반드시 {"paragraphs": [...], "questions": [{"num": 1, "stem": "...", "box": "...", "options": ["...", ...]}]} 형식의 순수 JSON만 출력하세요.
+
+[교정 대상 JSON]
+${JSON.stringify(payload)}`;
+          const { parsed } = await callGeminiWithFallback(prompt, []);
+          if (Array.isArray(parsed?.paragraphs) && parsed.paragraphs.length) {
+            p.paragraphs = parsed.paragraphs;
+          }
+          if (Array.isArray(parsed?.questions) && parsed.questions.length === p.questions.length) {
+            p.questions = parsed.questions;
+          }
+          p.field = '언어이해 (AI 원문 완전복원)';
+        }
+        app.examCache[ex.year] = ex;
+        await saveMetaToDB('custom_exam_' + ex.year, ex);
+        markLocalSavedExamYear(ex.year, true);
+        if (getCloudSyncUrl()) {
+          cloudPost({ action: 'save_custom_exam', year: ex.year, examData: ex }).catch(() => {});
+        }
+        renderYearButtons();
+        renderExamPassageList(ex, true);
+        if (app.passage && String(app.passage.year) === String(ex.year)) {
+          const updated = ex.passages.find(x => x.id === app.passage.id);
+          if (updated) await loadPassage(updated, { preserveViewIndices: true });
+        }
+        if (prog) prog.classList.add('hidden');
+        showToast(`🎉 ${ex.year}학년도 전 지문 AI 원문 정밀 보정 완료! [⬇️ JSON 파일로 저장]으로 내려받을 수 있습니다.`);
+      } catch (err) {
+        if (prog) prog.textContent = '❌ AI 보정 중단: ' + err.message;
+        showToast('AI 원문 보정 오류: ' + err.message, 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '✨ AI 원문 정밀 보정'; }
+      }
     }
 
     async function convertUploadedLeetPdf(file) {
@@ -3895,7 +4355,7 @@ function doPost(e) {
         let detectedYearFromText = '';
 
         for (let pno = 1; pno <= numPages; pno++) {
-          setProg(`⏳ PDF 자동 변환 중... (${pno} / ${numPages}쪽 읽는 중)`);
+          setProg(`⏳ PDF 원문 완전 복원 중... (${pno} / ${numPages}쪽 분석)`);
           const page = await pdfDoc.getPage(pno);
           const viewport = page.getViewport({ scale: 1 });
           const w = viewport.width;
@@ -3908,27 +4368,35 @@ function doPost(e) {
             if (!item.str) continue;
             const tr = item.transform || [1, 0, 0, 1, 0, 0];
             const x = tr[4];
-            const yFromBottom = tr[5];
-            const top = h - yFromBottom;
+            const yBase = tr[5];
+            const top = h - yBase;
             const fontSize = Math.hypot(tr[2], tr[3]) || item.height || 10;
-            const obj = { str: item.str, x, top, w: item.width || 0, fontSize };
             if (pno === 1 && !detectedYearFromText) {
               const ym = item.str.match(/(20\d{2})/);
               if (ym) detectedYearFromText = ym[1];
             }
+            const obj = { str: item.str, x, top, yBase, w: item.width || 0, fontSize };
             if (x < w * 0.5) leftRaw.push(obj);
             else rightRaw.push(obj);
           }
 
           for (const colRaw of [leftRaw, rightRaw]) {
             const lines = groupPdfColumnItemsToLines(colRaw, h, pno);
-            const baseX = detectColumnBaseX(lines);
+            const { baseX, rightX } = detectColumnBounds(lines);
             for (const ln of lines) {
-              const isIndent = baseX !== null && (ln.x0 - baseX >= 7 && ln.x0 - baseX <= 26);
+              const diffX = baseX !== null ? (ln.x0 - baseX) : 0;
+              // Normal paragraph indent: ~7..18pt; [A]/[B] shifted block margin: >= 19pt
+              const isIndent = baseX !== null && (diffX >= 6 && diffX <= 18);
+              const isBlockShift = baseX !== null && (diffX >= 19 && diffX <= 65);
+              const filledMargin = rightX !== null && (rightX - ln.x1 <= 14);
               allItems.push({
                 page: pno,
-                text: normalizeLeetLineText(ln.text),
-                indent: isIndent
+                text: ln.text,
+                indent: isIndent,
+                isBlockShift,
+                diffX,
+                filledMargin,
+                isBoxHeader: ln.isBoxHeader
               });
             }
           }
@@ -3981,7 +4449,7 @@ function doPost(e) {
         renderExamPassageList(examData, true);
 
         if (prog) prog.classList.add('hidden');
-        showToast(`🎉 ${year}학년도 PDF 변환 완료! (${passages.length}지문 · ${totalQ}문항, 이 기기에 자동 저장됨)`);
+        showToast(`🎉 ${year}학년도 PDF 원문 복원 완료! (${passages.length}지문 · ${totalQ}문항)`);
         return examData;
       } catch (err) {
         if (prog) {
@@ -5207,7 +5675,7 @@ ${mySentNotes || '  (미작성)'}
         }
         html += `</div>`;
       }
-      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.0.1 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
+      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.1 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
       return html;
     }
 
@@ -5594,6 +6062,7 @@ ${mySentNotes || '  (미작성)'}
         await convertUploadedLeetPdf(f);
         e.target.value = '';
       });
+      $('aiPolishExamBtn')?.addEventListener('click', aiPolishCurrentExamJson);
       $('downloadExamJsonBtn')?.addEventListener('click', () => {
         if (app.currentModalExam) downloadExamAsJsonFile(app.currentModalExam);
       });
@@ -5644,12 +6113,15 @@ ${mySentNotes || '  (미작성)'}
         const reader = new FileReader();
         reader.onload = () => {
           try {
-            const data = JSON.parse(reader.result);
+            const data = repairLegacyExamJson(JSON.parse(reader.result));
             if (!Array.isArray(data.passages)) throw new Error('passages 배열이 없습니다.');
             const y = data.year || 'local';
             app.examCache[y] = data;
-            renderExamPassageList(data);
-            showToast(`✅ ${f.name} (${data.passages.length}지문) 로드 완료!`);
+            saveMetaToDB('custom_exam_' + y, data);
+            markLocalSavedExamYear(y, true);
+            renderYearButtons();
+            renderExamPassageList(data, true);
+            showToast(`✅ ${f.name} (${data.passages.length}지문) 자동 보정 및 로드 완료!`);
           } catch (err) {
             showToast('JSON 형식이 올바르지 않습니다: ' + err.message, 'error');
           }
@@ -5685,17 +6157,34 @@ ${mySentNotes || '  (미작성)'}
         }
       });
 
-      // Header status pill click: sync immediately if connected, else open Cloud Sync settings
+      // Header status pill click: retry sync; if error persists, open Cloud Sync settings with exact diagnostic!
       $('saveIndicator')?.addEventListener('click', async () => {
         if (getCloudSyncUrl()) {
           await flushCloudSyncNow(false);
-          await pullFromCloudAndMerge();
-          showToast('☁️ 내 계정 클라우드 동기화가 완료되었습니다!');
+          const ok = await pullFromCloudAndMerge();
+          if (ok && !app.lastCloudError) {
+            showToast('☁️ 내 계정 클라우드 동기화가 완료되었습니다!');
+          } else {
+            $('settingsModal').classList.remove('hidden');
+            const resEl = $('cloudTestResult');
+            if (resEl) {
+              resEl.classList.remove('hidden');
+              resEl.className = 'p-2.5 rounded-xl text-xs font-semibold bg-crimson-50 text-crimson-800 border border-crimson-200 leading-relaxed';
+              resEl.textContent = '❌ 동기화 실패 원인: ' + (app.lastCloudError || '연결을 확인해 주세요.');
+            }
+          }
         } else {
           $('settingsModal').classList.remove('hidden');
           $('cloudSyncUrlInput')?.focus();
           showToast('☁️ Apps Script 웹 앱 주소를 입력하면 모든 기기에서 내 화면이 자동 연동됩니다.');
         }
+      });
+      $('openCloudPingBtn')?.addEventListener('click', () => {
+        const u = ($('cloudSyncUrlInput')?.value || getCloudSyncUrl() || '').trim();
+        if (!u) { showToast('먼저 Apps Script 웹 앱 URL을 입력해 주세요.', 'warn'); return; }
+        const sep = u.includes('?') ? '&' : '?';
+        const pingUrl = `${u}${sep}action=ping&uid=${encodeURIComponent(app.user?.id || 'lena1225')}&hash=${encodeURIComponent(app.user?.hash || '')}`;
+        window.open(pingUrl, '_blank', 'noopener');
       });
 
       // Cloud Sync Settings buttons
