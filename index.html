@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.2</title>
+  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.2.2</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -65,8 +65,8 @@
     body.typing-active .ink-live-canvas {
       pointer-events: none !important;
     }
-    /* Freehand Apple Pencil Note Pads (Tab 3: Criteria / Sentence / Paragraph) */
-    .inline-ink-pad {
+    /* Freehand Apple Pencil Note Pads (Tab 3 & Tab 1: GoodNotes-grade 0ms stylus recognition) */
+    .inline-ink-pad, #noteCanvasWrap {
       position: relative;
       background-color: #ffffff;
       background-image: radial-gradient(#cbd5e1 0.85px, transparent 0.85px);
@@ -75,10 +75,7 @@
       -webkit-user-select: none;
       user-select: none;
       -webkit-touch-callout: none;
-      touch-action: none;
-    }
-    body.stylus-only-on .inline-ink-pad {
-      touch-action: pan-y;
+      touch-action: none !important;
     }
     .inline-ink-pad.eraser-cursor {
       cursor: cell;
@@ -233,7 +230,7 @@
       touch-action: none;
     }
     .ink-live-canvas.drawing-active.stylus-scroll {
-      touch-action: pan-y pinch-zoom;
+      touch-action: none;
     }
 
     /* iPad Paste Catcher */
@@ -313,7 +310,7 @@
           <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg tracking-tight">RT</div>
           <div>
             <h1 class="text-lg font-extrabold tracking-tight">LEET RT독해 AI 코칭 스튜디오</h1>
-            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.2</p>
+            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.2.2</p>
           </div>
         </div>
       </div>
@@ -357,7 +354,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-extrabold text-sm text-slate-900 tracking-tight">LEET RT독해</span>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.2</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.2.2</span>
             <button id="saveIndicator" type="button" title="클릭하여 클라우드 동기화 또는 연결 설정" style="contain: layout style;" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-2 py-0.5 rounded-full inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition">💾 자동저장됨</button>
           </div>
           <p id="headerPassageTitle" class="text-xs text-slate-500 truncate max-w-[200px] sm:max-w-md">2024학년도 [16~18] 시적 진실</p>
@@ -671,26 +668,25 @@
               </div>
             </details>
 
-            <!-- 2. Scratchpad Handwriting + Text Memo (Collapsible + Finger Scrolls When 펜전용 ON!) -->
+            <!-- 2. Scratchpad Handwriting Pad (GoodNotes-grade, zero Scribble box below!) -->
             <details open class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
-              <summary class="text-xs font-extrabold text-slate-800 cursor-pointer select-none">2. ✍️ 뼈대 손글씨 노트 &amp; 메타 메모 — 눌러서 접기/펼치기</summary>
-              <div class="space-y-2.5 pt-2">
+              <summary class="text-xs font-extrabold text-slate-800 cursor-pointer select-none">2. ✍️ 뼈대 손글씨 노트 — 눌러서 접기/펼치기</summary>
+              <div class="space-y-2 pt-2">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
-                  <span class="text-[10.5px] text-slate-500">펜전용 ON일 때는 손가락으로 위아래 스크롤, 애플펜슬로 필기됩니다.</span>
+                  <span class="text-[10.5px] text-slate-500">애플펜슬로 바로 필기 · 손가락은 스크롤</span>
                   <div class="flex items-center gap-1">
                     <button data-notecolor="#0f172a" type="button" class="note-color-btn px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-900 text-white">네이비</button>
                     <button data-notecolor="#be123c" type="button" class="note-color-btn px-2 py-0.5 rounded-md text-[11px] font-bold bg-white border border-slate-200 text-crimson-700">크림슨</button>
                     <button data-notecolor="#0f766e" type="button" class="note-color-btn px-2 py-0.5 rounded-md text-[11px] font-bold bg-white border border-slate-200 text-brand-700">청록</button>
-                    <button id="noteUndoBtn" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white border border-slate-200 text-slate-700">↩</button>
+                    <button id="noteUndoBtn" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white border border-slate-200 text-slate-700" title="한 획 되돌리기">↩</button>
                     <button id="noteClearBtn" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white border border-slate-200 text-slate-500 hover:text-crimson-600">지우기</button>
                   </div>
                 </div>
-                <div id="noteCanvasWrap" class="relative bg-white rounded-xl border border-slate-200 overflow-hidden" style="height: 150px;">
+                <div id="noteCanvasWrap" class="relative bg-white rounded-xl border border-slate-300 overflow-hidden" style="height: 196px;">
                   <canvas id="noteCanvas" class="ink-base-canvas"></canvas>
                   <canvas id="noteLiveCanvas" class="ink-live-canvas drawing-active stylus-scroll"></canvas>
                 </div>
-                <textarea id="userMemoInput" rows="3" placeholder="예: 쟁점은 '진실이란 무엇인가'. 차원1(보편 vs 우연)보다 차원2(허구 vs 사실)가 문학의 근본 차원이라 초점이 2에 맞춰짐..."
-                  class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600"></textarea>
+                <textarea id="userMemoInput" rows="2" class="hidden" aria-hidden="true"></textarea>
               </div>
             </details>
 
@@ -1428,7 +1424,7 @@
     async function loadMetaFromDB(key) {
       const scoped = await loadMetaRaw(scopedMetaKey(key));
       if (scoped !== null && scoped !== undefined) return scoped;
-      // Seamless 1-time fallback for legacy pre-v4.2 unscoped keys on this device
+      // Seamless 1-time fallback for legacy pre-v4.2.2 unscoped keys on this device
       return await loadMetaRaw(key);
     }
 
@@ -1564,7 +1560,7 @@
           const req = store.get(sk);
           req.onsuccess = () => {
             if (req.result) return resolve(req.result);
-            // Seamless fallback to legacy pre-v4.2 unscoped passage record on this device
+            // Seamless fallback to legacy pre-v4.2.2 unscoped passage record on this device
             const legReq = store.get(passageId);
             legReq.onsuccess = () => resolve(legReq.result || readLocalFallback());
             legReq.onerror = () => resolve(readLocalFallback());
@@ -2038,6 +2034,9 @@ function doPost(e) {
       padWidth: 2.0,
       padEraser: false,
       padTextOpen: {},
+      t3RevealDims: false,
+      t3RevealSent: {},
+      t3RevealPara: {},
       timerRunning: false,
       timerHandle: null,
       activePhotoIdx: 0,
@@ -2263,6 +2262,9 @@ function doPost(e) {
       }
       app.activePhotoIdx = 0;
       app.drillAnswered = false;
+      app.t3RevealDims = false;
+      app.t3RevealSent = {};
+      app.t3RevealPara = {};
       if (!opts?.preserveViewIndices) {
         app.practiceSentIdx = 0;
         app.drillIdx = 0;
@@ -3046,19 +3048,86 @@ function doPost(e) {
       ctx.restore();
     }
 
+    // Shared smooth finger-scroll helper for iPad stylus-only canvases (allows touch-action: none for 0ms Apple Pencil!)
+    function createTouchScrollHelper(targetEl) {
+      let touchId = null;
+      let lastY = 0;
+      let lastT = 0;
+      let velY = 0;
+      let momRaf = null;
+      let scrollEl = null;
+
+      function findScrollable(el) {
+        let cur = el;
+        while (cur && cur !== document.body) {
+          if (cur.classList && cur.classList.contains('smooth-scroll')) return cur;
+          cur = cur.parentElement;
+        }
+        return null;
+      }
+
+      function stopMomentum() {
+        if (momRaf) { cancelAnimationFrame(momRaf); momRaf = null; }
+      }
+
+      return {
+        onDown(e) {
+          if (!app.stylusOnly || e.pointerType !== 'touch') return false;
+          scrollEl = findScrollable(e.target || targetEl);
+          if (!scrollEl) return false;
+          stopMomentum();
+          touchId = e.pointerId;
+          lastY = e.clientY;
+          lastT = e.timeStamp || performance.now();
+          velY = 0;
+          return true;
+        },
+        onMove(e) {
+          if (touchId === null || e.pointerId !== touchId || !scrollEl) return false;
+          const nowY = e.clientY;
+          const nowT = e.timeStamp || performance.now();
+          const dy = nowY - lastY;
+          const dt = Math.max(1, nowT - lastT);
+          scrollEl.scrollTop -= dy;
+          velY = velY * 0.4 + (-dy / dt) * 16 * 0.6;
+          lastY = nowY;
+          lastT = nowT;
+          return true;
+        },
+        onUp(e) {
+          if (touchId === null || (e && e.pointerId !== touchId)) return false;
+          touchId = null;
+          const el = scrollEl;
+          let v = velY;
+          if (el && Math.abs(v) > 1.2) {
+            const step = () => {
+              el.scrollTop += v;
+              v *= 0.92;
+              if (Math.abs(v) > 0.5) momRaf = requestAnimationFrame(step);
+              else momRaf = null;
+            };
+            momRaf = requestAnimationFrame(step);
+          }
+          return true;
+        }
+      };
+    }
+
     function createInkSurface(cfg) {
       const baseCanvas = $(cfg.baseId);
       const liveCanvas = $(cfg.liveId);
       const wrapEl = $(cfg.wrapId);
       if (!baseCanvas || !liveCanvas || !wrapEl) return null;
 
+      const touchScroller = createTouchScrollHelper(liveCanvas);
       let cssW = 0, cssH = 0, dpr = 1;
       let drawing = false;
       let activePointerId = null;
       let currentStroke = null;
       let smoothX = 0, smoothY = 0, smoothP = 0.5;
+      let prevPtX = 0, prevPtY = 0;
+      let prevMidX = 0, prevMidY = 0;
       let lastTs = 0;
-      let rafId = null;
       let legacyImgCache = null;
       let legacySrcCache = '';
 
@@ -3134,31 +3203,52 @@ function doPost(e) {
         }
       }
 
-      function renderLiveFrame() {
-        rafId = null;
-        if (!currentStroke || cssW < 10 || cssH < 10) return;
-        if (currentStroke.tool === 'eraser') {
-          // Erase directly on base canvas smoothly
-          const ctx = baseCanvas.getContext('2d');
-          ctx.save();
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          const pts = currentStroke.pts;
-          if (pts.length >= 2) {
-            drawVectorStroke(ctx, {
-              tool: 'eraser',
-              size: currentStroke.size,
-              pts: pts.slice(-3)
-            }, cssW, cssH);
-          }
-          ctx.restore();
-          return;
+      function drawIncrementalSegment(targetCanvas, st, xFrom, yFrom, xCtrl, yCtrl, xTo, yTo, pressure) {
+        const ctx = targetCanvas.getContext('2d');
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (st.tool === 'eraser') {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.strokeStyle = 'rgba(0,0,0,1)';
+          ctx.lineWidth = st.size || 20;
+        } else if (st.tool === 'hl') {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = 0.34;
+          ctx.strokeStyle = st.color;
+          ctx.lineWidth = st.size || 22;
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = st.color;
+          const baseSize = st.size || 2.0;
+          ctx.lineWidth = Math.max(0.9, baseSize * (0.72 + pressure * 0.56));
         }
-        clearCtx(liveCanvas);
-        const lctx = liveCanvas.getContext('2d');
-        lctx.save();
-        lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        drawVectorStroke(lctx, currentStroke, cssW, cssH);
-        lctx.restore();
+        ctx.beginPath();
+        ctx.moveTo(xFrom, yFrom);
+        ctx.quadraticCurveTo(xCtrl, yCtrl, xTo, yTo);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawDot(targetCanvas, st, x, y) {
+        const ctx = targetCanvas.getContext('2d');
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (st.tool === 'eraser') {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.fillStyle = 'rgba(0,0,0,1)';
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = st.tool === 'hl' ? 0.34 : 1;
+          ctx.fillStyle = st.color;
+        }
+        const r = Math.max(0.8, (st.size || 2.0) * 0.5);
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
 
       function getNormPos(ev, rect) {
@@ -3169,27 +3259,26 @@ function doPost(e) {
 
       function calcPressure(ev, dx, dy, dt) {
         if (ev.pointerType === 'pen' && ev.pressure > 0 && ev.pressure <= 1) {
-          return Math.max(0.18, Math.min(1.0, ev.pressure));
+          return Math.max(0.22, Math.min(1.0, ev.pressure));
         }
-        // Smooth velocity-based calligraphy feel for mouse/finger
         const speed = Math.hypot(dx, dy) / Math.max(1, dt);
-        return Math.max(0.28, Math.min(0.85, 0.78 - speed * 0.22));
+        return Math.max(0.32, Math.min(0.85, 0.78 - speed * 0.18));
       }
 
-      // Only block touch scrolling on iPad when Apple Pencil touches (fingers scroll 100% natively!)
+      // Block Safari touch gestures directly on canvas for Apple Pencil (and non-stylusOnly touch)
       const blockStylusScroll = (e) => {
         if (cfg.isEnabled && !cfg.isEnabled()) return;
-        if (!app.stylusOnly) { e.preventDefault(); return; }
-        if (e.touches && Array.from(e.touches).some(t => t.touchType === 'stylus')) {
-          e.preventDefault();
-        }
+        e.preventDefault();
       };
       liveCanvas.addEventListener('touchstart', blockStylusScroll, { passive: false });
       liveCanvas.addEventListener('touchmove', blockStylusScroll, { passive: false });
 
       liveCanvas.addEventListener('pointerdown', (e) => {
         if (cfg.isEnabled && !cfg.isEnabled()) return;
-        if (app.stylusOnly && e.pointerType === 'touch') return;
+        if (app.stylusOnly && e.pointerType === 'touch') {
+          touchScroller.onDown(e);
+          return;
+        }
         if (e.button && e.button !== 0) return;
 
         if (cssW < 10 || cssH < 10) syncSizeAndRedraw();
@@ -3206,7 +3295,11 @@ function doPost(e) {
         activePointerId = e.pointerId;
         smoothX = pos.x;
         smoothY = pos.y;
-        smoothP = (e.pointerType === 'pen' && e.pressure > 0) ? e.pressure : 0.55;
+        prevPtX = pos.x;
+        prevPtY = pos.y;
+        prevMidX = pos.x;
+        prevMidY = pos.y;
+        smoothP = (e.pointerType === 'pen' && e.pressure > 0) ? e.pressure : 0.52;
         lastTs = e.timeStamp || performance.now();
 
         currentStroke = {
@@ -3215,31 +3308,47 @@ function doPost(e) {
           size: toolSpec.size,
           pts: [[+(pos.x / cssW).toFixed(4), +(pos.y / cssH).toFixed(4), +smoothP.toFixed(2)]]
         };
-        if (!rafId) rafId = requestAnimationFrame(renderLiveFrame);
+
+        const targetC = currentStroke.tool === 'eraser' ? baseCanvas : liveCanvas;
+        drawDot(targetC, currentStroke, pos.x, pos.y);
       });
 
       liveCanvas.addEventListener('pointermove', (e) => {
+        if (touchScroller.onMove(e)) return;
         if (!drawing || e.pointerId !== activePointerId || !currentStroke) return;
         e.preventDefault();
         const rect = liveCanvas.getBoundingClientRect();
         const samples = (typeof e.getCoalescedEvents === 'function') ? e.getCoalescedEvents() : [e];
         const list = samples && samples.length ? samples : [e];
+        const isHl = currentStroke.tool === 'hl';
+        const targetC = currentStroke.tool === 'eraser' ? baseCanvas : liveCanvas;
 
         for (const ev of list) {
           const pos = getNormPos(ev, rect);
           const dx = pos.x - smoothX;
           const dy = pos.y - smoothY;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 1.1) continue; // skip sub-pixel jitter
+          if (Math.hypot(dx, dy) < 0.35) continue;
 
-          // EMA coordinate & pressure smoothing (GoodNotes buttery curve feel)
-          const alpha = currentStroke.tool === 'hl' ? 0.55 : 0.72;
+          // Ultra-responsive micro-smoothing (0.85 = virtually zero lag behind Apple Pencil tip!)
+          const alpha = isHl ? 0.65 : 0.85;
           smoothX = smoothX + dx * alpha;
           smoothY = smoothY + dy * alpha;
           const ts = ev.timeStamp || performance.now();
           const pRaw = calcPressure(ev, dx, dy, ts - lastTs);
-          smoothP = smoothP * 0.65 + pRaw * 0.35;
+          smoothP = smoothP * 0.6 + pRaw * 0.4;
           lastTs = ts;
+
+          const midX = (prevPtX + smoothX) * 0.5;
+          const midY = (prevPtY + smoothY) * 0.5;
+
+          if (!isHl) {
+            drawIncrementalSegment(targetC, currentStroke, prevMidX, prevMidY, prevPtX, prevPtY, midX, midY, smoothP);
+          }
+
+          prevPtX = smoothX;
+          prevPtY = smoothY;
+          prevMidX = midX;
+          prevMidY = midY;
 
           currentStroke.pts.push([
             +(smoothX / cssW).toFixed(4),
@@ -3248,22 +3357,39 @@ function doPost(e) {
           ]);
         }
 
-        if (!rafId) rafId = requestAnimationFrame(renderLiveFrame);
+        // Translucent highlighters need single-pass stroke on liveCanvas so opacity never doubles at joins
+        if (isHl) {
+          clearCtx(liveCanvas);
+          const lctx = liveCanvas.getContext('2d');
+          lctx.save();
+          lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          drawVectorStroke(lctx, currentStroke, cssW, cssH);
+          lctx.restore();
+        }
       });
 
       const finishStroke = (e) => {
+        if (touchScroller.onUp(e)) return;
         if (!drawing || (e && e.pointerId !== activePointerId)) return;
         drawing = false;
         activePointerId = null;
-        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
         try { if (e) liveCanvas.releasePointerCapture(e.pointerId); } catch (err) {}
 
         const committed = currentStroke;
         currentStroke = null;
+
+        // Flush exact pen-up point so quick Korean strokes never stop short
+        if (committed && e && cssW >= 10 && cssH >= 10) {
+          const rect = liveCanvas.getBoundingClientRect();
+          const pos = getNormPos(e, rect);
+          if (Math.hypot(pos.x - smoothX, pos.y - smoothY) > 0.4) {
+            committed.pts.push([+(pos.x / cssW).toFixed(4), +(pos.y / cssH).toFixed(4), +smoothP.toFixed(2)]);
+          }
+        }
+
         clearCtx(liveCanvas);
 
         if (committed && committed.pts.length > 0) {
-          // Commit single stroke directly to base canvas (ZERO full redraw, ZERO toDataURL!)
           const bctx = baseCanvas.getContext('2d');
           bctx.save();
           bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -3272,7 +3398,7 @@ function doPost(e) {
 
           const strokes = cfg.getStrokes();
           if (Array.isArray(strokes)) strokes.push(committed);
-          scheduleSave();
+          scheduleSave({ quiet: true });
         }
       };
 
@@ -3286,7 +3412,6 @@ function doPost(e) {
         const pid = activePointerId;
         activePointerId = null;
         currentStroke = null;
-        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
         clearCtx(liveCanvas);
         try { if (pid != null) liveCanvas.releasePointerCapture(pid); } catch (err) {}
       }
@@ -3296,7 +3421,7 @@ function doPost(e) {
         if (!Array.isArray(strokes) || !strokes.length) return false;
         strokes.pop();
         redrawAllCommitted();
-        scheduleSave();
+        scheduleSave({ quiet: true });
         return true;
       }
 
@@ -3305,7 +3430,7 @@ function doPost(e) {
         if (Array.isArray(strokes)) strokes.length = 0;
         if (cfg.clearLegacyDataUrl) cfg.clearLegacyDataUrl();
         redrawAllCommitted();
-        scheduleSave();
+        scheduleSave({ quiet: true });
       }
 
       function exportPngDataUrl() {
@@ -4653,7 +4778,7 @@ ${JSON.stringify(payload)}`;
             myCriteriaNote ? `[내 기준점 분석] ${myCriteriaNote}` : ''
           ].filter(Boolean).join(' · ') || (myCritStrokes.length ? '' : '(아직 기준점 형광펜·필기 미작성 — ① 표시·제출 또는 ③ 입체 축에서 작성해 보세요)');
           const myCritSvg = myCritStrokes.length
-            ? `<div class="mt-1.5 rounded-lg border border-amber-200 bg-white overflow-hidden" style="height: 84px;"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" class="w-full h-full block">${renderStrokesToSvgInner(myCritStrokes)}</svg></div>`
+            ? `<div class="mt-1.5 rounded-lg border border-amber-200 bg-white overflow-hidden" style="height: 84px;"><svg viewBox="0 0 1000 340" preserveAspectRatio="none" class="w-full h-full block">${renderStrokesToSvgInner(myCritStrokes, 340)}</svg></div>`
             : '';
           html += `<div class="rounded-2xl border border-brand-200 bg-brand-50/50 p-3.5 space-y-2 text-xs">
             <div class="font-extrabold text-brand-900">🎯 기준점 비교 (내 사고 vs AI 사고)</div>
@@ -4736,32 +4861,40 @@ ${JSON.stringify(payload)}`;
     }
 
     /* =====================================================================
-       12-B. FREEHAND APPLE PENCIL INLINE NOTE PADS (SVG + Single 120Hz Live Canvas)
-       Zero Scribble / Zero Keyboard Popup / Zero GPU Bloat for 40+ Sentence Pads!
+       12-B. GOODNOTES-GRADE 240Hz FREEHAND APPLE PENCIL INLINE NOTE PADS
+       Zero Textbox Below / Zero Scribble / Zero DOM Mount Stall / 1:1 Isotropic SVG
        ===================================================================== */
-    function strokeToSvgPathD(st) {
+    function getPadViewBoxHeight(padEl, fallbackH) {
+      const w = padEl?.clientWidth || 380;
+      const h = padEl?.clientHeight || Number(fallbackH) || 136;
+      return Math.max(120, Math.round(1000 * (h / Math.max(120, w))));
+    }
+
+    function strokeToSvgPathD(st, vh) {
       const pts = st?.pts;
       if (!pts || !pts.length) return '';
+      const scaleY = Number(vh) || 340;
       if (pts.length === 1) {
         const x = +(pts[0][0] * 1000).toFixed(1);
-        const y = +(pts[0][1] * 1000).toFixed(1);
+        const y = +(pts[0][1] * scaleY).toFixed(1);
         return `M ${x} ${y} L ${(x + 0.1).toFixed(1)} ${y}`;
       }
-      let d = `M ${(pts[0][0] * 1000).toFixed(1)} ${(pts[0][1] * 1000).toFixed(1)}`;
+      let d = `M ${(pts[0][0] * 1000).toFixed(1)} ${(pts[0][1] * scaleY).toFixed(1)}`;
       for (let i = 1; i < pts.length - 1; i++) {
-        const x1 = pts[i][0] * 1000, y1 = pts[i][1] * 1000;
-        const x2 = pts[i + 1][0] * 1000, y2 = pts[i + 1][1] * 1000;
+        const x1 = pts[i][0] * 1000, y1 = pts[i][1] * scaleY;
+        const x2 = pts[i + 1][0] * 1000, y2 = pts[i + 1][1] * scaleY;
         d += ` Q ${x1.toFixed(1)} ${y1.toFixed(1)} ${((x1 + x2) * 0.5).toFixed(1)} ${((y1 + y2) * 0.5).toFixed(1)}`;
       }
       const last = pts[pts.length - 1];
-      d += ` L ${(last[0] * 1000).toFixed(1)} ${(last[1] * 1000).toFixed(1)}`;
+      d += ` L ${(last[0] * 1000).toFixed(1)} ${(last[1] * scaleY).toFixed(1)}`;
       return d;
     }
 
-    function renderStrokesToSvgInner(strokes) {
+    function renderStrokesToSvgInner(strokes, vh) {
       if (!Array.isArray(strokes) || !strokes.length) return '';
+      const scaleY = Number(vh) || 340;
       return strokes.map(st => {
-        const d = strokeToSvgPathD(st);
+        const d = strokeToSvgPathD(st, scaleY);
         if (!d) return '';
         const col = escHtml(st.color || '#0f172a');
         const sw = Number(st.size) || 2.0;
@@ -4774,7 +4907,7 @@ ${JSON.stringify(payload)}`;
       if (scope === 'sent') {
         if (!app.state.userSentenceNotes) app.state.userSentenceNotes = {};
         if (createIfMissing && !app.state.userSentenceNotes[key]) {
-          app.state.userSentenceNotes[key] = { meaning: '', role: '', strokes: [], height: 108 };
+          app.state.userSentenceNotes[key] = { meaning: '', role: '', strokes: [], height: 136 };
         }
         const obj = app.state.userSentenceNotes[key];
         if (obj && !Array.isArray(obj.strokes)) obj.strokes = [];
@@ -4782,7 +4915,7 @@ ${JSON.stringify(payload)}`;
       } else {
         if (!app.state.userParaNotes) app.state.userParaNotes = {};
         if (createIfMissing && !app.state.userParaNotes[key]) {
-          app.state.userParaNotes[key] = { role: '', meaning: '', strokes: [], height: 116 };
+          app.state.userParaNotes[key] = { role: '', meaning: '', strokes: [], height: 144 };
         }
         const obj = app.state.userParaNotes[key];
         if (obj && !Array.isArray(obj.strokes)) obj.strokes = [];
@@ -4790,7 +4923,7 @@ ${JSON.stringify(payload)}`;
       }
     }
 
-    function buildInlinePadToolbarHtml() {
+    function buildInlinePadToolbarHtml(revealOpts) {
       const colors = [
         { c: '#0f172a', title: '네이비', bg: 'bg-slate-900' },
         { c: '#be123c', title: '크림슨', bg: 'bg-crimson-700' },
@@ -4802,16 +4935,22 @@ ${JSON.stringify(payload)}`;
         { w: 2.0, lbl: '보통' },
         { w: 3.2, lbl: '굵게' }
       ];
+      const allShown = !!(revealOpts && revealOpts.allShown);
+      const mode = (revealOpts && revealOpts.mode) || 'flows';
+      const toggleLabel = allShown ? '🙈 AI 전체 가리기' : '👁️ AI 전체 보기';
+      const toggleCls = allShown
+        ? 'bg-slate-800 text-white border-slate-800 hover:bg-slate-900'
+        : 'bg-brand-700 text-white border-brand-700 hover:bg-brand-800';
       return `
         <div class="sticky top-0 z-20 rounded-xl bg-white/95 backdrop-blur-xs border border-brand-200 px-2.5 py-1.5 shadow-xs flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
           <div class="flex items-center gap-1.5">
-            <span class="font-extrabold text-brand-900">✏️ 펜슬 필기</span>
+            <span class="font-extrabold text-brand-900">✏️ 필기</span>
             ${colors.map(it => {
               const on = !app.padEraser && app.padColor === it.c;
               return `<button type="button" data-padcolor="${it.c}" title="${it.title}" class="pad-color-btn w-5 h-5 rounded-full ${it.bg} ${on ? 'ring-2 ring-offset-1 ring-brand-600 scale-110' : 'opacity-80 hover:opacity-100'} transition"></button>`;
             }).join('')}
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
             <div class="inline-flex items-center bg-slate-100 rounded-lg p-0.5 text-[10px] font-extrabold">
               ${widths.map(it => {
                 const on = Math.abs(app.padWidth - it.w) < 0.1;
@@ -4819,36 +4958,21 @@ ${JSON.stringify(payload)}`;
               }).join('')}
             </div>
             <button type="button" id="padEraserToggleBtn" class="px-2 py-0.5 rounded-lg border text-[11px] font-bold transition ${app.padEraser ? 'bg-slate-900 text-white border-slate-900' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}">🧹 지우개</button>
+            <button type="button" id="t3ToggleAllAiBtn" data-t3-allmode="${mode}" class="px-2.5 py-0.5 rounded-lg border text-[11px] font-extrabold transition ${toggleCls}">${toggleLabel}</button>
           </div>
         </div>
       `;
     }
 
     function buildInlineInkPadHtml(opts) {
-      const { scope, key, title, placeholder, defaultH, borderCls, showRoleInput } = opts;
-      const note = getInlinePadNoteObj(scope, key, false) || { meaning: '', role: '', strokes: [], height: defaultH || 108 };
+      const { scope, key, title, defaultH, borderCls } = opts;
+      const note = getInlinePadNoteObj(scope, key, false) || { strokes: [], height: defaultH || 136 };
       const strokes = Array.isArray(note.strokes) ? note.strokes : [];
-      const padH = Math.max(96, Math.min(360, Number(note.height) || defaultH || 108));
-      const padUid = `${scope}:${key}`;
-      const textOpen = !!(app.padTextOpen[padUid] || (note.meaning && note.meaning.trim() && !strokes.length));
+      const padH = Math.max(120, Math.min(360, Number(note.height) || defaultH || 136));
+      const estW = Math.max(260, ($('rightScrollArea')?.clientWidth || 420) - 56);
+      const vh = Math.max(120, Math.round(1000 * (padH / estW)));
       const hasInk = strokes.length > 0;
       const borderStyle = borderCls || 'border-slate-300';
-
-      let textBlock = '';
-      if (scope === 'sent') {
-        textBlock = `<textarea data-sentnote-key="${escHtml(key)}" rows="2" placeholder="${escHtml(placeholder || '키보드로 적고 싶을 때만 입력하세요...')}"
-          class="user-sent-note-input ${textOpen ? '' : 'hidden'} mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600">${escHtml(note.meaning || '')}</textarea>`;
-      } else if (showRoleInput) {
-        textBlock = `<div class="${textOpen ? '' : 'hidden'} mt-1.5 grid grid-cols-1 sm:grid-cols-3 gap-1.5">
-          <input type="text" data-paranote-role="${escHtml(key)}" value="${escHtml(note.role || '')}" placeholder="문단 역할 (예: 쟁점 제기, 반박)"
-            class="user-para-role-input rounded-lg border border-brand-200 bg-white px-2.5 py-1.5 text-xs" />
-          <input type="text" data-paranote-meaning="${escHtml(key)}" value="${escHtml(note.meaning || '')}" placeholder="${escHtml(placeholder || '텍스트로 한 줄 요약...')}"
-            class="user-para-meaning-input sm:col-span-2 rounded-lg border border-brand-200 bg-white px-2.5 py-1.5 text-xs" />
-        </div>`;
-      } else {
-        textBlock = `<textarea data-paranote-key="${escHtml(key)}" rows="2" placeholder="${escHtml(placeholder || '키보드로 적고 싶을 때만 입력하세요...')}"
-          class="user-para-note-input ${textOpen ? '' : 'hidden'} mt-1.5 w-full rounded-xl border border-brand-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600">${escHtml(note.meaning || '')}</textarea>`;
-      }
 
       return `
         <div class="inline-pad-wrap space-y-1.5 pt-0.5" data-pad-scope="${escHtml(scope)}" data-pad-key="${escHtml(key)}">
@@ -4857,19 +4981,17 @@ ${JSON.stringify(payload)}`;
             <div class="flex items-center gap-1">
               <button type="button" data-pad-undo="1" class="px-1.5 py-0.5 rounded-md bg-white border border-slate-200 hover:bg-slate-100 text-[10.5px] font-bold text-slate-700" title="한 획 되돌리기">↩</button>
               <button type="button" data-pad-clear="1" class="px-1.5 py-0.5 rounded-md bg-white border border-slate-200 hover:bg-crimson-50 text-[10.5px] font-bold text-slate-500 hover:text-crimson-600" title="필기 지우기">🗑️</button>
-              <button type="button" data-pad-expand="1" class="px-1.5 py-0.5 rounded-md bg-white border border-slate-200 hover:bg-brand-50 text-[10.5px] font-bold text-slate-600 hover:text-brand-800" title="필기 공간 넓히기">${padH >= 200 ? '↕ 축소' : '↕ 넓히기'}</button>
-              <button type="button" data-pad-toggletxt="1" class="px-1.5 py-0.5 rounded-md border text-[10.5px] font-bold transition ${textOpen ? 'bg-slate-800 text-white border-slate-800' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-100'}" title="키보드 입력 칸 열기/닫기">⌨️</button>
+              <button type="button" data-pad-expand="1" class="px-1.5 py-0.5 rounded-md bg-white border border-slate-200 hover:bg-brand-50 text-[10.5px] font-bold text-slate-600 hover:text-brand-800" title="필기 공간 넓히기">${padH >= 220 ? '↕ 축소' : '↕ 넓히기'}</button>
             </div>
           </div>
           <div class="inline-ink-pad rounded-xl border ${borderStyle} overflow-hidden ${app.padEraser ? 'eraser-cursor' : ''}"
-               data-pad-scope="${escHtml(scope)}" data-pad-key="${escHtml(key)}"
+               data-pad-scope="${escHtml(scope)}" data-pad-key="${escHtml(key)}" data-vh="${vh}"
                style="height: ${padH}px;">
-            <svg class="ink-pad-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">${renderStrokesToSvgInner(strokes)}</svg>
-            <div class="ink-pad-hint pointer-events-none absolute inset-0 flex items-center justify-center text-[11px] text-slate-400/90 font-medium px-3 text-center ${hasInk ? 'hidden' : ''}">
-              ✏️ 애플펜슬로 자유롭게 필기하세요 (화살표·부등호·도식 OK)
+            <svg class="ink-pad-svg" viewBox="0 0 1000 ${vh}" preserveAspectRatio="none">${renderStrokesToSvgInner(strokes, vh)}</svg>
+            <div class="ink-pad-hint pointer-events-none absolute inset-0 flex items-center justify-center text-[11px] text-slate-400/80 font-medium px-3 text-center ${hasInk ? 'hidden' : ''}">
+              ✏️ 애플펜슬로 바로 필기하세요
             </div>
           </div>
-          ${textBlock}
         </div>
       `;
     }
@@ -4878,8 +5000,10 @@ ${JSON.stringify(payload)}`;
       const container = $('rightScrollArea');
       if (!container) return;
 
+      const touchScroller = createTouchScrollHelper(container);
       const liveCanvas = document.createElement('canvas');
       liveCanvas.className = 'shared-pad-live';
+      let mountedPad = null;
       let activePad = null;
       let activeScope = '';
       let activeKey = '';
@@ -4887,26 +5011,39 @@ ${JSON.stringify(payload)}`;
       let drawing = false;
       let erasing = false;
       let currentStroke = null;
-      let cssW = 0, cssH = 0, dpr = 1;
-      let smoothX = 0, smoothY = 0, smoothP = 0.5;
-      let lastTs = 0;
-      let rafId = null;
+      let cssW = 0, cssH = 0, dpr = 1, activeVh = 340;
+      let smoothX = 0, smoothY = 0, prevPtX = 0, prevPtY = 0, prevMidX = 0, prevMidY = 0;
 
-      function syncLiveCanvasToPad(padEl) {
+      function ensureLiveCanvasMounted(padEl) {
         const w = padEl.clientWidth;
         const h = padEl.clientHeight;
         if (w < 10 || h < 10) return false;
         dpr = Math.min(window.devicePixelRatio || 1, 2);
-        cssW = w;
-        cssH = h;
         const tw = Math.floor(w * dpr);
         const th = Math.floor(h * dpr);
-        if (liveCanvas.width !== tw || liveCanvas.height !== th) {
-          liveCanvas.width = tw;
-          liveCanvas.height = th;
+        const needResize = (mountedPad !== padEl || cssW !== w || cssH !== h || liveCanvas.width !== tw || liveCanvas.height !== th);
+        cssW = w;
+        cssH = h;
+        activeVh = getPadViewBoxHeight(padEl, h);
+
+        // Keep SVG viewBox synced to exact current aspect ratio so liveCanvas -> SVG transition has 0.0px shift!
+        const svg = padEl.querySelector('svg.ink-pad-svg');
+        if (svg && Number(padEl.dataset.vh) !== activeVh) {
+          padEl.dataset.vh = String(activeVh);
+          svg.setAttribute('viewBox', `0 0 1000 ${activeVh}`);
+          const note = getInlinePadNoteObj(padEl.dataset.padScope, padEl.dataset.padKey, false);
+          if (note && note.strokes.length) svg.innerHTML = renderStrokesToSvgInner(note.strokes, activeVh);
         }
-        if (liveCanvas.parentElement !== padEl) {
-          padEl.appendChild(liveCanvas);
+
+        if (needResize) {
+          if (liveCanvas.width !== tw || liveCanvas.height !== th) {
+            liveCanvas.width = tw;
+            liveCanvas.height = th;
+          }
+          if (liveCanvas.parentElement !== padEl) {
+            padEl.appendChild(liveCanvas);
+          }
+          mountedPad = padEl;
         }
         return true;
       }
@@ -4919,22 +5056,42 @@ ${JSON.stringify(payload)}`;
         ctx.restore();
       }
 
-      function renderLiveStroke() {
-        rafId = null;
-        if (!currentStroke || cssW < 10 || cssH < 10) return;
-        clearLiveCanvas();
+      function drawPadDot(x, y, color, size) {
         const ctx = liveCanvas.getContext('2d');
         ctx.save();
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        drawVectorStroke(ctx, currentStroke, cssW, cssH);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, Math.max(0.75, size * 0.5), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawPadSegment(x0, y0, cx, cy, x1, y1, color, size) {
+        const ctx = liveCanvas.getContext('2d');
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = size;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.quadraticCurveTo(cx, cy, x1, y1);
+        ctx.stroke();
         ctx.restore();
       }
 
       function refreshPadSvg(padEl, scope, key) {
         const note = getInlinePadNoteObj(scope, key, false);
         const strokes = (note && Array.isArray(note.strokes)) ? note.strokes : [];
+        const vh = getPadViewBoxHeight(padEl, note?.height || 136);
+        padEl.dataset.vh = String(vh);
         const svg = padEl.querySelector('svg.ink-pad-svg');
-        if (svg) svg.innerHTML = renderStrokesToSvgInner(strokes);
+        if (svg) {
+          svg.setAttribute('viewBox', `0 0 1000 ${vh}`);
+          svg.innerHTML = renderStrokesToSvgInner(strokes, vh);
+        }
         const hint = padEl.querySelector('.ink-pad-hint');
         if (hint) hint.classList.toggle('hidden', strokes.length > 0);
       }
@@ -4960,36 +5117,29 @@ ${JSON.stringify(payload)}`;
         }
       }
 
-      // Block iPad Safari scrolling ONLY for Apple Pencil (or finger when 펜전용 OFF) inside inline ink pads!
-      const blockPadTouchScroll = (e) => {
+      // Prevent Safari from hijacking touch/stylus gestures inside ink pads (finger scroll handled smoothly in JS!)
+      const blockPadTouch = (e) => {
         if (!e.target.closest?.('.inline-ink-pad')) return;
-        if (!app.stylusOnly) { e.preventDefault(); return; }
-        if (e.touches && Array.from(e.touches).some(t => t.touchType === 'stylus')) {
-          e.preventDefault();
-        }
+        e.preventDefault();
       };
-      container.addEventListener('touchstart', blockPadTouchScroll, { passive: false });
-      container.addEventListener('touchmove', blockPadTouchScroll, { passive: false });
+      container.addEventListener('touchstart', blockPadTouch, { passive: false });
+      container.addEventListener('touchmove', blockPadTouch, { passive: false });
 
       container.addEventListener('pointerdown', (e) => {
         const padEl = e.target.closest?.('.inline-ink-pad');
         if (!padEl) return;
-        if (app.stylusOnly && e.pointerType === 'touch') return; // Finger scrolls natively!
-        if (e.button && e.button !== 0) return;
-
-        // If any keyboard/textarea was focused, blur it cleanly so Scribble never activates
-        if (document.activeElement && (document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'INPUT')) {
-          document.activeElement.blur();
+        if (app.stylusOnly && e.pointerType === 'touch') {
+          touchScroller.onDown(e);
+          return;
         }
+        if (e.button && e.button !== 0) return;
 
         e.preventDefault();
         const scope = padEl.dataset.padScope;
         const key = padEl.dataset.padKey;
-        const rect = padEl.getBoundingClientRect();
-        cssW = rect.width;
-        cssH = rect.height;
-        if (cssW < 10 || cssH < 10) return;
+        if (!ensureLiveCanvasMounted(padEl)) return;
 
+        const rect = padEl.getBoundingClientRect();
         const x = Math.max(0, Math.min(cssW, e.clientX - rect.left));
         const y = Math.max(0, Math.min(cssH, e.clientY - rect.top));
 
@@ -5006,26 +5156,28 @@ ${JSON.stringify(payload)}`;
           return;
         }
 
-        if (!syncLiveCanvasToPad(padEl)) return;
         drawing = true;
         erasing = false;
-        smoothX = x;
-        smoothY = y;
-        smoothP = (e.pointerType === 'pen' && e.pressure > 0) ? e.pressure : 0.55;
-        lastTs = e.timeStamp || performance.now();
+        smoothX = x; smoothY = y;
+        prevPtX = x; prevPtY = y;
+        prevMidX = x; prevMidY = y;
 
+        const col = app.padColor || '#0f172a';
+        const sz = app.padWidth || 2.0;
         currentStroke = {
           tool: 'pen',
-          color: app.padColor || '#0f172a',
-          size: app.padWidth || 2.0,
-          pts: [[+(x / cssW).toFixed(4), +(y / cssH).toFixed(4), +smoothP.toFixed(2)]]
+          color: col,
+          size: sz,
+          pts: [[+(x / cssW).toFixed(4), +(y / cssH).toFixed(4)]]
         };
+
         const hint = padEl.querySelector('.ink-pad-hint');
         if (hint) hint.classList.add('hidden');
-        if (!rafId) rafId = requestAnimationFrame(renderLiveStroke);
+        drawPadDot(x, y, col, sz);
       });
 
       container.addEventListener('pointermove', (e) => {
+        if (touchScroller.onMove(e)) return;
         if (!activePad || e.pointerId !== activePointerId) return;
         e.preventDefault();
         const rect = activePad.getBoundingClientRect();
@@ -5040,34 +5192,38 @@ ${JSON.stringify(payload)}`;
         if (!drawing || !currentStroke) return;
         const samples = (typeof e.getCoalescedEvents === 'function') ? e.getCoalescedEvents() : [e];
         const list = (samples && samples.length) ? samples : [e];
+        const col = currentStroke.color;
+        const sz = currentStroke.size;
+
         for (const ev of list) {
-          const x = Math.max(0, Math.min(rect.width, ev.clientX - rect.left));
-          const y = Math.max(0, Math.min(rect.height, ev.clientY - rect.top));
+          const x = Math.max(0, Math.min(cssW, ev.clientX - rect.left));
+          const y = Math.max(0, Math.min(cssH, ev.clientY - rect.top));
           const dx = x - smoothX;
           const dy = y - smoothY;
-          if (Math.hypot(dx, dy) < 1.1) continue;
-          smoothX = smoothX + dx * 0.72;
-          smoothY = smoothY + dy * 0.72;
-          const ts = ev.timeStamp || performance.now();
-          let pRaw = 0.55;
-          if (ev.pointerType === 'pen' && ev.pressure > 0 && ev.pressure <= 1) {
-            pRaw = Math.max(0.2, Math.min(1.0, ev.pressure));
-          } else {
-            const spd = Math.hypot(dx, dy) / Math.max(1, ts - lastTs);
-            pRaw = Math.max(0.3, Math.min(0.85, 0.78 - spd * 0.22));
-          }
-          smoothP = smoothP * 0.65 + pRaw * 0.35;
-          lastTs = ts;
+          if (Math.hypot(dx, dy) < 0.35) continue;
+
+          // Ultra-responsive GoodNotes ballpoint smoothing (0.85 = zero lag, crisp Korean strokes!)
+          smoothX = smoothX + dx * 0.85;
+          smoothY = smoothY + dy * 0.85;
+          const midX = (prevPtX + smoothX) * 0.5;
+          const midY = (prevPtY + smoothY) * 0.5;
+
+          drawPadSegment(prevMidX, prevMidY, prevPtX, prevPtY, midX, midY, col, sz);
+
+          prevPtX = smoothX;
+          prevPtY = smoothY;
+          prevMidX = midX;
+          prevMidY = midY;
+
           currentStroke.pts.push([
             +(smoothX / cssW).toFixed(4),
-            +(smoothY / cssH).toFixed(4),
-            +smoothP.toFixed(2)
+            +(smoothY / cssH).toFixed(4)
           ]);
         }
-        if (!rafId) rafId = requestAnimationFrame(renderLiveStroke);
       });
 
       const finishPadStroke = (e) => {
+        if (touchScroller.onUp(e)) return;
         if (!activePad || (e && e.pointerId !== activePointerId)) return;
         const padEl = activePad;
         const scope = activeScope;
@@ -5080,11 +5236,17 @@ ${JSON.stringify(payload)}`;
         activePad = null;
         activePointerId = null;
         currentStroke = null;
-        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
         try { if (e) padEl.releasePointerCapture(e.pointerId); } catch (err) {}
 
-        clearLiveCanvas();
-        if (liveCanvas.parentElement) liveCanvas.remove();
+        // Flush exact pen-up endpoint so short Korean ticks/dots never cut off!
+        if (wasDrawing && committed && e && cssW >= 10 && cssH >= 10) {
+          const rect = padEl.getBoundingClientRect();
+          const ex = Math.max(0, Math.min(cssW, e.clientX - rect.left));
+          const ey = Math.max(0, Math.min(cssH, e.clientY - rect.top));
+          if (Math.hypot(ex - smoothX, ey - smoothY) > 0.4) {
+            committed.pts.push([+(ex / cssW).toFixed(4), +(ey / cssH).toFixed(4)]);
+          }
+        }
 
         if (wasDrawing && committed && committed.pts.length > 0) {
           const note = getInlinePadNoteObj(scope, key, true);
@@ -5093,7 +5255,7 @@ ${JSON.stringify(payload)}`;
             const svg = padEl.querySelector('svg.ink-pad-svg');
             if (svg) {
               const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-              pathEl.setAttribute('d', strokeToSvgPathD(committed));
+              pathEl.setAttribute('d', strokeToSvgPathD(committed, activeVh));
               pathEl.setAttribute('fill', 'none');
               pathEl.setAttribute('stroke', committed.color || '#0f172a');
               pathEl.setAttribute('stroke-width', String(committed.size || 2.0));
@@ -5105,6 +5267,8 @@ ${JSON.stringify(payload)}`;
             scheduleSave({ quiet: true });
           }
         }
+        // Clear liveCanvas but KEEP it mounted on padEl so next stroke starts in 0.0ms!
+        clearLiveCanvas();
       };
 
       container.addEventListener('pointerup', finishPadStroke);
@@ -5199,65 +5363,73 @@ ${JSON.stringify(payload)}`;
         const dims = md.dimensions || [];
         const critAi = ai.criteriaCompare?.ai || '';
         const critFb = ai.criteriaCompare?.feedback || '';
+        const showDims = !!app.t3RevealDims;
         const critPadHtml = buildInlineInkPadHtml({
           scope: 'para',
           key: '__criteria__',
-          title: '✍️ 내 기준점 의미 분석 (펜슬로 자유롭게 필기)',
+          title: '✍️ 내 기준점·입체 축 분석 (먼저 자유롭게 필기해 보세요)',
           placeholder: "예: 이 글에서 '진실의 기준'이 기준점이다...",
-          defaultH: 116,
+          defaultH: 144,
           borderCls: 'border-brand-300'
         });
 
         box.innerHTML = `
-          ${buildInlinePadToolbarHtml()}
-          <!-- Criteria Meaning Card (What is the criterion & what does it mean here?) -->
-          <div class="rounded-2xl border-2 border-brand-500 bg-brand-50/50 p-3.5 space-y-2 text-xs shadow-2xs">
+          ${buildInlinePadToolbarHtml({ mode: 'dims', allShown: showDims })}
+          <!-- Criteria Meaning Card (Spoiler-Free by default!) -->
+          <div class="rounded-2xl border-2 border-brand-500 bg-brand-50/50 p-3.5 space-y-2.5 text-xs shadow-2xs">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-extrabold text-brand-950">🎯 기준점이란 무엇이고, 이 글에서 어떤 의미인가?</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-700 text-white">기준점 해석</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-700 text-white">내 먼저 분석</span>
             </div>
             <p class="text-[11px] text-slate-600 leading-relaxed">
-              <b>기준점</b>은 글 전체를 관통하는 판단의 잣대(질문·대립 기준)입니다. 이 기준점을 잡아야 "무엇을 기준으로 맞고 틀림을 가르는지"가 보입니다.
+              <b>기준점</b>은 글 전체를 관통하는 판단의 잣대(질문·대립 기준)입니다. 아래 필기 칸에 먼저 내 기준점과 축을 잡은 뒤 결과 버튼으로 AI 분석과 비교해 보세요.
             </p>
-            ${critAi ? `<div class="bg-white rounded-xl p-2.5 border border-brand-200 space-y-1">
-              <div class="font-bold text-brand-800">AI 기준점: ${escHtml(critAi)}</div>
-              ${critFb ? `<div class="text-[11px] text-slate-600">${escHtml(critFb)}</div>` : ''}
-            </div>` : ''}
             ${critPadHtml}
+            <button type="button" data-toggle-dims="1" class="w-full py-2.5 rounded-xl border text-xs font-extrabold transition ${showDims ? 'bg-slate-800 text-white border-slate-800 hover:bg-slate-900' : 'bg-brand-700 text-white border-brand-700 hover:bg-brand-800 shadow-xs'}">
+              ${showDims ? '🙈 AI 기준점·입체 축 결과 가리기' : '🔍 AI 기준점·입체 축 결과 보기'}
+            </button>
           </div>
 
-          <!-- Core Issue -->
-          <div class="rounded-2xl bg-slate-900 text-white p-4 space-y-1.5 shadow-sm">
-            <div class="text-[10px] font-extrabold tracking-wider text-teal-300 uppercase">CORE ISSUE · 핵심 쟁점</div>
-            <div class="text-sm font-extrabold leading-snug">${escHtml(md.coreIssue || (critAi || '지문의 핵심 쟁점을 분석해 보세요'))}</div>
+          <!-- Spoiler-Protected AI Dimensions Section -->
+          <div id="t3DimsAiResultWrap" class="${showDims ? '' : 'hidden'} space-y-3">
+            ${critAi ? `<div class="rounded-2xl bg-white p-3.5 border-2 border-brand-200 space-y-1 text-xs">
+              <div class="font-extrabold text-brand-800">🤖 AI 핵심 기준점: ${escHtml(critAi)}</div>
+              ${critFb ? `<div class="text-[11.5px] text-slate-600 leading-relaxed">${escHtml(critFb)}</div>` : ''}
+            </div>` : ''}
+
+            <!-- Core Issue -->
+            <div class="rounded-2xl bg-slate-900 text-white p-4 space-y-1.5 shadow-sm">
+              <div class="text-[10px] font-extrabold tracking-wider text-teal-300 uppercase">CORE ISSUE · 핵심 쟁점</div>
+              <div class="text-sm font-extrabold leading-snug">${escHtml(md.coreIssue || (critAi || '아직 AI 분석 전입니다. 우측 상단 [🔴 AI 분석 제출]을 눌러주세요.'))}</div>
+            </div>
+
+            <!-- Dimensions -->
+            ${dims.length ? `<div class="space-y-2.5">
+              ${dims.map(d => {
+                const focusRing = d.isFocus ? 'border-crimson-400 bg-crimson-50/40 ring-2 ring-crimson-200' : 'border-slate-200 bg-white';
+                const focusBadge = d.isFocus ? '<span class="px-2 py-0.5 rounded-full bg-crimson-600 text-white text-[10px] font-extrabold">★ 글의 근본 초점</span>' : '';
+                return `<div class="rounded-2xl border p-3.5 space-y-2 ${focusRing}">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-slate-900">${escHtml(d.name)}</span>
+                    ${focusBadge}
+                  </div>
+                  <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-xs">
+                    <div class="p-2 rounded-xl bg-brand-50 border border-brand-200 font-bold text-brand-900 text-center">${escHtml(d.leftLabel)}</div>
+                    <span class="font-extrabold text-slate-400 text-xs">VS</span>
+                    <div class="p-2 rounded-xl bg-slate-100 border border-slate-200 font-bold text-slate-800 text-center">${escHtml(d.rightLabel)}</div>
+                  </div>
+                  <p class="text-[11.5px] text-slate-600 leading-relaxed">${escHtml(d.role || '')}</p>
+                </div>`;
+              }).join('')}
+            </div>` : `<div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-xs text-slate-500">
+              [🔴 AI 분석 제출] 또는 [📥 JSON]을 반영하면 차원별 입체 대립 카드가 자동으로 채워집니다.
+            </div>`}
+
+            ${md.focusReason ? `<div class="rounded-2xl border border-amber-200 bg-amber-50 p-3.5 space-y-1 text-xs">
+              <div class="font-extrabold text-amber-900">💡 왜 이 차원이 글의 근본적 초점인가?</div>
+              <p class="text-amber-950/90 leading-relaxed">${escHtml(md.focusReason)}</p>
+            </div>` : ''}
           </div>
-
-          <!-- Dimensions -->
-          ${dims.length ? `<div class="space-y-2.5">
-            ${dims.map(d => {
-              const focusRing = d.isFocus ? 'border-crimson-400 bg-crimson-50/40 ring-2 ring-crimson-200' : 'border-slate-200 bg-white';
-              const focusBadge = d.isFocus ? '<span class="px-2 py-0.5 rounded-full bg-crimson-600 text-white text-[10px] font-extrabold">★ 글의 근본 초점</span>' : '';
-              return `<div class="rounded-2xl border p-3.5 space-y-2 ${focusRing}">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-extrabold text-slate-900">${escHtml(d.name)}</span>
-                  ${focusBadge}
-                </div>
-                <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-xs">
-                  <div class="p-2 rounded-xl bg-brand-50 border border-brand-200 font-bold text-brand-900 text-center">${escHtml(d.leftLabel)}</div>
-                  <span class="font-extrabold text-slate-400 text-xs">VS</span>
-                  <div class="p-2 rounded-xl bg-slate-100 border border-slate-200 font-bold text-slate-800 text-center">${escHtml(d.rightLabel)}</div>
-                </div>
-                <p class="text-[11.5px] text-slate-600 leading-relaxed">${escHtml(d.role || '')}</p>
-              </div>`;
-            }).join('')}
-          </div>` : `<div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-xs text-slate-500">
-            [🔴 AI 분석 제출] 또는 [📥 JSON]을 반영하면 차원별 입체 대립 카드가 자동으로 채워집니다.
-          </div>`}
-
-          ${md.focusReason ? `<div class="rounded-2xl border border-amber-200 bg-amber-50 p-3.5 space-y-1 text-xs">
-            <div class="font-extrabold text-amber-900">💡 왜 이 차원이 글의 근본적 초점인가?</div>
-            <p class="text-amber-950/90 leading-relaxed">${escHtml(md.focusReason)}</p>
-          </div>` : ''}
         `;
         return;
       }
@@ -5273,10 +5445,12 @@ ${JSON.stringify(payload)}`;
           return;
         }
 
+        const allFlowShown = sents.every(s => !!app.t3RevealSent[s.key]) && paras.every((_, idx) => !!app.t3RevealPara[idx]);
+
         let html = `
-          ${buildInlinePadToolbarHtml()}
+          ${buildInlinePadToolbarHtml({ mode: 'flows', allShown: allFlowShown })}
           <div class="rounded-2xl bg-slate-100 border border-slate-200 p-2.5 text-[11px] text-slate-600 flex items-center justify-between gap-2">
-            <span>문장·문단 아래 필기 칸에 <b>애플펜슬로 자유롭게 바로 필기</b>하세요. (키보드가 필요할 때만 ⌨️ 클릭)</span>
+            <span>🔒 <b>스포일러 차단 모드</b> — 먼저 필기한 뒤 각 문장·문단의 <b>[🔍 AI 분석 보기]</b>를 눌러 확인하세요 (다시 누르면 가림).</span>
             <span class="shrink-0 font-bold text-brand-700">${sents.length}문장 · ${paras.length}문단</span>
           </div>
         `;
@@ -5286,48 +5460,61 @@ ${JSON.stringify(payload)}`;
           const pSents = sents.filter(s => s.paraIdx === pIdx);
           const aiPb = pbMap[pIdx];
           const userPNote = app.state.userParaNotes[String(pIdx)] || { role: '', meaning: '' };
+          const paraShown = !!app.t3RevealPara[pIdx];
+          const paraRoleText = aiPb?.role ? aiPb.role : '아직 AI 문단 역할 분석 전 ([🔴 AI 분석 제출] 필요)';
 
-          html += `<div class="rounded-2xl border-2 border-slate-200 bg-slate-50/70 p-3 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5">
+          html += `<div class="rounded-2xl border-2 border-slate-200 bg-slate-50/70 p-3 space-y-2.5" data-para-card="${pIdx}">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="px-2.5 py-0.5 rounded-lg bg-brand-700 text-white text-[11px] font-extrabold">${pIdx + 1}문단</span>
-                <span class="text-xs font-extrabold text-slate-800">${escHtml(aiPb?.role || userPNote.role || '문단 흐름 분석')}</span>
+                <span data-para-ai-role="${pIdx}" class="${paraShown ? '' : 'hidden'} px-2 py-0.5 rounded-md bg-brand-100 text-brand-900 border border-brand-200 text-[11px] font-extrabold">🤖 ${escHtml(paraRoleText)}</span>
+                <span data-para-blind-lbl="${pIdx}" class="${paraShown ? 'hidden' : ''} text-[11px] font-bold text-slate-500">${userPNote.role ? escHtml(userPNote.role) : '문단 분석 중 (역할 가림)'}</span>
               </div>
-              <button type="button" data-jump-para="${pIdx}" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:bg-brand-50 text-slate-700 text-[11px] font-bold">📍 원문 문단</button>
+              <div class="flex items-center gap-1">
+                <button type="button" data-toggle-para-ai="${pIdx}" class="px-2 py-0.5 rounded-lg border text-[11px] font-extrabold transition ${paraShown ? 'bg-slate-800 text-white border-slate-800' : 'bg-brand-50 text-brand-800 border-brand-300 hover:bg-brand-100'}">${paraShown ? '🙈 역할 가리기' : '🔍 문단 역할·요약'}</button>
+                <button type="button" data-jump-para="${pIdx}" class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:bg-brand-50 text-slate-700 text-[11px] font-bold">📍 원문</button>
+              </div>
             </div>
           `;
 
-          pSents.forEach((s, idxInP) => {
+          pSents.forEach((s) => {
             const af = s.aiFlow;
-            const sNote = app.state.userSentenceNotes[s.key] || { meaning: '', role: '' };
+            const sentShown = !!app.t3RevealSent[s.key];
             const chipsHtml = (af?.litWords || []).map((lw, wi) =>
               `<button type="button" data-skey="${s.key}" data-sword-wi="${wi}" class="sent-lit-chip word-chip word-lit">💡 ${escHtml(lw.word)}</button>`
             ).join('');
 
             const meaningSummary = af
               ? `${af.aiThought || ''}${af.flowToNext?.explanation ? ' ──▶ ' + af.flowToNext.explanation : ''}`
-              : '문장 속 핵심 명제·연결어·대립항을 파악하고, 이 문장이 문단에서 어떤 역할을 하는지 아래에 적어보세요.';
+              : '아직 AI 문장 분석 결과가 없습니다. 우측 상단 [🔴 AI 분석 제출]을 누르면 생성됩니다.';
 
             html += `
-              <div class="rounded-xl border border-slate-200 bg-white p-3 space-y-2 text-xs shadow-2xs">
-                <div class="flex items-center justify-between gap-2">
+              <div class="rounded-xl border border-slate-200 bg-white p-3 space-y-2 text-xs shadow-2xs" data-sent-card="${s.key}">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-[10.5px] font-extrabold">${escHtml(s.label)}</span>
-                    ${af?.axisTag ? `<span class="px-2 py-0.5 rounded-md bg-brand-50 text-brand-800 border border-brand-200 text-[10px] font-bold">${escHtml(af.axisTag)}</span>` : ''}
-                    ${af?.flowToNext?.relation ? `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">▶ ${escHtml(af.flowToNext.relation)}</span>` : ''}
+                    <span data-sent-ai-badges="${s.key}" class="${sentShown ? 'inline-flex' : 'hidden'} items-center gap-1 flex-wrap">
+                      ${af?.axisTag ? `<span class="px-2 py-0.5 rounded-md bg-brand-50 text-brand-800 border border-brand-200 text-[10px] font-bold">${escHtml(af.axisTag)}</span>` : ''}
+                      ${af?.flowToNext?.relation ? `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">▶ ${escHtml(af.flowToNext.relation)}</span>` : ''}
+                    </span>
                   </div>
-                  <button type="button" data-loc-para="${pIdx}" data-loc-sent="${escHtml(s.text)}" class="jump-sent-btn text-[11px] font-bold text-brand-700 hover:underline shrink-0">📍 위치</button>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-toggle-sent-ai="${s.key}" class="px-2 py-0.5 rounded-md border text-[10.5px] font-extrabold transition ${sentShown ? 'bg-slate-800 text-white border-slate-800' : 'bg-brand-50 text-brand-800 border-brand-300 hover:bg-brand-100'}">${sentShown ? '🙈 AI 가리기' : '🔍 AI 분석 보기'}</button>
+                    <button type="button" data-loc-para="${pIdx}" data-loc-sent="${escHtml(s.text)}" class="jump-sent-btn text-[11px] font-bold text-brand-700 hover:underline">📍 위치</button>
+                  </div>
                 </div>
 
                 <p class="text-xs font-semibold text-slate-900 leading-relaxed bg-slate-50 p-2 rounded-lg border border-slate-100">${escHtml(s.text)}</p>
 
-                ${chipsHtml ? `<div>
-                  <div class="flex flex-wrap">${chipsHtml}</div>
-                  <div id="sentWordTip_${s.key}" class="hidden mt-1 p-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-950"></div>
-                </div>` : ''}
-
-                <div class="p-2 rounded-lg bg-teal-50/70 border border-teal-100 text-[11px] text-slate-700 leading-relaxed">
-                  <b class="text-teal-900">📌 이 문장이 의미하는 바:</b> ${escHtml(meaningSummary)}
+                <!-- Spoiler-Protected AI Sentence Result -->
+                <div data-sent-ai-body="${s.key}" class="${sentShown ? '' : 'hidden'} space-y-1.5">
+                  ${chipsHtml ? `<div>
+                    <div class="flex flex-wrap">${chipsHtml}</div>
+                    <div id="sentWordTip_${s.key}" class="hidden mt-1 p-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-950"></div>
+                  </div>` : ''}
+                  <div class="p-2 rounded-lg bg-teal-50/80 border border-teal-200 text-[11px] text-slate-700 leading-relaxed">
+                    <b class="text-teal-900">📌 AI 문장 의미·흐름:</b> ${escHtml(meaningSummary)}
+                  </div>
                 </div>
 
                 ${buildInlineInkPadHtml({
@@ -5335,7 +5522,7 @@ ${JSON.stringify(payload)}`;
                   key: s.key,
                   title: '✍️ 내 문장 의미·역할 분석',
                   placeholder: '키보드로 적고 싶을 때만 입력하세요...',
-                  defaultH: 108,
+                  defaultH: 136,
                   borderCls: 'border-slate-300'
                 })}
               </div>
@@ -5345,20 +5532,24 @@ ${JSON.stringify(payload)}`;
           // Paragraph-level meaning & role analysis right at the bottom of each paragraph group
           const aiParaMeaning = aiPb
             ? `${aiPb.summary || ''} ${(aiPb.keyPoints && aiPb.keyPoints.length) ? '· 핵심: ' + aiPb.keyPoints.join(' / ') : ''}`
-            : '이 문단 전체가 글의 흐름에서 어떤 역할과 의미를 가지는지 정리해 보세요.';
+            : '아직 AI 문단 분석 결과가 없습니다. 우측 상단 [🔴 AI 분석 제출]을 누르면 생성됩니다.';
 
           html += `
             <div class="rounded-xl border-2 border-brand-300 bg-brand-50/60 p-3 space-y-2 text-xs">
-              <div class="font-extrabold text-brand-950">🧩 ${pIdx + 1}문단 전체 의미·역할 분석</div>
-              <div class="text-[11px] text-slate-700 leading-relaxed bg-white/80 rounded-lg p-2 border border-brand-100">
-                <b>핵심 요약:</b> ${escHtml(aiParaMeaning)}
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="font-extrabold text-brand-950">🧩 ${pIdx + 1}문단 전체 의미·역할 분석</div>
+                <button type="button" data-toggle-para-ai="${pIdx}" class="px-2.5 py-1 rounded-lg border text-[11px] font-extrabold transition ${paraShown ? 'bg-slate-800 text-white border-slate-800' : 'bg-brand-700 text-white border-brand-700 hover:bg-brand-800'}">${paraShown ? '🙈 AI 문단 결과 가리기' : '🔍 AI 문단 결과 보기'}</button>
+              </div>
+              <div data-para-ai-body="${pIdx}" class="${paraShown ? '' : 'hidden'} text-[11px] text-slate-700 leading-relaxed bg-white rounded-lg p-2.5 border border-brand-200 space-y-1">
+                ${aiPb?.role ? `<div class="font-extrabold text-brand-800">🏷️ 문단 역할: ${escHtml(aiPb.role)}</div>` : ''}
+                <div><b>핵심 요약:</b> ${escHtml(aiParaMeaning)}</div>
               </div>
               ${buildInlineInkPadHtml({
                 scope: 'para',
                 key: String(pIdx),
                 title: '✍️ 문단 전체 요약·구조 필기',
                 placeholder: '이 문단이 의미하는 바를 텍스트로 쓰기...',
-                defaultH: 116,
+                defaultH: 144,
                 borderCls: 'border-brand-300',
                 showRoleInput: true
               })}
@@ -6178,7 +6369,7 @@ ${mySentNotes || '  (미작성)'}
           html += paraEntries.map(([k, v]) => {
             const lbl = k === '__criteria__' ? '🎯 기준점 의미 분석' : `🧩 ${Number(k) + 1}문단 분석${v.role ? ' (' + v.role + ')' : ''}`;
             const svgHtml = (Array.isArray(v.strokes) && v.strokes.length)
-              ? `<div style="margin-top:5px;border:1px solid #e2e8f0;border-radius:6px;background:#ffffff;height:${Math.min(180, Number(v.height) || 110)}px;"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" style="width:100%;height:100%;display:block;">${renderStrokesToSvgInner(v.strokes)}</svg></div>`
+              ? `<div style="margin-top:5px;border:1px solid #e2e8f0;border-radius:6px;background:#ffffff;height:${Math.min(180, Number(v.height) || 110)}px;"><svg viewBox="0 0 1000 340" preserveAspectRatio="none" style="width:100%;height:100%;display:block;">${renderStrokesToSvgInner(v.strokes, 340)}</svg></div>`
               : '';
             return `<div class="pdf-avoid-break" style="border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:11.5px;"><b>${escHtml(lbl)}</b>${v.meaning ? ': ' + escHtml(v.meaning) : ''}${svgHtml}</div>`;
           }).join('');
@@ -6187,14 +6378,14 @@ ${mySentNotes || '  (미작성)'}
           html += sentEntries.map(([k, v]) => {
             const [pS, sS] = k.split('_');
             const svgHtml = (Array.isArray(v.strokes) && v.strokes.length)
-              ? `<div style="margin-top:5px;border:1px solid #e2e8f0;border-radius:6px;background:#ffffff;height:${Math.min(170, Number(v.height) || 105)}px;"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" style="width:100%;height:100%;display:block;">${renderStrokesToSvgInner(v.strokes)}</svg></div>`
+              ? `<div style="margin-top:5px;border:1px solid #e2e8f0;border-radius:6px;background:#ffffff;height:${Math.min(170, Number(v.height) || 105)}px;"><svg viewBox="0 0 1000 340" preserveAspectRatio="none" style="width:100%;height:100%;display:block;">${renderStrokesToSvgInner(v.strokes, 340)}</svg></div>`
               : '';
             return `<div class="pdf-avoid-break" style="border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;margin-bottom:5px;font-size:11.5px;"><b>¶${Number(pS) + 1}·문장${sS}</b>${v.meaning ? ': ' + escHtml(v.meaning) : ''}${svgHtml}</div>`;
           }).join('');
         }
         html += `</div>`;
       }
-      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.2 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
+      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.2.2 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
       return html;
     }
 
@@ -6941,6 +7132,122 @@ ${mySentNotes || '  (미작성)'}
       document.body.addEventListener('click', (e) => {
         const t = e.target;
 
+        // Tab 3 Spoiler-Free AI Result Toggles (Sentence / Paragraph / Dimensions / All)
+        const tDimsBtn = t.closest('[data-toggle-dims]');
+        if (tDimsBtn) {
+          app.t3RevealDims = !app.t3RevealDims;
+          const wrap = $('t3DimsAiResultWrap');
+          if (wrap) wrap.classList.toggle('hidden', !app.t3RevealDims);
+          tDimsBtn.textContent = app.t3RevealDims ? '🙈 AI 기준점·입체 축 결과 가리기' : '🔍 AI 기준점·입체 축 결과 보기';
+          tDimsBtn.className = 'w-full py-2.5 rounded-xl border text-xs font-extrabold transition ' +
+            (app.t3RevealDims ? 'bg-slate-800 text-white border-slate-800 hover:bg-slate-900' : 'bg-brand-700 text-white border-brand-700 hover:bg-brand-800 shadow-xs');
+          const allBtn = $('t3ToggleAllAiBtn');
+          if (allBtn) {
+            allBtn.textContent = app.t3RevealDims ? '🙈 AI 전체 가리기' : '👁️ AI 전체 보기';
+            allBtn.className = 'px-2.5 py-0.5 rounded-lg border text-[11px] font-extrabold transition ' +
+              (app.t3RevealDims ? 'bg-slate-800 text-white border-slate-800 hover:bg-slate-900' : 'bg-brand-700 text-white border-brand-700 hover:bg-brand-800');
+          }
+          return;
+        }
+        const tSentBtn = t.closest('[data-toggle-sent-ai]');
+        if (tSentBtn) {
+          const skey = tSentBtn.dataset.toggleSentAi;
+          const next = !app.t3RevealSent[skey];
+          app.t3RevealSent[skey] = next;
+          const card = document.querySelector(`[data-sent-card="${skey}"]`);
+          if (card) {
+            const body = card.querySelector(`[data-sent-ai-body="${skey}"]`);
+            const badges = card.querySelector(`[data-sent-ai-badges="${skey}"]`);
+            if (body) body.classList.toggle('hidden', !next);
+            if (badges) {
+              badges.classList.toggle('hidden', !next);
+              badges.classList.toggle('inline-flex', next);
+            }
+          }
+          tSentBtn.textContent = next ? '🙈 AI 가리기' : '🔍 AI 분석 보기';
+          tSentBtn.className = 'px-2 py-0.5 rounded-md border text-[10.5px] font-extrabold transition ' +
+            (next ? 'bg-slate-800 text-white border-slate-800' : 'bg-brand-50 text-brand-800 border-brand-300 hover:bg-brand-100');
+          return;
+        }
+        const tParaBtn = t.closest('[data-toggle-para-ai]');
+        if (tParaBtn) {
+          const pIdx = Number(tParaBtn.dataset.toggleParaAi);
+          const next = !app.t3RevealPara[pIdx];
+          app.t3RevealPara[pIdx] = next;
+          const card = document.querySelector(`[data-para-card="${pIdx}"]`);
+          if (card) {
+            card.querySelector(`[data-para-ai-role="${pIdx}"]`)?.classList.toggle('hidden', !next);
+            card.querySelector(`[data-para-blind-lbl="${pIdx}"]`)?.classList.toggle('hidden', next);
+            card.querySelector(`[data-para-ai-body="${pIdx}"]`)?.classList.toggle('hidden', !next);
+            const btns = card.querySelectorAll(`[data-toggle-para-ai="${pIdx}"]`);
+            btns.forEach((b, bi) => {
+              if (bi === 0) {
+                b.textContent = next ? '🙈 역할 가리기' : '🔍 문단 역할·요약';
+                b.className = 'px-2 py-0.5 rounded-lg border text-[11px] font-extrabold transition ' +
+                  (next ? 'bg-slate-800 text-white border-slate-800' : 'bg-brand-50 text-brand-800 border-brand-300 hover:bg-brand-100');
+              } else {
+                b.textContent = next ? '🙈 AI 문단 결과 가리기' : '🔍 AI 문단 결과 보기';
+                b.className = 'px-2.5 py-1 rounded-lg border text-[11px] font-extrabold transition ' +
+                  (next ? 'bg-slate-800 text-white border-slate-800' : 'bg-brand-700 text-white border-brand-700 hover:bg-brand-800');
+              }
+            });
+          }
+          return;
+        }
+        const tAllBtn = t.closest('#t3ToggleAllAiBtn');
+        if (tAllBtn) {
+          const mode = tAllBtn.dataset.t3Allmode;
+          if (mode === 'dims') {
+            document.querySelector('[data-toggle-dims]')?.click();
+            return;
+          }
+          // Toggle all sentences & paragraphs on flows view without losing scroll position!
+          const sentCards = Array.from(document.querySelectorAll('[data-sent-card]'));
+          const paraCards = Array.from(document.querySelectorAll('[data-para-card]'));
+          const allCurrentlyOn = sentCards.every(el => !!app.t3RevealSent[el.dataset.sentCard]) &&
+                                 paraCards.every(el => !!app.t3RevealPara[Number(el.dataset.paraCard)]);
+          const targetOn = !allCurrentlyOn;
+          sentCards.forEach(el => {
+            const skey = el.dataset.sentCard;
+            app.t3RevealSent[skey] = targetOn;
+            const body = el.querySelector(`[data-sent-ai-body="${skey}"]`);
+            const badges = el.querySelector(`[data-sent-ai-badges="${skey}"]`);
+            const btn = el.querySelector(`[data-toggle-sent-ai="${skey}"]`);
+            if (body) body.classList.toggle('hidden', !targetOn);
+            if (badges) {
+              badges.classList.toggle('hidden', !targetOn);
+              badges.classList.toggle('inline-flex', targetOn);
+            }
+            if (btn) {
+              btn.textContent = targetOn ? '🙈 AI 가리기' : '🔍 AI 분석 보기';
+              btn.className = 'px-2 py-0.5 rounded-md border text-[10.5px] font-extrabold transition ' +
+                (targetOn ? 'bg-slate-800 text-white border-slate-800' : 'bg-brand-50 text-brand-800 border-brand-300 hover:bg-brand-100');
+            }
+          });
+          paraCards.forEach(el => {
+            const pIdx = Number(el.dataset.paraCard);
+            app.t3RevealPara[pIdx] = targetOn;
+            el.querySelector(`[data-para-ai-role="${pIdx}"]`)?.classList.toggle('hidden', !targetOn);
+            el.querySelector(`[data-para-blind-lbl="${pIdx}"]`)?.classList.toggle('hidden', targetOn);
+            el.querySelector(`[data-para-ai-body="${pIdx}"]`)?.classList.toggle('hidden', !targetOn);
+            el.querySelectorAll(`[data-toggle-para-ai="${pIdx}"]`).forEach((b, bi) => {
+              if (bi === 0) {
+                b.textContent = targetOn ? '🙈 역할 가리기' : '🔍 문단 역할·요약';
+                b.className = 'px-2 py-0.5 rounded-lg border text-[11px] font-extrabold transition ' +
+                  (targetOn ? 'bg-slate-800 text-white border-slate-800' : 'bg-brand-50 text-brand-800 border-brand-300 hover:bg-brand-100');
+              } else {
+                b.textContent = targetOn ? '🙈 AI 문단 결과 가리기' : '🔍 AI 문단 결과 보기';
+                b.className = 'px-2.5 py-1 rounded-lg border text-[11px] font-extrabold transition ' +
+                  (targetOn ? 'bg-slate-800 text-white border-slate-800' : 'bg-brand-700 text-white border-brand-700 hover:bg-brand-800');
+              }
+            });
+          });
+          tAllBtn.textContent = targetOn ? '🙈 AI 전체 가리기' : '👁️ AI 전체 보기';
+          tAllBtn.className = 'px-2.5 py-0.5 rounded-lg border text-[11px] font-extrabold transition ' +
+            (targetOn ? 'bg-slate-800 text-white border-slate-800 hover:bg-slate-900' : 'bg-brand-700 text-white border-brand-700 hover:bg-brand-800');
+          return;
+        }
+
         // Tab 3 Freehand Pencil Pad Toolbar (Color, Width, Eraser)
         const pcb = t.closest('.pad-color-btn');
         if (pcb) {
@@ -6982,8 +7289,8 @@ ${mySentNotes || '  (미작성)'}
           showToast(app.padEraser ? '🧹 지우개 ON — 지울 획을 펜슬로 문지르세요' : '✏️ 펜슬 필기 모드로 전환했습니다');
           return;
         }
-        // Per-Pad Controls: Undo, Clear, Expand Height (preserves existing handwriting scale!), Toggle Optional Keyboard
-        const padBtn = t.closest('[data-pad-undo], [data-pad-clear], [data-pad-expand], [data-pad-toggletxt]');
+        // Per-Pad Controls: Undo, Clear, Expand Height (preserves existing handwriting scale & isotropic viewBox!)
+        const padBtn = t.closest('[data-pad-undo], [data-pad-clear], [data-pad-expand]');
         if (padBtn) {
           const wrap = padBtn.closest('.inline-pad-wrap');
           if (!wrap) return;
@@ -6996,8 +7303,12 @@ ${mySentNotes || '  (미작성)'}
           if (padBtn.hasAttribute('data-pad-undo')) {
             if (note.strokes.length) {
               note.strokes.pop();
+              const vh = getPadViewBoxHeight(padEl, note.height || 136);
               const svg = padEl.querySelector('svg.ink-pad-svg');
-              if (svg) svg.innerHTML = renderStrokesToSvgInner(note.strokes);
+              if (svg) {
+                svg.setAttribute('viewBox', `0 0 1000 ${vh}`);
+                svg.innerHTML = renderStrokesToSvgInner(note.strokes, vh);
+              }
               const hint = padEl.querySelector('.ink-pad-hint');
               if (hint) hint.classList.toggle('hidden', note.strokes.length > 0);
               scheduleSave({ quiet: true });
@@ -7014,31 +7325,25 @@ ${mySentNotes || '  (미작성)'}
             return;
           }
           if (padBtn.hasAttribute('data-pad-expand')) {
-            const oldH = Number(note.height) || padEl.clientHeight || 108;
-            const newH = oldH >= 200 ? 108 : 220;
+            const oldH = Number(note.height) || padEl.clientHeight || 136;
+            const newH = oldH >= 220 ? 136 : 260;
             const ratio = oldH / newH;
-            // Rescale y coordinates so existing handwriting NEVER stretches when enlarging!
             note.strokes.forEach(st => {
               if (Array.isArray(st.pts)) {
-                st.pts = st.pts.map(pt => [pt[0], +Math.max(0, Math.min(1, pt[1] * ratio)).toFixed(4), pt[2]]);
+                st.pts = st.pts.map(pt => [pt[0], +Math.max(0, Math.min(1, pt[1] * ratio)).toFixed(4)]);
               }
             });
             note.height = newH;
             padEl.style.height = newH + 'px';
-            padBtn.textContent = newH >= 200 ? '↕ 축소' : '↕ 넓히기';
+            padBtn.textContent = newH >= 220 ? '↕ 축소' : '↕ 넓히기';
+            const vh = getPadViewBoxHeight(padEl, newH);
+            padEl.dataset.vh = String(vh);
             const svg = padEl.querySelector('svg.ink-pad-svg');
-            if (svg) svg.innerHTML = renderStrokesToSvgInner(note.strokes);
+            if (svg) {
+              svg.setAttribute('viewBox', `0 0 1000 ${vh}`);
+              svg.innerHTML = renderStrokesToSvgInner(note.strokes, vh);
+            }
             scheduleSave({ quiet: true });
-            return;
-          }
-          if (padBtn.hasAttribute('data-pad-toggletxt')) {
-            const uid = `${scope}:${key}`;
-            app.padTextOpen[uid] = !app.padTextOpen[uid];
-            const isOpen = !!app.padTextOpen[uid];
-            padBtn.className = 'px-1.5 py-0.5 rounded-md border text-[10.5px] font-bold transition ' +
-              (isOpen ? 'bg-slate-800 text-white border-slate-800' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-100');
-            const txtEl = wrap.querySelector('textarea, .grid');
-            if (txtEl) txtEl.classList.toggle('hidden', !isOpen);
             return;
           }
         }
