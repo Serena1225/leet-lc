@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.3.2</title>
+  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.4</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -141,6 +141,21 @@
     .rt-mark-axis1 { background-color: #ffe4e6; border-bottom: 2px solid #e11d48; color: #881337; font-weight: 600; }
     .rt-mark-axis2 { background-color: #fef3c7; border-bottom: 2px solid #d97706; color: #78350f; font-weight: 600; }
     .rt-mark-axis3 { background-color: #dbeafe; border-bottom: 2px solid #2563eb; color: #1e3a8a; font-weight: 600; }
+
+    /* 5-Signal Auto Radar Marks (zero extra characters -> 100% highlight offset safe!) */
+    .sig-mark {
+      border-radius: 3px;
+      padding: 0 1px;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+      cursor: help;
+      transition: background-color 0.15s ease;
+    }
+    .sig-emph   { text-decoration: underline wavy #e11d48; text-underline-offset: 3px; text-decoration-thickness: 1.5px; background-color: rgba(255, 228, 230, 0.42); }
+    .sig-option { text-decoration: underline dashed #d97706; text-underline-offset: 3px; text-decoration-thickness: 1.8px; background-color: rgba(254, 243, 199, 0.46); }
+    .sig-proc   { text-decoration: underline solid #0d9488; text-underline-offset: 3px; text-decoration-thickness: 1.8px; background-color: rgba(204, 251, 241, 0.42); }
+    .sig-binary { text-decoration: underline dotted #7c3aed; text-underline-offset: 3px; text-decoration-thickness: 2px; background-color: rgba(237, 233, 254, 0.45); }
+    .sig-starred { box-shadow: inset 0 -2px 0 #be123c; font-weight: 700; }
 
     /* Blind Passage Mode (for Paragraph Reconstruction Training) */
     .blind-passage #passageParagraphs {
@@ -292,7 +307,7 @@
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      #authGate, #appShell, #examModal, #settingsModal, #pasteJsonModal, #pdfExportModal, #toastContainer {
+      #authGate, #appShell, #examModal, #settingsModal, #pasteJsonModal, #pdfExportModal, #signalModal, #toastContainer {
         display: none !important;
       }
       #printReportRoot {
@@ -319,7 +334,7 @@
           <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg tracking-tight">RT</div>
           <div>
             <h1 class="text-lg font-extrabold tracking-tight">LEET RT독해 AI 코칭 스튜디오</h1>
-            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.3.2</p>
+            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.4</p>
           </div>
         </div>
       </div>
@@ -363,7 +378,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-extrabold text-sm text-slate-900 tracking-tight">LEET RT독해</span>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.3.2</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.4</span>
             <button id="saveIndicator" type="button" title="클릭하여 클라우드 동기화 또는 연결 설정" style="contain: layout style;" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-2 py-0.5 rounded-full inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition">💾 자동저장됨</button>
           </div>
           <p id="headerPassageTitle" class="text-xs text-slate-500 truncate max-w-[200px] sm:max-w-md">2024학년도 [16~18] 시적 진실</p>
@@ -387,6 +402,10 @@
 
         <button id="openExamModalBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-xs font-bold transition">
           📚 기출 20개년
+        </button>
+        <button id="openSignalModalBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition inline-flex items-center gap-1" title="리트 5대 시그널 체크표 & 취약 지표 관리">
+          <span>📡 시그널표</span>
+          <span id="signalHitHeaderBadge" class="hidden px-1.5 py-0.2 rounded-full bg-amber-600 text-white text-[10px]">0</span>
         </button>
         <button id="openPdfModalHeaderBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
           📄 PDF 저장
@@ -422,6 +441,7 @@
 
             <div class="flex items-center gap-1.5 flex-wrap">
               <button id="ttsToggleBtn" type="button" class="px-2.5 py-1 rounded-lg border border-brand-200 bg-brand-50 hover:bg-brand-100 text-xs font-bold text-brand-800 transition" title="전체 지문을 음성으로 처음부터 끝까지 연속 재생">🔊 지문 듣기</button>
+              <button id="signalRadarToggleBtn" type="button" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-900 transition" title="지문 속 리트 5대 출제 시그널 자동 표시 (1회독 때는 OFF 추천)">📡 시그널 OFF</button>
               <button id="xrayBtn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition">👁️ X-Ray</button>
               <button id="replayBtn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition">▶ 리플레이</button>
               <div class="inline-flex items-center bg-slate-100 rounded-lg px-1 py-0.5 text-xs font-bold text-slate-700">
@@ -481,6 +501,15 @@
                 <button type="button" data-ttsrate="1.2" class="tts-rate-btn px-1.5 py-0.5 rounded text-slate-600">1.2x</button>
                 <button type="button" data-ttsrate="1.4" class="tts-rate-btn px-1.5 py-0.5 rounded text-slate-600">1.4x</button>
               </div>
+            </div>
+          </div>
+
+          <!-- Row 5: Auto 5-Signal Radar Filter Bar (Shown when Signal Radar ON) -->
+          <div id="signalRadarBar" class="hidden rounded-xl bg-amber-50/90 border border-amber-200 px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+            <div class="flex items-center gap-1 flex-wrap" id="signalRadarFilterBtns"></div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="signalRadarSummary" class="font-bold text-amber-950"></span>
+              <button type="button" id="openSignalModalFromBarBtn" class="px-2 py-0.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-[10.5px] font-extrabold">📋 체크표 열기</button>
             </div>
           </div>
         </div>
@@ -974,6 +1003,33 @@
     </div>
   </div>
 
+  <!-- Modal E: 5-Signal Master Checklist & Passage Detector -->
+  <div id="signalModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl max-h-[89vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0 bg-gradient-to-r from-slate-900 to-brand-900 text-white">
+        <div>
+          <h3 class="text-base font-extrabold tracking-tight">📡 리트 독해 5대 시그널 마스터 체크표</h3>
+          <p class="text-[11.5px] text-teal-100/90 mt-0.5">자주 놓치는 지표어는 <b>★ 취약 체크</b>해 모아 보고, 현재 지문에 뜬 시그널을 눌러 바로 위치로 이동하세요.</p>
+        </div>
+        <button data-closemodal="signalModal" type="button" class="w-8 h-8 rounded-full hover:bg-white/15 text-white font-bold shrink-0">✕</button>
+      </div>
+      <div class="px-5 py-3 border-b border-slate-200 bg-slate-50 space-y-2.5 shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="signalModalTabs" class="flex flex-wrap items-center gap-1"></div>
+          <div class="flex items-center gap-1.5">
+            <button id="signalModalOnlyHitBtn" type="button" class="px-2.5 py-1 rounded-lg border text-[11px] font-extrabold transition bg-white border-slate-300 text-slate-700 hover:bg-emerald-50">🔎 현재 지문 출현만</button>
+            <button id="signalModalToggleRadarBtn" type="button" class="px-2.5 py-1 rounded-lg border text-[11px] font-extrabold transition bg-amber-600 border-amber-600 text-white hover:bg-amber-700">📡 지문 레이더 켜기</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="signalSearchInput" type="text" placeholder="지표어 검색 (예: 다만, 비로소, 형식, 무관, 산물...)" class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-brand-600" />
+          <span id="signalModalStats" class="text-[11px] font-bold text-slate-500 shrink-0"></span>
+        </div>
+      </div>
+      <div id="signalModalBody" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 bg-slate-50/40"></div>
+    </div>
+  </div>
+
   <!-- Dedicated Print Root (Visible ONLY in @media print) -->
   <div id="printReportRoot"></div>
 
@@ -1058,6 +1114,203 @@
       SUBJECT_COND: { code: 'SUBJECT_COND', label: '주체·조건 왜곡', icon: '🎯', color: 'bg-rose-50 text-rose-800 border-rose-200', bar: 'bg-rose-500' },
       INFERENCE: { code: 'INFERENCE', label: '추론·적용', icon: '💡', color: 'bg-teal-50 text-teal-800 border-teal-200', bar: 'bg-teal-500' }
     };
+
+    /* =====================================================================
+       2-B. LEET 5-SIGNAL MASTER CATALOG (이항대립 · 거시5층위 · 프로세스 · 강조 · 선지화70선)
+       ===================================================================== */
+    const LEET_SIGNAL_CATS = {
+      emph:   { key: 'emph',   label: '출제자 강조', icon: '🎯', short: '강조', cls: 'sig-emph',   badge: 'bg-crimson-50 text-crimson-800 border-crimson-200', tip: '출제자가 "여기를 꼬아 낼 것"이라 던지는 강력 시그널 — 예외(다만·물론)·한정(~만·결코) 주의!' },
+      option: { key: 'option', label: '선지화 70선', icon: '🚨', short: '선지화', cls: 'sig-option', badge: 'bg-amber-50 text-amber-900 border-amber-200', tip: '고확률 선지 변환 지표어 — 부분 인정(~하면서도)·극단(항상/유일)·방향(강화/약화) 왜곡 주의!' },
+      proc:   { key: 'proc',   label: '프로세스(순서·인과)', icon: '⏱️', short: '프로세스', cls: 'sig-proc',   badge: 'bg-brand-50 text-brand-900 border-brand-200', tip: '순서·단계·인과·전제 지표어 — 선후 역전, 원인↔결과 뒤집기, 필요·충분조건 역전 단골 포인트!' },
+      binary: { key: 'binary', label: '이항대립 32쌍', icon: '⚖️', short: '이항대립', cls: 'sig-binary', badge: 'bg-purple-50 text-purple-900 border-purple-200', tip: '다차원 독해 핵심 대립 축 — A와 B의 속성을 슬쩍 교차시키는 오답 주의!' },
+      macro:  { key: 'macro',  label: '거시 5층위(정치·사회)', icon: '🏛️', short: '거시층위', cls: 'sig-binary', badge: 'bg-indigo-50 text-indigo-900 border-indigo-200', tip: '주체·성격·제도·관계·방향 5층위를 기계적으로 쪼개어 층위 혼동 오답 방어!' }
+    };
+
+    const LEET_SIGNAL_ITEMS = [
+      // 1. 출제자의 강조 표현 (POINT 14)
+      { id: 'em_01', cat: 'emph', label: '특히 / ~중에서도 특히', terms: ['중에서도 특히', '특히'], trap: '강조 대상 외의 일반 대상과 섞어 범위를 넓히는 함정 주의' },
+      { id: 'em_02', cat: 'emph', label: '무엇보다도 / 주목해야 할 점은', terms: ['무엇보다도', '주목해야 할 점', '주목해야할 점'], trap: '필자의 핵심 기준점·최우선 논거가 직후에 등장함' },
+      { id: 'em_03', cat: 'emph', label: '~의 경우에는 / ~의 때에는', terms: ['경우에는', '때에는', '경우에 한해'], trap: '특정 조건 한정! 선지에서 조건을 삭제해 무조건으로 왜곡하는 단골 함정' },
+      { id: 'em_04', cat: 'emph', label: "단어 강조 따옴표(' ' / ‘ ’)", terms: [], regex: /['‘][^'’\n]{1,18}['’]/g, trap: '지문이 일상어와 다른 특수 개념·반어·핵심 쟁점어로 재정의한 표지' },
+      { id: 'em_05', cat: 'emph', label: '오직 / 오로지 / ~만 / 단지', terms: ['오직', '오로지', '단지', '만으로', '만으로는'], trap: '배타적 한정어 — 선지에서 "~만"을 넣거나 빼서 참/거짓을 뒤집음' },
+      { id: 'em_06', cat: 'emph', label: '전부 / 모두 / 완전히 / 전혀', terms: ['전부', '모두', '완전히', '전혀'], trap: '전칭·전면 부정 극단어 — 일부 예외와 정면 충돌하는지 체크' },
+      { id: 'em_07', cat: 'emph', label: '반드시 / 결코 / 절대적으로', terms: ['반드시', '결코', '절대적으로', '절대적'], trap: '필연·절대 조건 — 개연/일부와 치환하면 즉시 오답' },
+      { id: 'em_08', cat: 'emph', label: '물론★ / 다만★ / 그런데', terms: ['물론', '다만', '그런데'], trap: '★초빈출! "물론 A지만 B"(B가 본론), "다만 C"(C가 핵심 예외·한계 조건)' },
+      { id: 'em_09', cat: 'emph', label: '비로소 / 이로써', terms: ['비로소', '이로써'], trap: '선행 조건이 충족된 뒤에야 발생하는 단계·인과 완료 표지' },
+      { id: 'em_10', cat: 'emph', label: '중요한 / 주요한 / 중대한 / 간과하지 말아야', terms: ['중요한', '주요한', '중대한', '간과하지 말아야', '간과해서는'], trap: '출제자가 핵심 근거 문장에 직접 붙이는 강조 표지' },
+      { id: 'em_11', cat: 'emph', label: '유일무이한 / 궁극적으로 / 본질적으로', terms: ['유일무이한', '유일무이', '궁극적으로', '본질적으로'], trap: '표면(형식) vs 본질(실질) 층위 및 유일성 조건 체크' },
+      { id: 'em_12', cat: 'emph', label: '매우 / 아주 (정도 강조)', terms: ['매우', '아주'], trap: '정도·강도 과장/축소 선지 대조 포인트' },
+
+      // 2. 선지화 빈출 지표어 70선 (POINT 30)
+      { id: 'op_01', cat: 'option', label: '지속적으로 강화/약화되었다', terms: ['지속적으로 강화', '지속적으로 약화', '강화되었', '약화되었', '강화한다', '약화한다'], trap: '방향(강화↔약화) 및 지속성(일시적↔지속적) 반전 함정' },
+      { id: 'op_02', cat: 'option', label: '유지하면서도 / 인정하면서도 / 계승하면서도', terms: ['유지하면서도', '인정하면서도', '계승하면서도', '면서도'], trap: '부분 인정 + 전환 구조! 앞부분만 떼어 전면 긍정/부정으로 왜곡하는 초빈출 함정' },
+      { id: 'op_03', cat: 'option', label: '~자체를 막을 수는 없지만 그래도', terms: ['막을 수는 없지만', '그렇다고 해서', '그럼에도'], trap: '극단화 방지·양보 전환 — 앞 문단 논지의 한계/예외 설정' },
+      { id: 'op_04', cat: 'option', label: '~와 상관없이 / ~와 무관하게 / 무관하다', terms: ['상관없이', '무관하게', '무관하다', '무관한'], trap: '독립성 vs 의존성 왜곡! 관련 있는 요소를 무관하다고 뒤집는 단골 오답' },
+      { id: 'op_05', cat: 'option', label: '변함없이 / 언제나 / 항상', terms: ['변함없이', '언제나', '항상'], trap: '시간·조건 불변 표지 — "특정 시기/일부"와 충돌 여부 확인' },
+      { id: 'op_06', cat: 'option', label: '~에 의존하지 않지만 / 예외적으로 / 동시에', terms: ['의존하지 않', '예외적으로', '동시에'], trap: '동시성·예외성 — 선후 관계나 전면 적용으로 바꾸는 함정 주의' },
+      { id: 'op_07', cat: 'option', label: '~외에도 / 마찬가지로 / 심지어 / ~조차도', terms: ['외에도', '마찬가지로', '심지어', '조차도', '역시'], trap: '병렬·공통점 표지 — "A만 해당한다"는 배타적 선지를 쳐내는 핵심 근거' },
+      { id: 'op_08', cat: 'option', label: '~하면 할수록 더 ~하다', terms: ['할수록', '수록'], trap: '비례/반비례 관계 — 증감 방향을 반대로 뒤집는 선지 주의' },
+      { id: 'op_09', cat: 'option', label: '~에서 기인하다 / 오히려 ~하다', terms: ['기인하', '오히려'], trap: '원인 귀속(기인)과 예상 반전(오히려) — 인과·방향 반전 함정' },
+      { id: 'op_10', cat: 'option', label: '독자적으로 / 자발적으로 / 능동적으로 / 스스로 / 주체적으로 / 자주적으로', terms: ['독자적으로', '자발적으로', '능동적으로', '능동적', '스스로', '주체적으로', '자주적으로', '독립적으로'], trap: '능동·자발 ↔ 수동·강제·타율로 주체의 성격 뒤집기 단골 포인트' },
+      { id: 'op_11', cat: 'option', label: 'A에서 B로 전환되다 / 전용되다', terms: ['전환되', '전용되'], trap: '출발점(A)과 도착점(B) 방향을 거꾸로 바꾸는 함정' },
+      { id: 'op_12', cat: 'option', label: '맹목적으로 / 과신하다 / 맹신하다', terms: ['맹목적으로', '과신하', '맹신하'], trap: '필자의 부정적 평가·비판 대상 태도 표지' },
+      { id: 'op_13', cat: 'option', label: '양립 불가능하다 / 병존할 수 없다', terms: ['양립 불가능', '양립불가능', '양립할 수 없', '병존할 수 없', '단절된'], trap: '공존 가능 vs 양립 불가능 — 양보/통합 서술과 대조 필수' },
+      { id: 'op_14', cat: 'option', label: '이미★ (시점 선행 표지)', terms: ['이미'], trap: '★핵심! 특정 사건 이전부터 존재/발생했음을 뜻함 — 선후 역전 함정 주의' },
+      { id: 'op_15', cat: 'option', label: '재배치 / 재구성 / 재검토 / 재평가 / 재조명', terms: ['재배치', '재구성', '재검토', '재평가', '재조명'], trap: '완전 폐기가 아니라 기존 요소의 "재-" 변환 — 폐기/단절로 과장하면 오답' },
+      { id: 'op_16', cat: 'option', label: '어느 정도까지는 / ~에 따라(기준) / 그 자체로서', terms: ['어느 정도까지는', '어느 정도', '에 따라', '그 자체로서', '그 자체로'], trap: '정도 한정 & 가변 기준점 — 절대적/고정적으로 바꾸면 오답' },
+      { id: 'op_17', cat: 'option', label: '환원시키다 / 제외하다 / 배제하다', terms: ['환원시키', '환원되', '제외하', '배제하', '배제되'], trap: '포함↔배제, 복합↔환원 대립 — 주체·방향 정확히 체크' },
+      { id: 'op_18', cat: 'option', label: '단선적이다 / 한계를 가지다 / 아무리 ~라 할지라도 / 단연코', terms: ['단선적', '한계를 가지', '한계가 있', '한계를 지니', '아무리', '단연코'], trap: '단선적↔복합적 대립 및 한계 지적(전면 부정과 구별!)' },
+      { id: 'op_19', cat: 'option', label: '유일한 / 불연속적으로 / 연속적으로', terms: ['유일한', '불연속적', '연속적'], trap: '유일성 극단화 & 연속↔불연속 차원 뒤집기 주의' },
+
+      // 3. 프로세스 민감도 (순서·단계·과정·인과 — POINT 15)
+      { id: 'pr_01', cat: 'proc', label: '산물 / 창출 / 산출 / 양산하다 / 파생되다', terms: ['산물', '창출', '산출', '양산하', '파생되'], trap: '결과물(B)과 원인/모태(A)를 뒤집는 인과·생성 역전 함정' },
+      { id: 'pr_02', cat: 'proc', label: '탄생 / 출현 / 나타남 / 발생 / ~의 출현으로 / ~가 도래하다', terms: ['탄생', '출현', '나타남', '발생', '도래하'], trap: '특정 현상의 발생 시점과 그로 인한 후속 변화의 선후 확인' },
+      { id: 'pr_03', cat: 'proc', label: '최우선 / 우선적 / 우선순위 / 선차성 / 우선시된다', terms: ['최우선', '우선적', '우선순위', '선차성', '우선시'], trap: 'A와 B의 우선순위를 거꾸로 바꾸거나 대등하다고 왜곡하는 함정' },
+      { id: 'pr_04', cat: 'proc', label: '~을 전제로 하다 / ~하기 위해서는 ~가 필요했다', terms: ['전제로 하', '전제하', '하기 위해서는', '필요했다', '필요하다'], trap: '필요조건(전제) ↔ 충분조건 뒤집기! LEET 추리·언어 공통 1순위 함정' },
+      { id: 'pr_05', cat: 'proc', label: '역행하다 / 퇴행하다 / 순차적으로 / 순서대로', terms: ['역행하', '퇴행하', '순차적으로', '순서대로'], trap: '진행 방향(순행↔역행) 및 단계 순서 뒤바꾸기 주의' },
+      { id: 'pr_06', cat: 'proc', label: '추동하다 / ~에서 비롯되다 / ~의 근원이다 / 유래하다', terms: ['추동하', '비롯되', '근원', '유래하'], trap: '원천(A) → 결과(B) 화살표 방향 고정 체크' },
+      { id: 'pr_07', cat: 'proc', label: '~을 초래하다 / ~로 인해 / ~으로 말미암아 / ~때문에', terms: ['초래하', '로 인해', '말미암아', '때문이다', '때문에'], trap: '직접 인과 표지 — 원인 문항 정답 근거이자 인과 역전 오답의 1순위 원천' },
+      { id: 'pr_08', cat: 'proc', label: 'A로부터 B를 도출하다 / ~을 규정하는 근거가 되다', terms: ['도출되', '도출하', '규정하는 근거'], trap: '근거(A) → 결론(B) 추론 방향 역전 주의' },
+      { id: 'pr_09', cat: 'proc', label: '사전적으로 / 사후적으로 / 선행하다 / 후행하다 / ~에 앞서다', terms: ['사전적으로', '사후적으로', '사전적', '사후적', '선행하', '후행하', '앞서'], trap: '사전↔사후, 선행↔후행 시간 역전 단골 포인트' },
+      { id: 'pr_10', cat: 'proc', label: 'A함으로써 얻은 B / A를 가능하게 한 것은 B / ~에 일조하다', terms: ['함으로써', '가능하게 한', '가능하게 하', '일조하', '하게 하는'], trap: '수단(A)→결과(B), 가능 조건(B)→결과(A) 방향 정밀 판별' },
+
+      // 4. 기출 빈출 구도 — 이항대립 32쌍 (POINT 12)
+      { id: 'bi_01', cat: 'binary', label: '형식 - 실질', terms: ['형식', '실질'], trap: '외형적 형식과 실질적 내용/본질의 괴리' },
+      { id: 'bi_02', cat: 'binary', label: '수단 - 목적', terms: ['수단', '목적'], trap: '수단이 목적으로 전도되거나 둘을 혼동하는 오답' },
+      { id: 'bi_03', cat: 'binary', label: '포함 - 배제', terms: ['포함', '배제'], trap: '포섭 범위와 배제 대상 교차 주의' },
+      { id: 'bi_04', cat: 'binary', label: '미시 - 거시', terms: ['미시', '거시'], trap: '개별/미시 층위와 구조/거시 층위 혼동' },
+      { id: 'bi_05', cat: 'binary', label: '문제 - 해결', terms: ['문제', '해결'], trap: '문제 원인과 해결책의 대응 여부' },
+      { id: 'bi_06', cat: 'binary', label: '주체 - 객체', terms: ['주체', '객체'], trap: '행위 주체와 대상(객체)의 역할 뒤집기' },
+      { id: 'bi_07', cat: 'binary', label: '보편 - 특수', terms: ['보편', '특수'], trap: '보편적 법칙/진실 vs 특수·개별적 사실 대비' },
+      { id: 'bi_08', cat: 'binary', label: '내면 - 외면', terms: ['내면', '외면'], trap: '내적 동기/심리 vs 외적 행위/현상 대비' },
+      { id: 'bi_09', cat: 'binary', label: '개인 - 집단', terms: ['개인', '집단'], trap: '개인 차원과 집단·공동체 차원 속성 교차' },
+      { id: 'bi_10', cat: 'binary', label: '일반 - 구체', terms: ['일반', '구체'], trap: '일반 원리와 구체적 사례/상황의 관계' },
+      { id: 'bi_11', cat: 'binary', label: '소극 - 적극', terms: ['소극', '적극'], trap: '소극적 허용/자유 vs 적극적 개입/실천' },
+      { id: 'bi_12', cat: 'binary', label: '능동 - 수동', terms: ['능동', '수동'], trap: '능동적 장치/주체 vs 수동적 수용/복제' },
+      { id: 'bi_13', cat: 'binary', label: '주관 - 객관', terms: ['주관', '객관'], trap: '주관적 판단 vs 객관적 기준/사실' },
+      { id: 'bi_14', cat: 'binary', label: '집중 - 확산', terms: ['집중', '확산'], trap: '권력·자원의 집중 vs 분산·확산' },
+      { id: 'bi_15', cat: 'binary', label: '다양 - 통일', terms: ['다양', '통일'], trap: '다양성/다원성 vs 통일성/획일성' },
+      { id: 'bi_16', cat: 'binary', label: '이성 - 감성', terms: ['이성', '감성'], trap: '합리적 이성 vs 감정·감응' },
+      { id: 'bi_17', cat: 'binary', label: '공익 - 사익', terms: ['공익', '사익'], trap: '공공 이익 vs 사적 이익 충돌' },
+      { id: 'bi_18', cat: 'binary', label: '유동적 - 고정적', terms: ['유동적', '고정적'], trap: '변화 가능성 vs 고정·불변성' },
+      { id: 'bi_19', cat: 'binary', label: '상향 - 하향', terms: ['상향', '하향'], trap: '아래→위(상향) vs 위→아래(하향) 방향성' },
+      { id: 'bi_20', cat: 'binary', label: '단선적 - 복합적', terms: ['단선적', '복합적'], trap: '단일 경로 vs 다층·복합 상호작용' },
+      { id: 'bi_21', cat: 'binary', label: '축소 - 확대', terms: ['축소', '확대', '확장'], trap: '권한·범위의 축소 vs 확대/확장 방향 반전' },
+      { id: 'bi_22', cat: 'binary', label: '생성 - 소멸', terms: ['생성', '소멸'], trap: '형성·등장 vs 약화·소멸' },
+      { id: 'bi_23', cat: 'binary', label: '물질 - 정신', terms: ['물질', '정신'], trap: '물리적/물질적 차원 vs 관념·정신적 차원' },
+      { id: 'bi_24', cat: 'binary', label: '연역 - 귀납', terms: ['연역', '귀납'], trap: '일반→개별(연역) vs 개별→일반(귀납) 추론 방식' },
+      { id: 'bi_25', cat: 'binary', label: '부분 - 전체', terms: ['부분', '전체', '일부'], trap: '일부(부분)를 전체로 과잉 일반화하는 상하개념 오류' },
+      { id: 'bi_26', cat: 'binary', label: '결합 - 분리', terms: ['결합', '분리', '단절'], trap: '연결·통합 vs 분리·단절 관계 왜곡' },
+      { id: 'bi_27', cat: 'binary', label: '전통 - 현대', terms: ['전통', '현대', '근대', '고전'], trap: '시대별(고전/전통/근대/현대) 입장 뒤바꾸기' },
+      { id: 'bi_28', cat: 'binary', label: '협의 - 광의', terms: ['협의', '광의'], trap: '좁은 의미(협의)와 넓은 의미(광의) 개념 치환' },
+      { id: 'bi_29', cat: 'binary', label: '직접 - 간접', terms: ['직접', '간접'], trap: '직접 경험/참여 vs 간접 매개' },
+      { id: 'bi_30', cat: 'binary', label: '원칙 - 예외', terms: ['원칙', '예외'], trap: '일반 원칙과 예외 조건 혼동' },
+      { id: 'bi_31', cat: 'binary', label: '이론 - 실제', terms: ['이론', '실제', '현실'], trap: '이론적 이상/당위 vs 실제 현실/사실 괴리' },
+      { id: 'bi_32', cat: 'binary', label: '연속 - 불연속', terms: ['연속', '불연속'], trap: '역사·개념의 연속성 vs 단절·불연속성' },
+
+      // 5. 다층적 거시 범주화 — 정치·사회 5층위 (POINT 31)
+      { id: 'mc_01', cat: 'macro', label: '1. 주체의 층위: 개인 vs 집단 vs 국가', terms: ['개인', '집단', '국가', '시민', '정부'], trap: '개인의 권리·행위와 국가/집단의 권한을 혼동해 치환하는 오답 주의' },
+      { id: 'mc_02', cat: 'macro', label: '2. 성격의 층위: 형식(외견) vs 실질(본질) · 보편 vs 특수 · 공익 vs 사익', terms: ['형식', '실질', '외견', '본질', '보편', '특수', '공익', '사익'], trap: '외견상(형식적) 변화와 실질적 본질 변화를 구분해 읽어야 함' },
+      { id: 'mc_03', cat: 'macro', label: '3. 제도의 층위: 직접(민주주의) vs 간접(민주주의)', terms: ['직접', '간접', '민주주의', '대의', '제도'], trap: '직접 참여 기제와 간접 대의 제도의 장단점 교차 오답 주의' },
+      { id: 'mc_04', cat: 'macro', label: '4. 관계의 층위: 원인 vs 결과 · 수단 vs 목적', terms: ['원인', '결과', '수단', '목적'], trap: '원인↔결과, 수단↔목적 화살표 방향을 기계적으로 분리' },
+      { id: 'mc_05', cat: 'macro', label: '5. 방향의 층위: (권력의) 집중 vs 확산 · (영토·권한의) 확대 vs 축소', terms: ['권력', '집중', '확산', '권한', '확대', '축소'], trap: '권력·권한의 증감 및 집중/분산 방향을 반대로 적는 함정' }
+    ];
+
+    function getStarredSignalIds() {
+      try {
+        const raw = localStorage.getItem(userLocalKey('starred_signals')) || localStorage.getItem('rt_starred_signals') || '[]';
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+    function saveStarredSignalIds(arr, skipCloud) {
+      const uniq = Array.from(new Set(arr || []));
+      try { localStorage.setItem(userLocalKey('starred_signals'), JSON.stringify(uniq)); } catch (e) {}
+      if (!skipCloud) scheduleCloudPushMeta();
+      return uniq;
+    }
+    function toggleStarredSignal(sigId) {
+      const cur = new Set(getStarredSignalIds());
+      if (cur.has(sigId)) cur.delete(sigId);
+      else cur.add(sigId);
+      saveStarredSignalIds(Array.from(cur));
+      if (app.signalRadarOn) renderParagraphs();
+      renderSignalModal();
+    }
+
+    // Fast non-overlapping scanner for any Korean text (passage paragraph or single sentence)
+    function scanTextForSignals(text, allowedCatsSet) {
+      if (!text) return [];
+      const catPriority = { emph: 4, option: 3, proc: 2, binary: 1 };
+      const rawMatches = [];
+
+      for (const item of LEET_SIGNAL_ITEMS) {
+        if (item.cat === 'macro') continue; // macro shares lexical space with binary/emph; scanned separately for modal
+        if (allowedCatsSet && !allowedCatsSet.has(item.cat)) continue;
+
+        if (item.regex) {
+          const rx = new RegExp(item.regex.source, item.regex.flags);
+          let m;
+          while ((m = rx.exec(text)) !== null) {
+            if (m[0].length >= 2) {
+              rawMatches.push({ start: m.index, end: m.index + m[0].length, text: m[0], item, prio: catPriority[item.cat] || 1 });
+            }
+          }
+        }
+        for (const term of (item.terms || [])) {
+          if (!term || term.length < 2) continue;
+          let pos = 0;
+          while ((pos = text.indexOf(term, pos)) !== -1) {
+            rawMatches.push({ start: pos, end: pos + term.length, text: term, item, prio: catPriority[item.cat] || 1 });
+            pos += term.length;
+          }
+        }
+      }
+
+      // Prefer longer match first, then higher category priority, then earlier start
+      rawMatches.sort((a, b) => (b.end - b.start) - (a.end - a.start) || (b.prio - a.prio) || (a.start - b.start));
+      const chosen = [];
+      for (const m of rawMatches) {
+        const overlaps = chosen.some(c => !(m.end <= c.start || m.start >= c.end));
+        if (!overlaps) chosen.push(m);
+      }
+      chosen.sort((a, b) => a.start - b.start);
+      return chosen;
+    }
+
+    function scanCurrentPassageSignals() {
+      const paras = app.passage?.paragraphs || [];
+      const byItem = {}; // sigId -> { count, paras: Set, samples: [] }
+      const byCat = { emph: 0, option: 0, proc: 0, binary: 0, macro: 0 };
+      let total = 0;
+
+      paras.forEach((pText, pIdx) => {
+        const ms = scanTextForSignals(pText, null);
+        ms.forEach(m => {
+          total += 1;
+          byCat[m.item.cat] = (byCat[m.item.cat] || 0) + 1;
+          if (!byItem[m.item.id]) byItem[m.item.id] = { count: 0, paras: new Set(), samples: [] };
+          byItem[m.item.id].count += 1;
+          byItem[m.item.id].paras.add(pIdx);
+          if (byItem[m.item.id].samples.length < 3 && !byItem[m.item.id].samples.includes(m.text)) {
+            byItem[m.item.id].samples.push(m.text);
+          }
+        });
+        // Also track macro 5-layer hits for the checklist modal
+        for (const item of LEET_SIGNAL_ITEMS) {
+          if (item.cat !== 'macro') continue;
+          const hits = (item.terms || []).filter(t => pText.includes(t));
+          if (hits.length) {
+            if (!byItem[item.id]) byItem[item.id] = { count: 0, paras: new Set(), samples: [] };
+            byItem[item.id].count += hits.length;
+            byItem[item.id].paras.add(pIdx);
+            hits.forEach(h => { if (byItem[item.id].samples.length < 4 && !byItem[item.id].samples.includes(h)) byItem[item.id].samples.push(h); });
+            byCat.macro += hits.length;
+          }
+        }
+      });
+      return { total, byCat, byItem };
+    }
 
     /* =====================================================================
        3. BUILT-IN DEMO PASSAGE (2024 [16~18] 시적 진실 — 입체·문장·역추적 완비)
@@ -1168,7 +1421,7 @@
       },
       sentenceFlows: [
         {
-          id: 'S1',
+          id: 'S1', pacing: 'HOLD', pacingReason: '1문단 핵심 기준점과 2개의 입체 축(차원 ①·②)이 동시에 깔리는 출발점 — 반드시 붙잡고 가야 함', trapAlert: '⚖️ [이항대립 교차] 문학(개연·보편·허구)과 역사(우연·일회·사실)의 속성을 맞바꾸는 오답 단골 출제',
           paraIdx: 0,
           text: '문학은 개연성을 가진 사건, 즉 세상의 이치에 따라 일어날 법한 일을 그리지만, 역사는 우연적이고 일회적으로 일어난 사실을 다룬다.',
           axisTag: '차원 ① + ② 동시 설정',
@@ -1188,7 +1441,7 @@
           }
         },
         {
-          id: 'S2',
+          id: 'S2', pacing: 'HOLD', pacingReason: '쟁점("시적 진실")이 선언되고 "고전적 관점"이라 명명해 뒤의 역접을 예고함', trapAlert: '🎯 [주체·관점] 고전적 관점의 주장을 통념과 반대로 뒤집는 선지 주의',
           paraIdx: 0,
           text: '따라서 문학이 역사보다 더 보편적인 진실을 이야기한다는 것은 문학의 허구성에 대한 비판에 맞서 시적 진실을 옹호하는 고전적 관점이다.',
           axisTag: '쟁점 도출 (진실의 기준)',
@@ -1207,7 +1460,7 @@
           }
         },
         {
-          id: 'S3',
+          id: 'S3', pacing: 'MARK', pacingReason: '"그럼에도" 역접으로 현실의 긴장(자격지심)을 여는 전환점 — 원인 문장이 바로 나오므로 위치 체크', trapAlert: '🚨 [선지화·전환] "그럼에도" 뒤의 심리(자격지심)와 그 원인을 묻는 문제(17번) 직결',
           paraIdx: 0,
           text: '그럼에도 작가들은 오랫동안 역사가들 앞에서 ㉠자격지심을 느끼곤 했었던 것 같다.',
           axisTag: '차원 ②로의 초점 집중',
@@ -1224,7 +1477,7 @@
           }
         },
         {
-          id: 'S4',
+          id: 'S4', pacing: 'HOLD', pacingReason: '글 전체가 깨부술 핵심 통념("사실 불일치 = 비진실")이자 ㉠의 직접 원인 — 최우선 붙잡기', trapAlert: '⏱️ [프로세스·인과] "~때문이다" 인과 표지! 원인 문항(17-②) 1순위 정답 근거',
           paraIdx: 0,
           text: '실제 일어난 사실과 들어맞지 않는 것은 진실일 수 없다는 통념이 여전했기 때문이다.',
           axisTag: '차원 ② ★핵심 초점 확정',
@@ -1241,7 +1494,7 @@
           }
         },
         {
-          id: 'S5',
+          id: 'S5', pacing: 'SKIM', pacingReason: '앞 문장 통념의 역사적 예시(초기 근대소설) — "실화라 위장했다"만 압축하고 빠르게 통과', trapAlert: '🚨 [선지화·예시] 사례의 목적("진실성 인정받기 위함")을 사실과 일치 확인(16-②)',
           paraIdx: 0,
           text: '유럽의 초기 근대소설 작가들이 자기들의 작품을 실화나 역사라고 주장하곤 했던 사실은 이 통념이 얼마나 뿌리 깊은지를 잘 보여 준다.',
           axisTag: '사례 확증 · 2문단 반박 예고',
@@ -1258,7 +1511,7 @@
           }
         },
         {
-          id: 'S6', key: '1_1', paraIdx: 1, sentIdx: 1,
+          id: 'S6', pacing: 'HOLD', pacingReason: '"그러나"로 1문단 통념을 정면 반박하며 2문단 논지를 여는 핵심 전환 문장', trapAlert: '🎯 [출제자 강조] "기준만으로" 한정 표현! 사실 일치 기준 자체의 전면 폐기가 아니라 "그것만으로 재단" 비판', key: '1_1', paraIdx: 1, sentIdx: 1,
           text: '그러나 사실과 일치한다는 기준만으로 문학의 진실을 재단하려는 태도는 문학이 고유하게 수행하는 인식적 역할을 놓치게 만든다.',
           axisTag: '2문단 반박 · 통념의 한계',
           litWords: [
@@ -1270,7 +1523,7 @@
           flowToNext: { marker: 'A가 아니라 B', relation: '구체화 · 메커니즘 설명', explanation: '문학이 놓치기 쉬운 "고유한 인식적 역할"이 무엇인지 다음 문장에서 현실 복제와 대비해 설명한다.' }
         },
         {
-          id: 'S7', key: '1_2', paraIdx: 1, sentIdx: 2,
+          id: 'S7', pacing: 'HOLD', pacingReason: '문학이 허구(차원 ②)를 통해 보편(차원 ①)을 드러내는 작동 메커니즘 핵심', trapAlert: '⚖️ [이항대립] "개별 복제(X) vs 구체적 허구로 보편 조건(O)" — A가 아니라 B 구조 확인', key: '1_2', paraIdx: 1, sentIdx: 2,
           text: '문학 작품은 현실의 개별 사건을 그대로 복제하는 것이 아니라, 구체적인 허구적 상황을 통해 인간과 세계의 보편적 조건을 드러낸다.',
           axisTag: '허구 → 보편 연결 메커니즘',
           litWords: [
@@ -1282,7 +1535,7 @@
           flowToNext: { marker: '이때', relation: '독자 차원의 효과 전개', explanation: '작품 구조(허구→보편)가 실제 독자의 인식 경험에서 어떻게 작동하는지 이어서 설명한다.' }
         },
         {
-          id: 'S8', key: '1_3', paraIdx: 1, sentIdx: 3,
+          id: 'S8', pacing: 'MARK', pacingReason: '앞 문장의 독자 차원 부연 — "직접 겪지 않아도 타당한 통찰" 위치만 찍고 흘리기', trapAlert: '⚖️ [이항대립·직접/간접] "직접 겪지 않은" 조건을 "직접 경험해야만"으로 비트는 오답 주의', key: '1_3', paraIdx: 1, sentIdx: 3,
           text: '이때 독자는 작중 인물이 처한 갈등과 선택을 따라가며, 현실에서 직접 겪지 않은 상황에서도 타당한 감응과 통찰을 얻게 된다.',
           axisTag: '독자 인식 작용',
           litWords: [
@@ -1293,7 +1546,7 @@
           flowToNext: { marker: '바로 이 지점에서', relation: '핵심 재정의 · 결론', explanation: '독자의 통찰 획득 지점을 짚으며 허구의 위상을 "거짓"에서 "진실 도달의 능동적 장치"로 재정의한다.' }
         },
         {
-          id: 'S9', key: '1_4', paraIdx: 1, sentIdx: 4,
+          id: 'S9', pacing: 'HOLD', pacingReason: '2문단 결론 — 허구를 "거짓"에서 "진실 도달의 능동적 장치"로 재정의', trapAlert: '⚖️ [이항대립·능동/수동] 허구의 성격을 수동적 복제나 거짓으로 치환하면 즉시 오답', key: '1_4', paraIdx: 1, sentIdx: 4,
           text: '바로 이 지점에서 허구는 거짓이 아니라 진실에 도달하기 위한 능동적 장치가 된다.',
           axisTag: '허구의 재정의 (2문단 결론)',
           litWords: [
@@ -1304,7 +1557,7 @@
           flowToNext: { marker: '그렇다고 해서 (3문단 도입)', relation: '극단화 방지 · 통합 확장', explanation: '허구의 가치를 옹호한 뒤, 시적 진실이 역사적 사실과 완전히 단절된 것은 아니라는 균형 잡힌 통합으로 넘어간다.' }
         },
         {
-          id: 'S10', key: '2_1', paraIdx: 2, sentIdx: 1,
+          id: 'S10', pacing: 'MARK', pacingReason: '"그렇다고 해서 ~은 아니다" 극단화 차단 표지 — 3문단 양보·통합 전개 예고', trapAlert: '🚨 [선지화·극단] "완전히 단절"을 부정했으므로, 선지에서 "완전 단절/무관"이 나오면 오답 경보!', key: '2_1', paraIdx: 2, sentIdx: 1,
           text: '그렇다고 해서 시적 진실이 역사적 사실과 완전히 단절된 세계에만 머무는 것은 아니다.',
           axisTag: '이분법 경계 · 상호 침투 예고',
           litWords: [
@@ -1315,7 +1568,7 @@
           flowToNext: { marker: '역사 서술 역시', relation: '쌍방향 근거 ① (역사 → 문학)', explanation: '먼저 역사 서술이 문학적 원리를 공유하는 측면을 제시한다.' }
         },
         {
-          id: 'S11', key: '2_2', paraIdx: 2, sentIdx: 2,
+          id: 'S11', pacing: 'HOLD', pacingReason: '역사 서술도 인과 맥락 구성(문학적 원리 일부 공유) — 16번 ④ 정면 근거', trapAlert: '🚨 [선지화·한정] "일부 공유" + "단순 나열을 넘어" → 선지에서 "나열만 할 뿐 무관"(16-④)으로 극단화 왜곡!', key: '2_2', paraIdx: 2, sentIdx: 2,
           text: '역사 서술 역시 단순한 사실의 나열을 넘어 사건들 사이의 인과적 맥락을 구성한다는 점에서 문학적 서사의 원리를 일부 공유한다.',
           axisTag: '역사의 문학적 요소 (16-④ 핵심 근거)',
           litWords: [
@@ -1327,7 +1580,7 @@
           flowToNext: { marker: '반대로', relation: '쌍방향 근거 ② (문학 → 현실)', explanation: '역사→문학 방향에 대응해, 반대로 문학→현실·경험 방향의 의존성을 제시한다.' }
         },
         {
-          id: 'S12', key: '2_3', paraIdx: 2, sentIdx: 3,
+          id: 'S12', pacing: 'MARK', pacingReason: '대칭 구조("반대로 문학 역시") — 문학의 경험적 개연성 제약 조건 위치 체크', trapAlert: '🎯 [출제자 강조] "완전히 배반할 경우" 조건부 — 조건을 빼거나 방향을 뒤집는 선지 주의', key: '2_3', paraIdx: 2, sentIdx: 3,
           text: '반대로 문학 역시 시대의 현실적 토대와 독자가 공유하는 경험적 개연성을 완전히 배반할 경우 설득력을 잃는다.',
           axisTag: '문학의 현실적 제약',
           litWords: [
@@ -1338,7 +1591,7 @@
           flowToNext: { marker: '결국', relation: '전체 결론 · 기준점 재확장', explanation: '1~3문단 전체를 종합하여 처음에 던졌던 기준점("진실의 기준")을 한 차원 높게 확장한다.' }
         },
         {
-          id: 'S13', key: '2_4', paraIdx: 2, sentIdx: 4,
+          id: 'S13', pacing: 'HOLD', pacingReason: '"결국" 글 전체 최종 결론 — 진실의 기준점을 사실/허구 이분법 너머로 최종 확장', trapAlert: '⚖️ [이항대립·통합] 사실 vs 허구 이분법을 "구분 부정"이 아니라 "기준 확장"으로 처리한 점 체크', key: '2_4', paraIdx: 2, sentIdx: 4,
           text: '결국 진실의 기준은 사실이냐 허구냐의 이분법을 넘어, 세계의 이치를 얼마나 정합적이고 깊이 있게 포착하는가의 문제로 확장된다.',
           axisTag: '최종 결론 · 기준점 확장',
           litWords: [
@@ -1547,7 +1800,7 @@
     async function loadMetaFromDB(key) {
       const scoped = await loadMetaRaw(scopedMetaKey(key));
       if (scoped !== null && scoped !== undefined) return scoped;
-      // Seamless 1-time fallback for legacy pre-v4.3.2 unscoped keys on this device
+      // Seamless 1-time fallback for legacy pre-v4.4 unscoped keys on this device
       return await loadMetaRaw(key);
     }
 
@@ -1683,7 +1936,7 @@
           const req = store.get(sk);
           req.onsuccess = () => {
             if (req.result) return resolve(req.result);
-            // Seamless fallback to legacy pre-v4.3.2 unscoped passage record on this device
+            // Seamless fallback to legacy pre-v4.4 unscoped passage record on this device
             const legReq = store.get(passageId);
             legReq.onsuccess = () => resolve(legReq.result || readLocalFallback());
             legReq.onerror = () => resolve(readLocalFallback());
@@ -1948,6 +2201,9 @@
         const cloudView = cloud.lastView;
         if (cloudView && (!localView || (cloudView.savedAt || 0) >= (localView.savedAt || 0))) {
           writeLastViewRaw(cloudView);
+          if (Array.isArray(cloudView.starredSignals)) {
+            saveStarredSignalIds(cloudView.starredSignals, true);
+          }
           if (cloud.lastPassage && Array.isArray(cloud.lastPassage.paragraphs)) {
             await saveMetaToDB('last_viewed_passage', cloud.lastPassage);
             try { localStorage.setItem(userLocalKey('last_passage_fallback'), JSON.stringify(cloud.lastPassage)); } catch (e) {}
@@ -2146,6 +2402,11 @@ function doPost(e) {
       hlMode: 'criteria',
       zoom: 100,
       xray: false,
+      signalRadarOn: false,
+      signalRadarCats: { emph: true, option: true, proc: true, binary: true },
+      signalModalCat: 'ALL',
+      signalModalOnlyHit: false,
+      signalSearchQuery: '',
       replaying: false,
       penOn: false,
       penColor: '#0f172a',
@@ -2262,6 +2523,8 @@ function doPost(e) {
         optFilterQ: app.optFilterQ,
         zoom: app.zoom,
         xray: app.xray,
+        signalRadarOn: app.signalRadarOn,
+        starredSignals: getStarredSignalIds(),
         stylusOnly: app.stylusOnly,
         hlMode: app.hlMode,
         leftScrollTop: $('leftScrollArea')?.scrollTop || 0,
@@ -2460,21 +2723,50 @@ function doPost(e) {
         pEl.dataset.pidx = String(pIdx);
 
         const pHls = hlList.filter(h => h.paraIdx === pIdx).sort((a, b) => a.start - b.start);
-        if (pHls.length === 0) {
+        const activeSigCats = app.signalRadarOn
+          ? new Set(Object.keys(app.signalRadarCats).filter(k => app.signalRadarCats[k]))
+          : null;
+        const pSigs = (app.signalRadarOn && activeSigCats && activeSigCats.size)
+          ? scanTextForSignals(paraText, activeSigCats)
+          : [];
+        const starredSet = app.signalRadarOn ? new Set(getStarredSignalIds()) : null;
+
+        if (pHls.length === 0 && pSigs.length === 0) {
           pEl.textContent = paraText;
         } else {
-          let cursor = 0;
-          let html = '';
+          // Exact character-boundary segmentation: guarantees pEl.textContent === paraText (0ms offset safety!)
+          const pts = new Set([0, paraText.length]);
           pHls.forEach(h => {
-            const s = Math.max(cursor, Math.min(h.start, paraText.length));
+            const s = Math.max(0, Math.min(h.start, paraText.length));
             const e = Math.max(s, Math.min(h.end, paraText.length));
-            if (s > cursor) html += escHtml(paraText.slice(cursor, s));
-            if (e > s) {
-              html += `<mark class="rt-mark rt-mark-${h.type}" data-hlid="${h.id}" title="클릭하면 형광펜 해제">${escHtml(paraText.slice(s, e))}</mark>`;
-            }
-            cursor = Math.max(cursor, e);
+            if (e > s) { pts.add(s); pts.add(e); }
           });
-          if (cursor < paraText.length) html += escHtml(paraText.slice(cursor));
+          pSigs.forEach(m => {
+            const s = Math.max(0, Math.min(m.start, paraText.length));
+            const e = Math.max(s, Math.min(m.end, paraText.length));
+            if (e > s) { pts.add(s); pts.add(e); }
+          });
+          const sortedPts = Array.from(pts).sort((a, b) => a - b);
+          let html = '';
+          for (let k = 0; k < sortedPts.length - 1; k++) {
+            const s = sortedPts[k];
+            const e = sortedPts[k + 1];
+            if (e <= s) continue;
+            const segText = escHtml(paraText.slice(s, e));
+            const hl = pHls.find(h => h.start <= s && h.end >= e);
+            const sig = pSigs.find(m => m.start <= s && m.end >= e);
+            let chunk = segText;
+            if (sig) {
+              const catMeta = LEET_SIGNAL_CATS[sig.item.cat] || LEET_SIGNAL_CATS.emph;
+              const isStar = starredSet && starredSet.has(sig.item.id);
+              const tip = `${catMeta.icon} [${catMeta.label}] ${sig.item.label} — ${sig.item.trap}`;
+              chunk = `<span class="sig-mark ${catMeta.cls}${isStar ? ' sig-starred' : ''}" data-sigid="${sig.item.id}" title="${escHtml(tip)}">${chunk}</span>`;
+            }
+            if (hl) {
+              chunk = `<mark class="rt-mark rt-mark-${hl.type}" data-hlid="${hl.id}" title="클릭하면 형광펜 해제">${chunk}</mark>`;
+            }
+            html += chunk;
+          }
           pEl.innerHTML = html;
         }
 
@@ -2482,8 +2774,150 @@ function doPost(e) {
         container.appendChild(wrap);
       });
 
+      updateSignalRadarUI();
       // Sync vector ink canvas to paper height
       setTimeout(() => app.surfaces.digital?.syncSizeAndRedraw(), 40);
+    }
+
+    function updateSignalRadarUI() {
+      const scan = scanCurrentPassageSignals();
+      const hdrBadge = $('signalHitHeaderBadge');
+      if (hdrBadge) {
+        if (scan.total > 0) {
+          hdrBadge.textContent = String(scan.total);
+          hdrBadge.classList.remove('hidden');
+        } else {
+          hdrBadge.classList.add('hidden');
+        }
+      }
+
+      const toggleBtn = $('signalRadarToggleBtn');
+      if (toggleBtn) {
+        if (app.signalRadarOn) {
+          toggleBtn.textContent = `📡 시그널 ON (${scan.total})`;
+          toggleBtn.className = 'px-2.5 py-1 rounded-lg border border-amber-600 bg-amber-600 hover:bg-amber-700 text-xs font-extrabold text-white transition';
+        } else {
+          toggleBtn.textContent = '📡 시그널 OFF';
+          toggleBtn.className = 'px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-900 transition';
+        }
+      }
+
+      const bar = $('signalRadarBar');
+      if (!bar) return;
+      bar.classList.toggle('hidden', !app.signalRadarOn);
+      if (!app.signalRadarOn) return;
+
+      const catKeys = ['emph', 'option', 'proc', 'binary'];
+      const btnsEl = $('signalRadarFilterBtns');
+      if (btnsEl) {
+        btnsEl.innerHTML = catKeys.map(ck => {
+          const meta = LEET_SIGNAL_CATS[ck];
+          const on = !!app.signalRadarCats[ck];
+          const cnt = scan.byCat[ck] || 0;
+          const activeCls = on ? `${meta.badge} border font-extrabold` : 'bg-white/70 text-slate-400 border border-slate-200 line-through';
+          return `<button type="button" data-sigcat-toggle="${ck}" class="px-2 py-0.5 rounded-lg text-[10.5px] transition ${activeCls}">${meta.icon} ${meta.short} ${cnt}</button>`;
+        }).join('');
+      }
+      const sumEl = $('signalRadarSummary');
+      if (sumEl) {
+        const starCnt = getStarredSignalIds().length;
+        sumEl.textContent = `총 ${scan.total}건 감지${starCnt ? ` · ★취약 ${starCnt}` : ''}`;
+      }
+    }
+
+    function renderSignalModal() {
+      const tabsEl = $('signalModalTabs');
+      const bodyEl = $('signalModalBody');
+      const statsEl = $('signalModalStats');
+      const onlyHitBtn = $('signalModalOnlyHitBtn');
+      const radarBtn = $('signalModalToggleRadarBtn');
+      if (!tabsEl || !bodyEl) return;
+
+      const scan = scanCurrentPassageSignals();
+      const starred = new Set(getStarredSignalIds());
+      const q = (app.signalSearchQuery || '').trim().toLowerCase();
+
+      if (onlyHitBtn) {
+        onlyHitBtn.className = 'px-2.5 py-1 rounded-lg border text-[11px] font-extrabold transition ' +
+          (app.signalModalOnlyHit ? 'bg-emerald-700 border-emerald-700 text-white' : 'bg-white border-slate-300 text-slate-700 hover:bg-emerald-50');
+        onlyHitBtn.textContent = app.signalModalOnlyHit ? `✅ 현재 지문 출현만 (${Object.keys(scan.byItem).length})` : `🔎 현재 지문 출현만 (${Object.keys(scan.byItem).length})`;
+      }
+      if (radarBtn) {
+        radarBtn.textContent = app.signalRadarOn ? '📡 지문 레이더 ON (끄기)' : '📡 지문 레이더 켜기';
+        radarBtn.className = 'px-2.5 py-1 rounded-lg border text-[11px] font-extrabold transition ' +
+          (app.signalRadarOn ? 'bg-slate-900 border-slate-900 text-white' : 'bg-amber-600 border-amber-600 text-white hover:bg-amber-700');
+      }
+
+      const tabDefs = [
+        { key: 'ALL', label: `전체 (${LEET_SIGNAL_ITEMS.length})` },
+        { key: 'STARRED', label: `★ 내 취약 (${starred.size})` },
+        { key: 'emph', label: '🎯 강조' },
+        { key: 'option', label: '🚨 선지화 70선' },
+        { key: 'proc', label: '⏱️ 프로세스' },
+        { key: 'binary', label: '⚖️ 이항대립 32쌍' },
+        { key: 'macro', label: '🏛️ 거시 5층위' }
+      ];
+      tabsEl.innerHTML = tabDefs.map(td => {
+        const on = app.signalModalCat === td.key;
+        const cls = on ? 'bg-brand-700 text-white border-brand-700 font-extrabold' : 'bg-white text-slate-700 border-slate-200 hover:bg-brand-50 font-bold';
+        return `<button type="button" data-sigmodal-tab="${td.key}" class="px-2.5 py-1 rounded-lg border text-[11px] transition ${cls}">${td.label}</button>`;
+      }).join('');
+
+      const filtered = LEET_SIGNAL_ITEMS.filter(it => {
+        if (app.signalModalCat === 'STARRED' && !starred.has(it.id)) return false;
+        if (app.signalModalCat !== 'ALL' && app.signalModalCat !== 'STARRED' && it.cat !== app.signalModalCat) return false;
+        if (app.signalModalOnlyHit && !scan.byItem[it.id]) return false;
+        if (q) {
+          const hay = (it.label + ' ' + (it.terms || []).join(' ') + ' ' + it.trap).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (statsEl) statsEl.textContent = `${filtered.length}개 표시 · ★취약 ${starred.size}개`;
+
+      if (!filtered.length) {
+        bodyEl.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-xs text-slate-500">
+          ${app.signalModalCat === 'STARRED'
+            ? '아직 ★ 취약 시그널로 체크한 항목이 없습니다. 자주 놓치는 지표어 오른쪽의 ☆ 버튼을 눌러 모아 보세요!'
+            : '조건에 해당하는 시그널이 없습니다.'}
+        </div>`;
+        return;
+      }
+
+      // Group by category for clean scannability
+      const order = ['emph', 'option', 'proc', 'binary', 'macro'];
+      let out = '';
+      order.forEach(catKey => {
+        const group = filtered.filter(it => it.cat === catKey);
+        if (!group.length) return;
+        const meta = LEET_SIGNAL_CATS[catKey];
+        out += `<div class="space-y-2">
+          <div class="flex items-center justify-between gap-2 px-1">
+            <div class="text-xs font-extrabold text-slate-900">${meta.icon} ${meta.label} <span class="text-slate-400 font-bold">(${group.length})</span></div>
+            <div class="text-[10.5px] text-slate-500 hidden sm:block">${escHtml(meta.tip)}</div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${group.map(it => {
+              const hit = scan.byItem[it.id];
+              const isStar = starred.has(it.id);
+              const parasArr = hit ? Array.from(hit.paras).sort((a, b) => a - b) : [];
+              const hitBtn = hit
+                ? `<button type="button" data-sigjump-para="${parasArr[0]}" class="px-2 py-0.5 rounded-md bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 text-[10px] font-extrabold shrink-0">📍 현재 지문 ${parasArr.map(p => '¶' + (p + 1)).join(',')} (${hit.count})</button>`
+                : '';
+              return `<div class="rounded-xl border ${isStar ? 'border-crimson-300 bg-crimson-50/30' : 'border-slate-200 bg-white'} p-2.5 space-y-1.5 shadow-2xs">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="font-extrabold text-xs text-slate-900 leading-snug">${escHtml(it.label)}</div>
+                  <button type="button" data-sigstar="${it.id}" class="shrink-0 px-1.5 py-0.5 rounded-md border text-[11px] font-extrabold transition ${isStar ? 'bg-crimson-600 text-white border-crimson-600' : 'bg-slate-50 text-slate-400 border-slate-200 hover:text-amber-600'}" title="내가 자주 놓치는 취약 시그널로 표시">${isStar ? '★ 취약' : '☆ 체크'}</button>
+                </div>
+                <div class="text-[11px] text-slate-600 leading-relaxed">${escHtml(it.trap)}</div>
+                ${hitBtn ? `<div class="flex items-center justify-between gap-1.5 pt-0.5 flex-wrap">${hitBtn}<span class="text-[10px] text-emerald-700 truncate">${escHtml((hit.samples || []).join(', '))}</span></div>` : ''}
+              </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+      });
+      bodyEl.innerHTML = out;
     }
 
     const HL_COLORS = {
@@ -5725,9 +6159,34 @@ ${JSON.stringify(payload)}`;
               ? 'bg-crimson-50 text-crimson-700 border-crimson-300 hover:bg-crimson-100'
               : (sentShown ? 'bg-slate-800 text-white border-slate-800' : 'bg-brand-50 text-brand-800 border-brand-300 hover:bg-brand-100');
 
+            const sentSignals = scanTextForSignals(s.text, null);
+            const pacingCode = String(af?.pacing || '').toUpperCase();
+            const pacingMeta = pacingCode === 'HOLD'
+              ? { badge: '🎯 붙잡기 (핵심)', cls: 'bg-crimson-100 text-crimson-800 border-crimson-300' }
+              : pacingCode === 'MARK'
+              ? { badge: '📌 위치만 찍고 흘리기', cls: 'bg-amber-100 text-amber-900 border-amber-300' }
+              : pacingCode === 'SKIM'
+              ? { badge: '💨 압축 흘리기', cls: 'bg-slate-200 text-slate-700 border-slate-300' }
+              : null;
+
+            const sigStripHtml = sentSignals.length
+              ? `<div class="flex flex-wrap items-center gap-1 pt-0.5">
+                  <span class="text-[10px] font-extrabold text-slate-500">📡 감지 시그널:</span>
+                  ${sentSignals.map(m => {
+                    const cm = LEET_SIGNAL_CATS[m.item.cat] || LEET_SIGNAL_CATS.emph;
+                    return `<span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${cm.badge}" title="${escHtml(m.item.label + ' — ' + m.item.trap)}">${cm.icon} ${escHtml(m.text)}</span>`;
+                  }).join('')}
+                </div>`
+              : '';
+
             let aiBodyInner = '';
             if (af) {
               aiBodyInner = `
+                ${pacingMeta ? `<div class="flex flex-wrap items-center gap-1.5 p-2 rounded-lg border ${pacingMeta.cls} text-[11px]">
+                  <span class="font-extrabold shrink-0">${pacingMeta.badge}</span>
+                  ${af.pacingReason ? `<span class="text-slate-700 font-medium">${escHtml(af.pacingReason)}</span>` : ''}
+                </div>` : ''}
+                ${sigStripHtml}
                 ${chipsHtml ? `<div>
                   <div class="text-[10px] font-extrabold text-amber-800 mb-0.5">💡 불 켜진 핵심 단어 (누르면 이유 표시)</div>
                   <div class="flex flex-wrap">${chipsHtml}</div>
@@ -5737,6 +6196,7 @@ ${JSON.stringify(payload)}`;
                   <div><b class="text-teal-900">🧠 AI 실시간 사고:</b> ${escHtml(af.aiThought || '')}</div>
                   ${af.nextPrediction ? `<div class="pt-1 border-t border-teal-200/70 text-[11px] text-brand-900"><b>🔮 다음 문장 예측:</b> ${escHtml(af.nextPrediction)}</div>` : ''}
                   ${af.flowToNext?.explanation ? `<div class="pt-1 border-t border-teal-200/70 text-[11px] text-slate-700"><b>──▶ 다음 흐름${af.flowToNext.marker ? ` [${escHtml(af.flowToNext.marker)}]` : ''}:</b> ${escHtml(af.flowToNext.explanation)}</div>` : ''}
+                  ${af.trapAlert ? `<div class="pt-1.5 border-t border-rose-200/80 text-[11px] text-crimson-900 bg-crimson-50/80 -mx-1 px-2 py-1.5 rounded-md"><b>⚠️ 출제 함정 예고:</b> ${escHtml(af.trapAlert)}</div>` : ''}
                   <div class="pt-1 flex justify-end">
                     <button type="button" data-analyze-sent="${s.key}" class="text-[10px] font-bold text-slate-400 hover:text-brand-700">🔄 이 문장만 다시 분석</button>
                   </div>
@@ -5758,6 +6218,7 @@ ${JSON.stringify(payload)}`;
                     <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-[10.5px] font-extrabold">${escHtml(s.label)}</span>
                     ${af ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500" title="AI 사고 분석 완료"></span>' : ''}
                     <span data-sent-ai-badges="${s.key}" class="${sentShown ? 'inline-flex' : 'hidden'} items-center gap-1 flex-wrap">
+                      ${pacingMeta ? `<span class="px-1.5 py-0.5 rounded-md border text-[10px] font-extrabold ${pacingMeta.cls}">${pacingMeta.badge}</span>` : ''}
                       ${af?.axisTag ? `<span class="px-2 py-0.5 rounded-md bg-brand-50 text-brand-800 border border-brand-200 text-[10px] font-bold">${escHtml(af.axisTag)}</span>` : ''}
                       ${af?.flowToNext?.relation ? `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">▶ ${escHtml(af.flowToNext.relation)}</span>` : ''}
                     </span>
@@ -6224,8 +6685,11 @@ ${mySentNotes || '  (미작성)'}
     {
       "id": "S1", "key": "0_1", "paraIdx": 0, "sentIdx": 1, "text": "원문 문장 앞부분 또는 전체", "axisTag": "작동 축/역할",
       "litWords": [ { "word": "핵심 단어", "note": "불이 켜져야 할 이유" } ],
+      "pacing": "HOLD (기준점·핵심 대립·인과: 붙잡기) | MARK (조건·예외·한계: 위치만 찍고 흘리기) | SKIM (예시·부연·배경: 압축 흘리기)",
+      "pacingReason": "왜 붙잡거나 흘려 읽어야 하는지 1줄 이유",
       "aiThought": "이 문장을 읽는 순간의 실시간 메타 독해 사고 — 왜 이 문장이 여기 나왔고 기준점·축과 어떻게 연결되는가 (1~2문장)",
       "nextPrediction": "이 문장을 읽고 바로 예측되는 다음 전개 1줄",
+      "trapAlert": "이 문장의 5대 시그널(강조·선지화70선·프로세스·이항대립·거시층위)을 출제자가 선지로 비틀 때 예상되는 함정 1줄",
       "flowToNext": { "marker": "접속/지시 표지", "relation": "관계 유형", "explanation": "다음 문장으로 이어지는 논리 흐름" }
     }
   ],
@@ -6508,8 +6972,11 @@ ${paraBlock}
     {
       "id": "S_key", "key": "1_1", "paraIdx": 1, "sentIdx": 1, "text": "원문 문장", "axisTag": "작동 축/역할",
       "litWords": [ { "word": "핵심 단어", "note": "이유" } ],
+      "pacing": "HOLD | MARK | SKIM",
+      "pacingReason": "붙잡기/위치표지/압축흘리기 이유 1줄",
       "aiThought": "이 문장을 읽는 순간의 실시간 메타 독해 사고 (1~2문장)",
       "nextPrediction": "이 문장 직후 예측되는 다음 전개 1줄",
+      "trapAlert": "이 문장의 강조·선지화·인과·순서·대립 시그널 기반 예상 출제 함정 1줄",
       "flowToNext": { "marker": "연결 표지", "relation": "관계 유형", "explanation": "다음 문장으로의 흐름" }
     }
   ],
@@ -6778,8 +7245,11 @@ ${paraText}
     { "word": "문장 내 핵심 단어 1", "note": "이 단어에 불이 켜져야 하는 구체적 이유" },
     { "word": "문장 내 핵심 단어 2", "note": "이유" }
   ],
+  "pacing": "HOLD (기준점·핵심: 붙잡기) | MARK (예외·조건·한계: 위치만 찍고 흘리기) | SKIM (예시·부연: 압축 흘리기)",
+  "pacingReason": "강약 조절 이유 1줄",
   "aiThought": "이 문장을 읽는 순간의 최상위 실시간 독해 사고 — 왜 이 문장이 여기 나왔고 기준점·대립축과 어떻게 맞물리는가 (2~3문장)",
   "nextPrediction": "이 문장을 읽고 곧바로 예측되는 다음 전개 1문장",
+  "trapAlert": "이 문장 속 5대 리트 시그널(강조·선지화·프로세스·이항대립·거시층위)을 선지로 비틀 때 예상되는 구체적 함정 1문장",
   "flowToNext": {
     "marker": "다음 문장으로 이어지는 접속·지시 표지",
     "relation": "관계 유형 (예: 역접·전환, 인과·귀결, 구체화 등)",
@@ -7048,7 +7518,9 @@ ${paraText}
             <div style="font-weight:800;color:#0f172a;margin-bottom:4px;">[${escHtml(sf.id)}] ${escHtml(sf.axisTag || '')}</div>
             <div style="background:#f8fafc;padding:7px 9px;border-radius:6px;margin-bottom:5px;">${escHtml(sf.text)}</div>
             <div style="margin-bottom:4px;"><b style="color:#b45309;">💡 불 켜진 단어:</b> ${(sf.litWords || []).map(lw => `<b>${escHtml(lw.word)}</b>(${escHtml(lw.note)})`).join(' / ')}</div>
+            ${sf.pacing ? `<div style="margin-bottom:3px;font-size:10.5px;color:#be123c;font-weight:700;">⚡ 강약: ${sf.pacing === 'HOLD' ? '🎯 붙잡기' : sf.pacing === 'MARK' ? '📌 위치만 찍기' : '💨 압축 흘리기'}${sf.pacingReason ? ' — ' + escHtml(sf.pacingReason) : ''}</div>` : ''}
             <div style="color:#115e59;"><b>🧠 AI 사고:</b> ${escHtml(sf.aiThought || '')}</div>
+            ${sf.trapAlert ? `<div style="margin-top:3px;color:#9f1239;"><b>⚠️ 출제 함정 예고:</b> ${escHtml(sf.trapAlert)}</div>` : ''}
             ${sf.flowToNext ? `<div style="margin-top:4px;padding-top:4px;border-top:1px dashed #cbd5e1;color:#334155;"><b>──▶ 다음 흐름 [${escHtml(sf.flowToNext.relation || '')}]:</b> ${escHtml(sf.flowToNext.explanation || '')}</div>` : ''}
           </div>`).join('');
         }
@@ -7127,7 +7599,7 @@ ${paraText}
         }
         html += `</div>`;
       }
-      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.3.2 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
+      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.4 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
       return html;
     }
 
@@ -7364,6 +7836,34 @@ ${paraText}
         $('stylusOnlyBtn').classList.toggle('bg-slate-600', !app.stylusOnly);
         updatePenCanvasInteraction();
         showToast(app.stylusOnly ? '✏️ 애플펜슬 전용 ON (손가락은 스크롤)' : '👆 손가락 그리기·형광펜 허용됨');
+      });
+
+      // 5-Signal Auto Radar & Master Checklist Modal
+      const toggleSignalRadar = () => {
+        app.signalRadarOn = !app.signalRadarOn;
+        if (app.signalRadarOn && app.leftMode !== 'digital') switchLeftMode('digital');
+        renderParagraphs();
+        if (!$('signalModal')?.classList.contains('hidden')) renderSignalModal();
+        saveLastViewStateImmediate();
+        showToast(app.signalRadarOn ? '📡 리트 5대 시그널 레이더 ON — 밑줄 단어를 누르면 함정 팁이 뜹니다!' : '📡 시그널 레이더 OFF (실전 1회독 모드)');
+      };
+      $('signalRadarToggleBtn')?.addEventListener('click', toggleSignalRadar);
+      $('signalModalToggleRadarBtn')?.addEventListener('click', toggleSignalRadar);
+      $('openSignalModalBtn')?.addEventListener('click', () => {
+        renderSignalModal();
+        $('signalModal').classList.remove('hidden');
+      });
+      $('openSignalModalFromBarBtn')?.addEventListener('click', () => {
+        renderSignalModal();
+        $('signalModal').classList.remove('hidden');
+      });
+      $('signalModalOnlyHitBtn')?.addEventListener('click', () => {
+        app.signalModalOnlyHit = !app.signalModalOnlyHit;
+        renderSignalModal();
+      });
+      $('signalSearchInput')?.addEventListener('input', (e) => {
+        app.signalSearchQuery = e.target.value || '';
+        renderSignalModal();
       });
 
       // X-Ray, Replay, Zoom, Clear Highlights
@@ -8131,6 +8631,46 @@ ${paraText}
           showToast('💾 메모를 저장했습니다.');
           return;
         }
+        // 5-Signal Radar & Checklist Modal Delegated Clicks
+        const sigCatBtn = t.closest('[data-sigcat-toggle]');
+        if (sigCatBtn) {
+          const ck = sigCatBtn.dataset.sigcatToggle;
+          app.signalRadarCats[ck] = !app.signalRadarCats[ck];
+          renderParagraphs();
+          return;
+        }
+        const sigModalTab = t.closest('[data-sigmodal-tab]');
+        if (sigModalTab) {
+          app.signalModalCat = sigModalTab.dataset.sigmodalTab;
+          renderSignalModal();
+          return;
+        }
+        const sigStarBtn = t.closest('[data-sigstar]');
+        if (sigStarBtn) {
+          toggleStarredSignal(sigStarBtn.dataset.sigstar);
+          return;
+        }
+        const sigJumpBtn = t.closest('[data-sigjump-para]');
+        if (sigJumpBtn) {
+          const pIdx = Number(sigJumpBtn.dataset.sigjumpPara) || 0;
+          if (!app.signalRadarOn) {
+            app.signalRadarOn = true;
+            renderParagraphs();
+          }
+          $('signalModal')?.classList.add('hidden');
+          jumpToParagraph(pIdx);
+          return;
+        }
+        const sigMarkEl = t.closest('.sig-mark');
+        if (sigMarkEl && app.signalRadarOn && !t.closest('.rt-mark')) {
+          const item = LEET_SIGNAL_ITEMS.find(x => x.id === sigMarkEl.dataset.sigid);
+          if (item) {
+            const cm = LEET_SIGNAL_CATS[item.cat] || LEET_SIGNAL_CATS.emph;
+            showToast(`${cm.icon} [${cm.label}] ${item.label} → ${item.trap}`);
+          }
+          return;
+        }
+
         // Delete extracted highlight chip
         const delHl = t.closest('[data-delhl]');
         if (delHl) {
@@ -8422,6 +8962,12 @@ ${paraText}
           app.zoom = lastView.zoom;
           $('zoomLabel').textContent = app.zoom + '%';
           $('passageParagraphs').style.fontSize = (15.5 * app.zoom / 100) + 'px';
+        }
+        if (typeof lastView.signalRadarOn === 'boolean') {
+          app.signalRadarOn = lastView.signalRadarOn;
+        }
+        if (Array.isArray(lastView.starredSignals) && !getStarredSignalIds().length) {
+          saveStarredSignalIds(lastView.starredSignals, true);
         }
         if (typeof lastView.xray === 'boolean') {
           app.xray = lastView.xray;
