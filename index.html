@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v3.8.3</title>
+  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.0</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
   <script>
     tailwind.config = {
       theme: {
@@ -260,13 +261,13 @@
           <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg tracking-tight">RT</div>
           <div>
             <h1 class="text-lg font-extrabold tracking-tight">LEET RT독해 AI 코칭 스튜디오</h1>
-            <p class="text-xs text-teal-100/90 mt-0.5">회원 전용 학습 공간 · v3.8.3</p>
+            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.0</p>
           </div>
         </div>
       </div>
       <form id="loginForm" class="p-7 space-y-4">
         <div>
-          <label for="loginId" class="block text-xs font-bold text-slate-600 mb-1.5">회원 아이디</label>
+          <label for="loginId" class="block text-xs font-bold text-slate-600 mb-1.5">아이디</label>
           <input id="loginId" type="text" autocomplete="username" required placeholder="아이디를 입력하세요"
             class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600" />
         </div>
@@ -277,8 +278,8 @@
         </div>
         <div class="flex items-center justify-between pt-1">
           <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
-            <input id="loginRemember" type="checkbox" checked class="rounded border-slate-300 text-brand-700 focus:ring-brand-600" />
-            <span>이 기기에서 로그인 유지</span>
+            <input id="loginRemember" type="checkbox" class="rounded border-slate-300 text-brand-700 focus:ring-brand-600" />
+            <span>자동 로그인 유지 (해제 시 항상 로그인 화면 먼저 표시)</span>
           </label>
           <span id="loginCooldownText" class="text-xs font-semibold text-crimson-600 hidden"></span>
         </div>
@@ -304,8 +305,8 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-extrabold text-sm text-slate-900 tracking-tight">LEET RT독해</span>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v3.8.3</span>
-            <span id="saveIndicator" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full hidden sm:inline-flex items-center gap-1">💾 자동저장됨</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.0</span>
+            <button id="saveIndicator" type="button" title="클릭하여 클라우드 동기화 또는 연결 설정" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-2 py-0.5 rounded-full inline-flex items-center gap-1 transition">💾 자동저장됨</button>
           </div>
           <p id="headerPassageTitle" class="text-xs text-slate-500 truncate max-w-[200px] sm:max-w-md">2024학년도 [16~18] 시적 진실</p>
         </div>
@@ -336,10 +337,10 @@
           <span>⚙️ 설정</span>
           <span id="apiReadyDot" class="hidden w-2 h-2 rounded-full bg-emerald-500" title="Gemini API 키 저장됨"></span>
         </button>
-        <div class="hidden md:flex items-center gap-1.5 pl-1 border-l border-slate-200">
-          <span id="userBadge" class="text-xs font-bold text-slate-600">👤 회원</span>
-          <button id="logoutBtn" type="button" class="px-2 py-1 rounded-lg bg-crimson-50 hover:bg-crimson-100 text-crimson-700 text-[11px] font-bold transition">
-            🔒 로그아웃
+        <div class="flex items-center gap-1.5 pl-1 border-l border-slate-200">
+          <span id="userBadge" class="hidden md:inline text-xs font-bold text-slate-600">👤 lena1225</span>
+          <button id="logoutBtn" type="button" class="px-2 py-1 rounded-lg bg-crimson-50 hover:bg-crimson-100 text-crimson-700 text-[11px] font-bold transition" title="저장 후 로그아웃">
+            🔒 <span class="hidden sm:inline">로그아웃</span>
           </button>
         </div>
       </div>
@@ -464,7 +465,8 @@
             <div class="max-w-4xl w-full mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm flex-1 flex flex-col overflow-hidden">
               <div class="p-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
                 <div class="text-xs font-bold text-slate-700" id="pdfStatusText">PDF 시험지 뷰어 (로컬 PDF를 선택하거나 저장소 pdf/ 폴더에서 자동 로드)</div>
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <button id="convertCurrentPdfBtn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-bold shadow-xs transition">✨ 이 PDF 디지털 지문으로 변환</button>
                   <label for="localPdfInput" class="cursor-pointer px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold">📂 내 PDF 열기</label>
                   <input id="localPdfInput" type="file" accept="application/pdf" class="hidden" />
                 </div>
@@ -702,27 +704,37 @@
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <div>
           <h3 class="text-base font-extrabold text-slate-900">📚 20개년 LEET 언어이해 기출 선택</h3>
-          <p class="text-xs text-slate-500 mt-0.5">저장소의 <code class="bg-slate-100 px-1 rounded">data/연도.json</code>을 자동 로드하거나 내 JSON 파일을 직접 불러옵니다.</p>
+          <p class="text-xs text-slate-500 mt-0.5">저장소의 <code class="bg-slate-100 px-1 rounded">data/연도.json</code>을 불러오거나, <b>PDF 시험지를 선택하면 브라우저에서 즉시 디지털 지문으로 자동 변환</b>됩니다.</p>
         </div>
         <button data-closemodal="examModal" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold">✕</button>
       </div>
       <div class="p-5 overflow-y-auto space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 bg-brand-50 border border-brand-100 rounded-2xl p-3">
-          <div class="text-xs font-bold text-brand-900">✨ 기본 내장 데모: 2024 [16~18] 「시적 진실」 (입체·문장·역추적 완비)</div>
-          <div class="flex items-center gap-2">
-            <button id="loadDemoBtn" type="button" class="px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold">데모 지문 열기</button>
-            <label for="localJsonInput" class="cursor-pointer px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-brand-200 text-brand-800 text-xs font-bold">📂 내 JSON 파일 열기</label>
+          <div class="text-xs font-bold text-brand-900">✨ PDF 시험지(2019·2021 등)를 올리면 지문·문항·선지를 자동 분리해 이 기기에 영구 저장합니다.</div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <label for="pdfToDigitalInput" class="cursor-pointer px-3 py-1.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-extrabold shadow-xs transition">📑 PDF → 디지털 지문 변환</label>
+            <input id="pdfToDigitalInput" type="file" accept=".pdf,application/pdf" class="hidden" />
+            <label for="localJsonInput" class="cursor-pointer px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-brand-200 text-brand-800 text-xs font-bold">📂 내 JSON 열기</label>
             <input id="localJsonInput" type="file" accept=".json,application/json" class="hidden" />
+            <button id="loadDemoBtn" type="button" class="px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold">데모 열기</button>
           </div>
         </div>
 
+        <div id="pdfConvertProgress" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs font-bold text-amber-900"></div>
+
         <div>
-          <div class="text-xs font-bold text-slate-500 mb-2">학년도 선택 (클릭 시 data/연도.json 자동 로드)</div>
+          <div class="text-xs font-bold text-slate-500 mb-2">학년도 선택 (깃허브 data/연도.json 또는 이 기기에 PDF 변환 저장된 연도 자동 로드)</div>
           <div id="yearButtonsGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5"></div>
         </div>
 
         <div id="examPassageListWrap" class="space-y-2 pt-2 border-t border-slate-100">
-          <div id="examListHeader" class="text-xs font-extrabold text-slate-700">연도를 선택하면 지문 목록이 표시됩니다.</div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="examListHeader" class="text-xs font-extrabold text-slate-700">연도를 선택하거나 상단 [📑 PDF → 디지털 지문 변환]으로 시험지를 올려주세요.</div>
+            <div id="examListActions" class="hidden flex items-center gap-1.5">
+              <button id="downloadExamJsonBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold">⬇️ JSON 파일로 저장</button>
+              <button id="deleteLocalExamBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-crimson-50 hover:bg-crimson-100 text-crimson-700 text-[11px] font-bold">🗑️ 기기 저장 삭제</button>
+            </div>
+          </div>
           <div id="examPassageList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
       </div>
@@ -737,6 +749,29 @@
         <button data-closemodal="settingsModal" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold">✕</button>
       </div>
       <div class="p-5 overflow-y-auto space-y-5 text-xs">
+        <!-- Account Cloud Sync (Google Apps Script / Drive) -->
+        <div id="cloudSyncCard" class="rounded-2xl border-2 border-brand-200 bg-brand-50/40 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-sm font-extrabold text-brand-950">☁️ 계정 클라우드 동기화 (PC ↔ 아이패드 ↔ 폰 자동 연동)</h4>
+            <span id="cloudSyncStatus" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">미연결</span>
+          </div>
+          <p class="text-[11px] text-slate-600 leading-relaxed">
+            내 Google Apps Script 웹 앱 주소를 한 번 연결해 두면, 어느 기기에서 <b>lena1225</b>로 로그인하든 <b>마지막에 보던 화면·형광펜·필기·문장/문단 분석·AI 결과·변환한 PDF 기출</b>이 그대로 이어집니다.
+          </p>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Google Apps Script 웹 앱 URL</label>
+            <input id="cloudSyncUrlInput" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec"
+              class="w-full px-3 py-2 rounded-xl border border-brand-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-brand-600" />
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="saveCloudUrlBtn" type="button" class="px-3 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold">💾 저장 &amp; 동기화</button>
+            <button id="syncCloudNowBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold">☁️ 지금 동기화</button>
+            <button id="testCloudBtn" type="button" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold">🔌 연결 테스트</button>
+            <button id="copyGasCodeBtn" type="button" class="px-3 py-2 rounded-xl bg-white hover:bg-brand-100 border border-brand-300 text-brand-800 font-bold">📋 Apps Script 코드 복사</button>
+          </div>
+          <div id="cloudTestResult" class="hidden p-2.5 rounded-xl text-xs font-semibold"></div>
+        </div>
+
         <!-- Gemini API -->
         <div class="rounded-2xl border border-slate-200 p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
@@ -942,9 +977,12 @@
     /* =====================================================================
        2. MEMBER ACCOUNTS & CONSTANTS
        ===================================================================== */
+    // ▼ 발급받은 Google Apps Script 웹 앱 URL을 아래 따옴표 안에 한 번만 넣어두면
+    //   PC·아이패드·폰 어디서 열어도 lena1225 로그인 즉시 클라우드 자동 동기화됩니다!
+    const DEFAULT_CLOUD_SYNC_URL = '';
+
     const MEMBER_ACCOUNTS = [
-      { id: 'admin', name: '최지현 (관리자)', role: 'admin', hash: '11bb9a75a4bee3fd18d717800b7122cfbe9b127b3e4ed37aa55cf8360470cc93' },
-      { id: 'member1', name: '스터디 회원', role: 'member', hash: '0a07219e420885e82b1b580b2164a6705d204aae9c7887a5a4ba862f39f77bd1' }
+      { id: 'lena1225', name: '최지현 (lena1225)', role: 'admin', hash: 'f479deb3abc6b5be0daaf00561481ef0528edb1195ce4fd9b812c3f6d7cc59ca' }
     ];
 
     const EXAM_YEARS = [
@@ -1200,7 +1238,7 @@
       ],
       optionTransforms: [
         {
-          qNum: 16, optNum: 1, isAnswer: false,
+          qNum: 16, optNum: 1, isAnswer: false, truth: 'TRUE',
           optionText: '고전적 관점은 문학이 세상의 이치에 따른 보편적 진실을 다룬다고 본다.',
           paraIdx: 0,
           sourceQuote: '문학은 개연성을 가진 사건, 즉 세상의 이치에 따라 일어날 법한 일을 그리지만 ... 문학이 역사보다 더 보편적인 진실을 이야기한다는 것은 ... 고전적 관점이다.',
@@ -1209,7 +1247,7 @@
           trapTip: '어휘가 압축되어도 주어(고전적 관점)와 핵심 속성(세상의 이치·보편적 진실)의 대응이 유지되면 참입니다.'
         },
         {
-          qNum: 16, optNum: 4, isAnswer: true,
+          qNum: 16, optNum: 4, isAnswer: true, truth: 'FALSE',
           optionText: '역사 서술은 우연적 사실만을 나열할 뿐 사건 간의 인과적 맥락 구성과는 무관하다.',
           paraIdx: 2,
           sourceQuote: '역사 서술 역시 단순한 사실의 나열을 넘어 사건들 사이의 인과적 맥락을 구성한다는 점에서 문학적 서사의 원리를 일부 공유한다.',
@@ -1218,7 +1256,7 @@
           trapTip: '"~만", "무관하다" 같은 배타적·극단적 한정어가 붙으면 3문단의 양보/통합 서술과 충돌하는지 즉시 확인하세요.'
         },
         {
-          qNum: 17, optNum: 1, isAnswer: false,
+          qNum: 17, optNum: 1, isAnswer: false, truth: 'FALSE',
           optionText: '문학이 다루는 개연적 사건이 역사적 사실보다 더 우연적이라는 비판 때문이었다.',
           paraIdx: 0,
           sourceQuote: '문학은 개연성을 가진 사건 ... 역사는 우연적이고 일회적으로 일어난 사실을 다룬다.',
@@ -1227,7 +1265,7 @@
           trapTip: '대립 쌍(문학 vs 역사)이 나오면 A의 속성과 B의 속성을 슬쩍 맞바꾸는 함정이 가장 빈번합니다.'
         },
         {
-          qNum: 17, optNum: 2, isAnswer: true,
+          qNum: 17, optNum: 2, isAnswer: true, truth: 'TRUE',
           optionText: '실제로 일어난 사실에 부합하지 않으면 진실이 아니라는 통념이 강고했기 때문이다.',
           paraIdx: 0,
           sourceQuote: '실제 일어난 사실과 들어맞지 않는 것은 진실일 수 없다는 통념이 여전했기 때문이다.',
@@ -1236,7 +1274,7 @@
           trapTip: '인과 표지("~때문이다")가 있는 문장은 원인 문항의 1순위 정답 근거입니다.'
         },
         {
-          qNum: 18, optNum: 1, isAnswer: false,
+          qNum: 18, optNum: 1, isAnswer: false, truth: 'FALSE',
           optionText: '아리스토텔레스는 사실과 허구의 구분 자체를 부정함으로써 시적 진실을 옹호하였다.',
           paraIdx: 0,
           sourceQuote: '시인은 이미 일어난 일이 아니라 일어날 법한 일 ... 을 말하기 때문에 시가 역사보다 더 철학적이고 진지하다고 보았다.',
@@ -1245,7 +1283,7 @@
           trapTip: 'A와 B의 "우열·차이 논증"을 "A와 B의 구분 부정"으로 슬쩍 바꾸는 치환에 주의하세요.'
         },
         {
-          qNum: 18, optNum: 2, isAnswer: true,
+          qNum: 18, optNum: 2, isAnswer: true, truth: 'TRUE',
           optionText: '아리스토텔레스가 시를 더 철학적이라고 본 근거는 개별적 우연이 아닌 보편적 이치에 있다.',
           paraIdx: 0,
           sourceQuote: '개연성과 필연성의 법칙에 따라 일어날 수 있는 일을 말하기 때문에 (<보기>) + 세상의 이치에 따라 일어날 법한 일 → 더 보편적인 진실 (1문단)',
@@ -1254,7 +1292,7 @@
           trapTip: '<보기> 문항은 지문의 입체 축(차원 ①·②)과 <보기> 용어를 1:1 치환하면 정답이 바로 드러납니다.'
         },
         {
-          qNum: 18, optNum: 3, isAnswer: false,
+          qNum: 18, optNum: 3, isAnswer: false, truth: 'FALSE',
           optionText: '아리스토텔레스의 관점은 실제 일어난 사실과 들어맞아야 진실이라는 통념을 강화한다.',
           paraIdx: 0,
           sourceQuote: '문학의 허구성에 대한 비판에 맞서 시적 진실을 옹호하는 고전적 관점이다.',
@@ -1295,7 +1333,17 @@
       });
     }
 
-    function saveMetaToDB(key, value) {
+    function currentUid() {
+      return (app.user && app.user.id) ? app.user.id : 'lena1225';
+    }
+    function scopedMetaKey(key) {
+      return `u:${currentUid()}:${key}`;
+    }
+    function scopedPassageKey(passageId) {
+      return `u:${currentUid()}:${passageId}`;
+    }
+
+    function saveMetaRaw(key, value) {
       if (!idb) return Promise.resolve();
       return new Promise((resolve) => {
         try {
@@ -1307,7 +1355,7 @@
       });
     }
 
-    function loadMetaFromDB(key) {
+    function loadMetaRaw(key) {
       return new Promise((resolve) => {
         if (!idb) return resolve(null);
         try {
@@ -1316,6 +1364,29 @@
           req.onsuccess = () => resolve(req.result ? req.result.value : null);
           req.onerror = () => resolve(null);
         } catch (e) { resolve(null); }
+      });
+    }
+
+    function saveMetaToDB(key, value) {
+      return saveMetaRaw(scopedMetaKey(key), value);
+    }
+
+    async function loadMetaFromDB(key) {
+      const scoped = await loadMetaRaw(scopedMetaKey(key));
+      if (scoped !== null && scoped !== undefined) return scoped;
+      // Seamless 1-time fallback for legacy pre-v4.0 unscoped keys on this device
+      return await loadMetaRaw(key);
+    }
+
+    function getAllPassageRecordsFromDB() {
+      return new Promise((resolve) => {
+        if (!idb) return resolve([]);
+        try {
+          const tx = idb.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+          req.onerror = () => resolve([]);
+        } catch (e) { resolve([]); }
       });
     }
 
@@ -1351,9 +1422,9 @@
       updateApiBadgeUI();
     }
 
-    function persistApiConfig(key, model) {
+    function persistApiConfig(key, model, skipCloud) {
       const cleanKey = String(key || '').trim();
-      const cleanModel = String(model || app.apiModel || 'gemini-2.5-flash').trim();
+      const cleanModel = String(model || app.apiModel || 'auto').trim();
       app.apiKey = cleanKey;
       app.apiModel = cleanModel;
       try {
@@ -1363,6 +1434,7 @@
       saveMetaToDB('gemini_api_key', cleanKey);
       saveMetaToDB('gemini_model', cleanModel);
       updateApiBadgeUI();
+      if (!skipCloud) scheduleCloudPushMeta();
     }
 
     function updateApiBadgeUI() {
@@ -1381,12 +1453,17 @@
       }
     }
 
-    function saveStateToDB(passageId, data) {
-      const payload = Object.assign({ passageId, updatedAt: Date.now() }, data);
-      // Store only a tiny flag in localStorage (NEVER stall UI writing huge PNG/photos to localStorage!)
-      try { localStorage.setItem('rt_has_' + passageId, '1'); } catch (e) {}
+    function saveStateToDB(passageId, data, forcedUpdatedAt) {
+      const sk = scopedPassageKey(passageId);
+      const payload = Object.assign({}, data, {
+        passageId: sk,
+        rawPassageId: passageId,
+        uid: currentUid(),
+        updatedAt: forcedUpdatedAt || Date.now()
+      });
+      try { localStorage.setItem('rt_has_' + sk, '1'); } catch (e) {}
       if (!idb) {
-        try { localStorage.setItem('rt_state_' + passageId, JSON.stringify(payload)); } catch (e) {}
+        try { localStorage.setItem('rt_state_' + sk, JSON.stringify(payload)); } catch (e) {}
         return Promise.resolve();
       }
       return new Promise((resolve) => {
@@ -1400,29 +1477,416 @@
     }
 
     function loadStateFromDB(passageId) {
+      const sk = scopedPassageKey(passageId);
+      const readLocalFallback = () => {
+        try {
+          const raw = localStorage.getItem('rt_state_' + sk) || localStorage.getItem('rt_state_' + passageId);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+      };
       return new Promise((resolve) => {
-        const fallback = () => {
-          try {
-            const raw = localStorage.getItem('rt_state_' + passageId);
-            resolve(raw ? JSON.parse(raw) : null);
-          } catch (e) { resolve(null); }
-        };
-        if (!idb) return fallback();
+        if (!idb) return resolve(readLocalFallback());
         try {
           const tx = idb.transaction(STORE_NAME, 'readonly');
-          const req = tx.objectStore(STORE_NAME).get(passageId);
-          req.onsuccess = () => resolve(req.result || fallback());
-          req.onerror = () => fallback();
-        } catch (e) { fallback(); }
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.get(sk);
+          req.onsuccess = () => {
+            if (req.result) return resolve(req.result);
+            // Seamless fallback to legacy pre-v4.0 unscoped passage record on this device
+            const legReq = store.get(passageId);
+            legReq.onsuccess = () => resolve(legReq.result || readLocalFallback());
+            legReq.onerror = () => resolve(readLocalFallback());
+          };
+          req.onerror = () => resolve(readLocalFallback());
+        } catch (e) { resolve(readLocalFallback()); }
       });
+    }
+
+    /* =====================================================================
+       4-B. ACCOUNT CLOUD SYNC ENGINE (Google Apps Script / Drive)
+       ===================================================================== */
+    function getCloudSyncUrl() {
+      return (app.cloudSyncUrl || localStorage.getItem('rt_cloud_sync_url') || DEFAULT_CLOUD_SYNC_URL || '').trim();
+    }
+
+    function persistCloudSyncUrl(url) {
+      const clean = String(url || '').trim();
+      app.cloudSyncUrl = clean;
+      try { localStorage.setItem('rt_cloud_sync_url', clean); } catch (e) {}
+      saveMetaRaw('cloud_sync_url', clean);
+      updateCloudStatusUI(clean ? 'idle' : 'local');
+    }
+
+    async function loadPersistentCloudSyncUrl() {
+      let u = (DEFAULT_CLOUD_SYNC_URL || '').trim();
+      if (!u) u = (localStorage.getItem('rt_cloud_sync_url') || '').trim();
+      if (!u) {
+        const dbUrl = await loadMetaRaw('cloud_sync_url');
+        if (dbUrl) u = String(dbUrl).trim();
+      }
+      app.cloudSyncUrl = u;
+      if (u) {
+        try { localStorage.setItem('rt_cloud_sync_url', u); } catch (e) {}
+        saveMetaRaw('cloud_sync_url', u);
+      }
+      updateCloudStatusUI(u ? 'idle' : 'local');
+    }
+
+    function updateCloudStatusUI(mode, msg) {
+      const ind = $('saveIndicator');
+      const badge = $('cloudSyncStatus');
+      const hasUrl = !!getCloudSyncUrl();
+
+      if (badge) {
+        if (!hasUrl) {
+          badge.textContent = '미연결 (기기 저장 중)';
+          badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600';
+        } else if (mode === 'syncing') {
+          badge.textContent = '⏳ 동기화 중...';
+          badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        } else if (mode === 'error') {
+          badge.textContent = '⚠️ 연결 오류';
+          badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-crimson-100 text-crimson-700';
+        } else {
+          badge.textContent = '☁️ 클라우드 연결됨';
+          badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        }
+      }
+
+      if (!ind) return;
+      if (!hasUrl) {
+        ind.textContent = mode === 'saving' ? '⏳ 기기 저장 중...' : '💾 기기 저장 · ☁️ 클라우드 연결';
+        ind.className = 'text-[11px] font-semibold text-slate-700 bg-slate-100 hover:bg-brand-50 border border-slate-200 px-2 py-0.5 rounded-full inline-flex items-center gap-1 transition';
+      } else if (mode === 'syncing' || mode === 'saving') {
+        ind.textContent = msg || '⏳ 클라우드 동기화 중...';
+        ind.className = 'text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full inline-flex items-center gap-1 transition';
+      } else if (mode === 'error') {
+        ind.textContent = '⚠️ 클라우드 재시도';
+        ind.className = 'text-[11px] font-semibold text-crimson-700 bg-crimson-50 border border-crimson-200 px-2 py-0.5 rounded-full inline-flex items-center gap-1 transition';
+      } else {
+        ind.textContent = msg || '☁️ 클라우드 동기화됨';
+        ind.className = 'text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-full inline-flex items-center gap-1 transition';
+      }
+    }
+
+    function sanitizeStateForCloud(st) {
+      if (!st) return st;
+      const copy = Object.assign({}, st, { updatedAt: st.updatedAt || Date.now() });
+      try {
+        const str = JSON.stringify(copy);
+        if (str.length <= 4500000) return copy;
+      } catch (e) {}
+      // If oversized offline photos exceed 4.5MB, keep all text/strokes/AI/notes intact
+      const light = Object.assign({}, copy, { photos: [] });
+      return light;
+    }
+
+    async function cloudPost(payload, opts) {
+      const url = getCloudSyncUrl();
+      if (!url || !app.user) return null;
+      const body = Object.assign({ uid: app.user.id, hash: app.user.hash }, payload);
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body),
+        redirect: 'follow',
+        keepalive: !!(opts && opts.keepalive)
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (!data || data.ok === false) throw new Error(data?.error || '클라우드 응답 오류');
+      return data;
+    }
+
+    async function cloudGet(action) {
+      const url = getCloudSyncUrl();
+      if (!url || !app.user) return null;
+      const sep = url.includes('?') ? '&' : '?';
+      const fullUrl = `${url}${sep}action=${encodeURIComponent(action)}&uid=${encodeURIComponent(app.user.id)}&hash=${encodeURIComponent(app.user.hash)}&_=${Date.now()}`;
+      const res = await fetch(fullUrl, { method: 'GET', redirect: 'follow' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (!data || data.ok === false) throw new Error(data?.error || '클라우드 불러오기 실패');
+      return data;
+    }
+
+    async function collectLocalAccountBundle() {
+      const records = await getAllPassageRecordsFromDB();
+      const prefix = `u:${currentUid()}:`;
+      const passages = {};
+      for (const rec of records) {
+        let pid = rec.rawPassageId || rec.passageId;
+        if (String(rec.passageId || '').startsWith(prefix)) {
+          pid = String(rec.passageId).slice(prefix.length);
+        } else if (String(rec.passageId || '').startsWith('u:')) {
+          continue; // belongs to another account
+        }
+        const cleaned = sanitizeStateForCloud(rec);
+        if (!passages[pid] || (cleaned.updatedAt || 0) >= (passages[pid].updatedAt || 0)) {
+          passages[pid] = cleaned;
+        }
+      }
+      const customExams = {};
+      for (const yr of getLocalSavedExamYears()) {
+        const ex = await loadMetaFromDB('custom_exam_' + yr);
+        if (ex && Array.isArray(ex.passages)) customExams[yr] = ex;
+      }
+      const lastPassage = await loadMetaFromDB('last_viewed_passage');
+      return {
+        uid: currentUid(),
+        updatedAt: Date.now(),
+        lastView: readLastViewState(),
+        lastPassage: lastPassage || app.passage || null,
+        reviewQueue: getReviewQueue(),
+        apiConfig: app.apiKey ? { key: app.apiKey, model: app.apiModel || 'auto' } : null,
+        customExams,
+        passages
+      };
+    }
+
+    async function pullFromCloudAndMerge() {
+      const url = getCloudSyncUrl();
+      if (!url || !app.user) {
+        updateCloudStatusUI('local');
+        return false;
+      }
+      updateCloudStatusUI('syncing', '⏳ 클라우드 불러오는 중...');
+      try {
+        const res = await cloudGet('load');
+        const cloud = res?.data;
+        if (!cloud || typeof cloud !== 'object') {
+          updateCloudStatusUI('synced');
+          return false;
+        }
+
+        // 1) Merge passages (newer updatedAt wins)
+        const cloudPassages = cloud.passages || {};
+        const cloudPids = Object.keys(cloudPassages);
+        for (const pid of cloudPids) {
+          const cSt = cloudPassages[pid];
+          if (!cSt || typeof cSt !== 'object') continue;
+          const localSt = await loadStateFromDB(pid);
+          if (!localSt || (cSt.updatedAt || 0) >= (localSt.updatedAt || 0)) {
+            await saveStateToDB(pid, cSt, cSt.updatedAt || Date.now());
+          }
+        }
+
+        // 2) Merge custom PDF-converted exams
+        const cloudExams = cloud.customExams || {};
+        for (const yr of Object.keys(cloudExams)) {
+          const ex = cloudExams[yr];
+          if (ex && Array.isArray(ex.passages)) {
+            app.examCache[yr] = ex;
+            await saveMetaToDB('custom_exam_' + yr, ex);
+            markLocalSavedExamYear(yr, true);
+          }
+        }
+
+        // 3) Merge review queue
+        if (Array.isArray(cloud.reviewQueue) && cloud.reviewQueue.length) {
+          const localRq = getReviewQueue();
+          if (!localRq.length || (cloud.updatedAt || 0) >= ((readLastViewState()?.savedAt) || 0)) {
+            saveReviewQueue(cloud.reviewQueue, true);
+          }
+        }
+
+        // 4) Merge API key/model if cloud has one
+        if (cloud.apiConfig && cloud.apiConfig.key && !app.apiKey) {
+          persistApiConfig(cloud.apiConfig.key, cloud.apiConfig.model || 'auto', true);
+          if ($('apiKeyInput')) $('apiKeyInput').value = app.apiKey;
+          if ($('modelSelect')) $('modelSelect').value = app.apiModel;
+        }
+
+        // 5) Merge lastView & lastPassage (newer savedAt wins)
+        const localView = readLastViewState();
+        const cloudView = cloud.lastView;
+        if (cloudView && (!localView || (cloudView.savedAt || 0) >= (localView.savedAt || 0))) {
+          writeLastViewRaw(cloudView);
+          if (cloud.lastPassage && Array.isArray(cloud.lastPassage.paragraphs)) {
+            await saveMetaToDB('last_viewed_passage', cloud.lastPassage);
+            try { localStorage.setItem(userLocalKey('last_passage_fallback'), JSON.stringify(cloud.lastPassage)); } catch (e) {}
+          }
+        } else if (cloudPids.length === 0) {
+          // Brand-new cloud file: push local work up immediately!
+          const bundle = await collectLocalAccountBundle();
+          if (Object.keys(bundle.passages).length || bundle.lastView) {
+            await cloudPost({ action: 'save_full', bundle });
+          }
+        }
+
+        renderYearButtons();
+        updateCloudStatusUI('synced');
+        return true;
+      } catch (err) {
+        updateCloudStatusUI('error');
+        showToast('클라우드 동기화 오류(로컬 데이터로 계속 진행): ' + err.message, 'warn');
+        return false;
+      }
+    }
+
+    let cloudPushTimer = null;
+    let cloudMetaTimer = null;
+    function scheduleCloudPushPassage() {
+      if (!getCloudSyncUrl() || !app.user || !app.passage || !app.state) return;
+      clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(async () => {
+        try {
+          updateCloudStatusUI('syncing');
+          await cloudPost({
+            action: 'save_passage',
+            passageId: app.passage.id,
+            state: sanitizeStateForCloud(app.state),
+            lastView: readLastViewState(),
+            lastPassage: app.passage,
+            reviewQueue: getReviewQueue(),
+            apiConfig: app.apiKey ? { key: app.apiKey, model: app.apiModel || 'auto' } : null
+          });
+          updateCloudStatusUI('synced');
+        } catch (err) {
+          updateCloudStatusUI('error');
+        }
+      }, 2000);
+    }
+
+    function scheduleCloudPushMeta() {
+      if (!getCloudSyncUrl() || !app.user || app.restoringView) return;
+      clearTimeout(cloudMetaTimer);
+      cloudMetaTimer = setTimeout(async () => {
+        try {
+          await cloudPost({
+            action: 'save_meta',
+            lastView: readLastViewState(),
+            lastPassage: app.passage || null,
+            reviewQueue: getReviewQueue(),
+            apiConfig: app.apiKey ? { key: app.apiKey, model: app.apiModel || 'auto' } : null
+          });
+          updateCloudStatusUI('synced');
+        } catch (err) {
+          updateCloudStatusUI('error');
+        }
+      }, 2800);
+    }
+
+    async function flushCloudSyncNow(useKeepalive) {
+      clearTimeout(cloudPushTimer);
+      clearTimeout(cloudMetaTimer);
+      if (!getCloudSyncUrl() || !app.user || !app.passage || !app.state) return;
+      try {
+        updateCloudStatusUI('syncing');
+        await cloudPost({
+          action: 'save_passage',
+          passageId: app.passage.id,
+          state: sanitizeStateForCloud(app.state),
+          lastView: readLastViewState(),
+          lastPassage: app.passage,
+          reviewQueue: getReviewQueue(),
+          apiConfig: app.apiKey ? { key: app.apiKey, model: app.apiModel || 'auto' } : null
+        }, { keepalive: !!useKeepalive });
+        updateCloudStatusUI('synced');
+      } catch (err) {
+        updateCloudStatusUI('error');
+      }
+    }
+
+    function getAppsScriptTemplate() {
+      return `/**
+ * LEET RT독해 AI 코칭 스튜디오 — 계정 클라우드 동기화 서버 (Google Apps Script)
+ * 계정: lena1225 전용 (내 Google Drive에 비공개 JSON 파일로 자동 저장)
+ */
+const ALLOWED_UID = 'lena1225';
+const ALLOWED_HASH = 'f479deb3abc6b5be0daaf00561481ef0528edb1195ce4fd9b812c3f6d7cc9ca';
+const FILE_PREFIX = 'LEET_RT_CLOUD_';
+
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+function isAuthorized(uid, hash) {
+  return String(uid || '') === ALLOWED_UID && String(hash || '') === ALLOWED_HASH;
+}
+function getOrCreateDataFile(uid) {
+  const name = FILE_PREFIX + uid + '.json';
+  const files = DriveApp.getFilesByName(name);
+  if (files.hasNext()) return files.next();
+  const empty = { uid: uid, version: 1, updatedAt: 0, lastView: null, lastPassage: null, reviewQueue: [], apiConfig: null, customExams: {}, passages: {} };
+  return DriveApp.createFile(name, JSON.stringify(empty), MimeType.PLAIN_TEXT);
+}
+function readBundle(uid) {
+  const file = getOrCreateDataFile(uid);
+  let data = null;
+  try { data = JSON.parse(file.getBlob().getDataAsString('UTF-8')); } catch (e) {}
+  if (!data || typeof data !== 'object') data = { uid: uid, version: 1, updatedAt: 0, lastView: null, lastPassage: null, reviewQueue: [], apiConfig: null, customExams: {}, passages: {} };
+  if (!data.passages) data.passages = {};
+  if (!data.customExams) data.customExams = {};
+  if (!Array.isArray(data.reviewQueue)) data.reviewQueue = [];
+  return { file: file, data: data };
+}
+function doGet(e) {
+  try {
+    const p = (e && e.parameter) || {};
+    if (!isAuthorized(p.uid, p.hash)) return jsonOut({ ok: false, error: 'UNAUTHORIZED' });
+    if (p.action === 'ping') return jsonOut({ ok: true, uid: p.uid, ts: Date.now() });
+    return jsonOut({ ok: true, data: readBundle(p.uid).data });
+  } catch (err) { return jsonOut({ ok: false, error: String(err) }); }
+}
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+    const req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (!isAuthorized(req.uid, req.hash)) return jsonOut({ ok: false, error: 'UNAUTHORIZED' });
+    if (req.action === 'ping') return jsonOut({ ok: true, uid: req.uid, ts: Date.now() });
+    const res = readBundle(req.uid);
+    const data = res.data;
+    const now = Date.now();
+    if (req.action === 'save_passage') {
+      if (req.passageId && req.state) data.passages[req.passageId] = req.state;
+      if (req.lastView) data.lastView = req.lastView;
+      if (req.lastPassage) data.lastPassage = req.lastPassage;
+      if (Array.isArray(req.reviewQueue)) data.reviewQueue = req.reviewQueue;
+      if (req.apiConfig) data.apiConfig = req.apiConfig;
+      data.updatedAt = now;
+    } else if (req.action === 'save_meta') {
+      if (req.lastView) data.lastView = req.lastView;
+      if (req.lastPassage) data.lastPassage = req.lastPassage;
+      if (Array.isArray(req.reviewQueue)) data.reviewQueue = req.reviewQueue;
+      if (req.apiConfig) data.apiConfig = req.apiConfig;
+      data.updatedAt = now;
+    } else if (req.action === 'save_custom_exam') {
+      if (req.year && req.examData) data.customExams[String(req.year)] = req.examData;
+      data.updatedAt = now;
+    } else if (req.action === 'delete_custom_exam') {
+      if (req.year) delete data.customExams[String(req.year)];
+      data.updatedAt = now;
+    } else if (req.action === 'save_full' && req.bundle) {
+      const b = req.bundle;
+      if (b.lastView && (!data.lastView || (b.lastView.savedAt || 0) >= (data.lastView.savedAt || 0))) data.lastView = b.lastView;
+      if (b.lastPassage) data.lastPassage = b.lastPassage;
+      if (Array.isArray(b.reviewQueue)) data.reviewQueue = b.reviewQueue;
+      if (b.apiConfig && b.apiConfig.key) data.apiConfig = b.apiConfig;
+      if (b.customExams) Object.keys(b.customExams).forEach(function (yr) { data.customExams[yr] = b.customExams[yr]; });
+      if (b.passages) Object.keys(b.passages).forEach(function (pid) {
+        const inc = b.passages[pid], cur = data.passages[pid];
+        if (!cur || (inc.updatedAt || 0) >= (cur.updatedAt || 0)) data.passages[pid] = inc;
+      });
+      data.updatedAt = now;
+    }
+    res.file.setContent(JSON.stringify(data));
+    return jsonOut({ ok: true, updatedAt: data.updatedAt });
+  } catch (err) { return jsonOut({ ok: false, error: String(err) }); }
+  finally { try { lock.releaseLock(); } catch (e) {} }
+}`;
     }
 
     const app = {
       user: null,
+      cloudSyncUrl: '',
       apiKey: '',
       apiModel: 'auto',
       passage: DEMO_PASSAGE,
       examCache: {},
+      uploadedPdfUrls: {},
+      currentModalExam: null,
+      lastLocalPdfFile: null,
       layoutMode: 'split',
       leftMode: 'digital',
       rightTab: 'tab1Submit',
@@ -1446,6 +1910,8 @@
       practiceSentIdx: 0,
       drillIdx: 0,
       drillOnlyWrong: false,
+      drillAnswered: false,
+      restoringView: false,
       surfaces: {},
       state: null
     };
@@ -1492,16 +1958,66 @@
       setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 2800);
     }
 
+    function userLocalKey(name) {
+      return `rt_u_${currentUid()}_${name}`;
+    }
+
     let saveTimer = null;
     function scheduleSave() {
-      const ind = $('saveIndicator');
-      if (ind) ind.textContent = '⏳ 저장 중...';
+      updateCloudStatusUI('saving');
       clearTimeout(saveTimer);
       saveTimer = setTimeout(async () => {
         if (!app.passage || !app.state) return;
-        await saveStateToDB(app.passage.id, app.state);
-        if (ind) ind.textContent = '💾 자동저장됨';
-      }, 1000);
+        app.state.updatedAt = Date.now();
+        await saveStateToDB(app.passage.id, app.state, app.state.updatedAt);
+        if (getCloudSyncUrl()) {
+          scheduleCloudPushPassage();
+        } else {
+          updateCloudStatusUI('local');
+        }
+      }, 900);
+    }
+
+    // Account-Scoped Last-Session View Persistence (local + cloud)
+    let viewSaveTimer = null;
+    function writeLastViewRaw(snap) {
+      try { localStorage.setItem(userLocalKey('last_view_v1'), JSON.stringify(snap)); } catch (e) {}
+    }
+    function saveLastViewStateImmediate(skipCloud) {
+      if (app.restoringView || !app.passage) return;
+      const snap = {
+        passageId: app.passage.id,
+        passageYear: app.passage.year,
+        layoutMode: app.layoutMode,
+        leftMode: app.leftMode,
+        rightTab: app.rightTab,
+        t3Sub: app.t3Sub,
+        t4Sub: app.t4Sub,
+        practiceSentIdx: app.practiceSentIdx,
+        drillIdx: app.drillIdx,
+        optFilterType: app.optFilterType,
+        optFilterQ: app.optFilterQ,
+        zoom: app.zoom,
+        xray: app.xray,
+        stylusOnly: app.stylusOnly,
+        hlMode: app.hlMode,
+        leftScrollTop: $('leftScrollArea')?.scrollTop || 0,
+        rightScrollTop: $('rightScrollArea')?.scrollTop || 0,
+        savedAt: Date.now()
+      };
+      writeLastViewRaw(snap);
+      if (!skipCloud) scheduleCloudPushMeta();
+    }
+    function scheduleSaveLastView() {
+      if (app.restoringView) return;
+      clearTimeout(viewSaveTimer);
+      viewSaveTimer = setTimeout(() => saveLastViewStateImmediate(false), 260);
+    }
+    function readLastViewState() {
+      try {
+        const raw = localStorage.getItem(userLocalKey('last_view_v1')) || localStorage.getItem('rt_last_view_v1');
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
     }
 
     /* =====================================================================
@@ -1582,7 +2098,12 @@
         unlockApp(match);
       });
 
-      $('logoutBtn').addEventListener('click', () => {
+      $('logoutBtn').addEventListener('click', async () => {
+        saveLastViewStateImmediate(true);
+        if (getCloudSyncUrl()) {
+          showToast('☁️ 내 계정 데이터를 클라우드에 저장한 뒤 로그아웃합니다...');
+          await flushCloudSyncNow(false);
+        }
         localStorage.removeItem('rt_session_user');
         sessionStorage.removeItem('rt_session_user');
         location.reload();
@@ -1592,7 +2113,7 @@
     /* =====================================================================
        7. PASSAGE RENDERING, HIGHLIGHTING, X-RAY, REPLAY, RADAR
        ===================================================================== */
-    async function loadPassage(passageObj) {
+    async function loadPassage(passageObj, opts) {
       stopPassageTts();
       app.passage = passageObj;
       const saved = await loadStateFromDB(passageObj.id);
@@ -1600,12 +2121,21 @@
       app.state = saved ? Object.assign(base, saved) : base;
       if (!app.state.aiAnalysis && passageObj.id === DEMO_PASSAGE.id) {
         app.state.aiAnalysis = JSON.parse(JSON.stringify(DEMO_AI_ANALYSIS));
+      } else if (app.state.aiAnalysis) {
+        app.state.aiAnalysis = normalizeAiAnalysis(app.state.aiAnalysis, passageObj);
       }
       app.activePhotoIdx = 0;
-      app.practiceSentIdx = 0;
-      app.drillIdx = 0;
-      app.optFilterType = 'ALL';
-      app.optFilterQ = 'ALL';
+      app.drillAnswered = false;
+      if (!opts?.preserveViewIndices) {
+        app.practiceSentIdx = 0;
+        app.drillIdx = 0;
+        app.optFilterType = 'ALL';
+        app.optFilterQ = 'ALL';
+      }
+      // Persist last viewed passage to IndexedDB (+ lightweight localStorage fallback)
+      saveMetaToDB('last_viewed_passage', passageObj);
+      try { localStorage.setItem(userLocalKey('last_passage_fallback'), JSON.stringify(passageObj)); } catch (e) {}
+      if (!opts?.skipViewSave) saveLastViewStateImmediate();
 
       $('headerPassageTitle').textContent = `${passageObj.year}학년도 [${passageObj.qRange}] ${passageObj.title}`;
       $('passageMetaField').textContent = passageObj.field || 'LEET 언어이해';
@@ -2708,6 +3238,7 @@
         rp.classList.remove('hidden', 'w-full', 'flex-1', 'h-full');
         rp.classList.add('h-[52%]', 'md:h-auto', 'md:w-[44%]');
       }
+      saveLastViewStateImmediate();
       setTimeout(() => {
         app.surfaces.digital?.syncSizeAndRedraw();
         app.surfaces.photo?.syncSizeAndRedraw();
@@ -3015,6 +3546,7 @@
       if (mode === 'photo' && app.state.photos.length) {
         setTimeout(() => app.surfaces.photo?.syncSizeAndRedraw(), 40);
       }
+      saveLastViewStateImmediate();
     }
 
     function switchRightTab(tabId) {
@@ -3030,9 +3562,27 @@
       if (tabId === 'tab2Compare') renderTab2();
       if (tabId === 'tab3MultiDim') renderTab3();
       if (tabId === 'tab4Backtrack') renderTab4();
+      saveLastViewStateImmediate();
+    }
+
+    function getLocalSavedExamYears() {
+      try {
+        const raw = localStorage.getItem(userLocalKey('custom_exam_years')) || localStorage.getItem('rt_custom_exam_years') || '[]';
+        return JSON.parse(raw);
+      } catch (e) { return []; }
+    }
+    function markLocalSavedExamYear(year, add) {
+      const list = getLocalSavedExamYears().filter(y => String(y) !== String(year));
+      if (add) list.push(String(year));
+      try { localStorage.setItem(userLocalKey('custom_exam_years'), JSON.stringify(list)); } catch (e) {}
     }
 
     function loadDefaultPdfForYear(year) {
+      if (app.uploadedPdfUrls[year]) {
+        $('pdfFrame').src = app.uploadedPdfUrls[year];
+        $('pdfStatusText').textContent = `✅ ${year}학년도 업로드 PDF 자동 연결됨`;
+        return;
+      }
       const path = `./pdf/${year}.pdf`;
       $('pdfFrame').src = path;
       $('pdfStatusText').textContent = `${year}학년도 PDF 시험지 (${path} — 파일이 없으면 우측 [내 PDF 열기]로 선택)`;
@@ -3040,16 +3590,31 @@
 
     function renderYearButtons() {
       const grid = $('yearButtonsGrid');
+      const savedSet = new Set(getLocalSavedExamYears());
       grid.innerHTML = EXAM_YEARS.map(y => {
         const lbl = y === '2009_pre' ? '2009예비' : y;
-        return `<button type="button" data-examyear="${y}" class="exam-year-btn py-2 px-1 rounded-xl border border-slate-200 bg-white hover:bg-brand-50 hover:border-brand-400 text-xs font-extrabold text-slate-700 transition">${lbl}</button>`;
+        const isLocal = savedSet.has(y);
+        const dot = isLocal ? '<span class="ml-1 inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 align-middle" title="이 기기에 PDF 변환 저장됨"></span>' : '';
+        const borderCls = isLocal ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white';
+        return `<button type="button" data-examyear="${y}" class="exam-year-btn py-2 px-1 rounded-xl border ${borderCls} hover:bg-brand-50 hover:border-brand-400 text-xs font-extrabold text-slate-700 transition">${lbl}${dot}</button>`;
       }).join('');
     }
 
     async function selectExamYear(year) {
-      $('examListHeader').textContent = `⏳ ${year}학년도 JSON 불러오는 중...`;
+      $('examListHeader').textContent = `⏳ ${year}학년도 데이터 불러오는 중...`;
+      $('examListActions')?.classList.add('hidden');
       $('examPassageList').innerHTML = '';
       let data = app.examCache[year];
+      let fromLocalDb = false;
+
+      if (!data) {
+        const localSaved = await loadMetaFromDB('custom_exam_' + year);
+        if (localSaved && Array.isArray(localSaved.passages) && localSaved.passages.length) {
+          data = localSaved;
+          fromLocalDb = true;
+          app.examCache[year] = data;
+        }
+      }
       if (!data) {
         try {
           const res = await fetch(`./data/${year}.json?v=${Date.now()}`);
@@ -3057,21 +3622,28 @@
           data = await res.json();
           app.examCache[year] = data;
         } catch (err) {
-          $('examListHeader').textContent = `⚠️ data/${year}.json 파일을 찾을 수 없습니다. (깃허브 data/ 폴더에 업로드하거나 우측 [내 JSON 파일 열기]를 이용하세요)`;
+          $('examListHeader').textContent = `⚠️ ${year}학년도 파일이 아직 없습니다. 상단 [📑 PDF → 디지털 지문 변환] 버튼으로 ${year}학년도 PDF를 선택하면 바로 변환됩니다!`;
           return;
         }
       }
-      renderExamPassageList(data);
+      renderExamPassageList(data, fromLocalDb || !!data._fromLocalPdf);
     }
 
-    function renderExamPassageList(examData) {
-      $('examListHeader').textContent = `✅ ${examData.examTitle || (examData.year + '학년도')} — 총 ${(examData.passages || []).length}개 지문`;
+    function renderExamPassageList(examData, isLocalSaved) {
+      app.currentModalExam = examData;
+      const savedTag = isLocalSaved ? ' · 💾 이 기기 저장됨' : '';
+      $('examListHeader').textContent = `✅ ${examData.examTitle || (examData.year + '학년도')} — 총 ${(examData.passages || []).length}개 지문${savedTag}`;
+      $('examListActions')?.classList.remove('hidden');
+      const delBtn = $('deleteLocalExamBtn');
+      if (delBtn) delBtn.classList.toggle('hidden', !isLocalSaved);
+
       $('examPassageList').innerHTML = (examData.passages || []).map((p, idx) => {
-        const hasLocal = !!(localStorage.getItem('rt_has_' + p.id) || localStorage.getItem('rt_state_' + p.id));
+        const hasLocal = !!(localStorage.getItem('rt_has_' + scopedPassageKey(p.id)) || localStorage.getItem('rt_has_' + p.id) || localStorage.getItem('rt_state_' + p.id));
         const badge = hasLocal ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">이어풀기</span>' : '';
-        return `<button type="button" data-pick-year="${examData.year}" data-pick-idx="${idx}" class="pick-passage-btn text-left p-3 rounded-2xl border border-slate-200 bg-white hover:border-brand-500 hover:bg-brand-50/40 transition">
+        const visBadge = p.hasVisual ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 ml-1">도식</span>' : '';
+        return `<button type="button" data-pick-year="${escHtml(examData.year)}" data-pick-idx="${idx}" class="pick-passage-btn text-left p-3 rounded-2xl border border-slate-200 bg-white hover:border-brand-500 hover:bg-brand-50/40 transition">
           <div class="flex items-center justify-between gap-1 mb-1">
-            <span class="text-[10px] font-extrabold text-brand-700">[${escHtml(p.qRange)}] ${escHtml(p.field || '')}</span>
+            <span class="text-[10px] font-extrabold text-brand-700">[${escHtml(p.qRange)}] ${escHtml(p.field || '')}${visBadge}</span>
             ${badge}
           </div>
           <div class="text-xs font-bold text-slate-900 line-clamp-2">${escHtml(p.title)}</div>
@@ -3080,13 +3652,376 @@
     }
 
     /* =====================================================================
+       11-B. BROWSER PDF.JS -> DIGITAL PASSAGE & QUESTIONS AUTO-CONVERTER
+       ===================================================================== */
+    async function ensurePdfJsLoaded() {
+      if (window.pdfjsLib) {
+        if (!window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+        return window.pdfjsLib;
+      }
+      const urls = [
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+        'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'
+      ];
+      for (const u of urls) {
+        try {
+          await new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = u;
+            s.onload = resolve;
+            s.onerror = reject;
+            document.head.appendChild(s);
+          });
+          if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = u.replace('pdf.min.js', 'pdf.worker.min.js');
+            return window.pdfjsLib;
+          }
+        } catch (e) {}
+      }
+      throw new Error('PDF.js 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.');
+    }
+
+    const PDF_HEADER_NOISE_RE = /^(홀수형|짝수형|언어이해|언어이|이해|법학적성시험|\d+\s*(언어이|이해|언어이해)|(홀수형|짝수형)\s*(언어이|이해|언어이해)|(\d+\s+)?(언어이|이해)\s+(홀수형|짝수형)|제\s*1\s*교시|20\d{2}학년도|언\s*어|어\s*이\s*해|성명\s*수험|험\s*번호|험번호)$/;
+
+    function groupPdfColumnItemsToLines(items, pageH, pageNo) {
+      const minTop = pageNo === 1 ? pageH * 0.05 : pageH * 0.105;
+      const maxTop = pageH * 0.905;
+      const filtered = items
+        .filter(it => it.str && it.str.trim() && it.top >= minTop && it.top <= maxTop)
+        .sort((a, b) => (a.top - b.top) || (a.x - b.x));
+
+      const yTol = Math.max(4.5, pageH * 0.0052);
+      const rawLines = [];
+      for (const it of filtered) {
+        let target = null;
+        if (rawLines.length && Math.abs(it.top - rawLines[rawLines.length - 1].top) <= yTol) {
+          target = rawLines[rawLines.length - 1];
+        } else {
+          target = { top: it.top, parts: [] };
+          rawLines.push(target);
+        }
+        target.parts.push(it);
+      }
+
+      const lines = [];
+      for (const ln of rawLines) {
+        ln.parts.sort((a, b) => a.x - b.x);
+        let text = '';
+        let prev = null;
+        for (const p of ln.parts) {
+          const s = p.str;
+          if (!prev) {
+            text = s;
+          } else {
+            const gap = p.x - (prev.x + prev.w);
+            const spaceThr = Math.max(1.8, (prev.fontSize || 10) * 0.22);
+            if (text.endsWith(' ') || s.startsWith(' ')) {
+              text += s;
+            } else if (gap > spaceThr) {
+              text += ' ' + s;
+            } else {
+              text += s;
+            }
+          }
+          prev = p;
+        }
+        const t = text.replace(/\s+/g, ' ').trim();
+        if (!t || /^\d+(\s+\d+)?$/.test(t)) continue;
+        if (PDF_HEADER_NOISE_RE.test(t)) continue;
+        if (
+          t.includes('이 문제지는') || t.includes('문제지의 해당란에') ||
+          t.includes('답안지에 수험번호') || t.includes('필적확인란') ||
+          t.includes('확인 사항') || t.includes('필요한 내용을 정확하게') ||
+          t.includes('반드시 지켜야 하는 사항')
+        ) continue;
+        lines.push({ x0: ln.parts[0].x, text: t });
+      }
+      return lines;
+    }
+
+    function detectColumnBaseX(lines) {
+      const xs = lines
+        .filter(l => l.text.length >= 18 && !/^(\[?\d+[～~.]|[①②③④⑤◦*])/.test(l.text))
+        .map(l => Math.round(l.x0 / 2) * 2);
+      if (!xs.length) return null;
+      const counts = {};
+      xs.forEach(x => { counts[x] = (counts[x] || 0) + 1; });
+      const topCount = Math.max(...Object.values(counts));
+      const cands = Object.keys(counts).map(Number).filter(b => counts[b] >= Math.max(2, topCount * 0.4));
+      return cands.length ? Math.min(...cands) : Number(Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0]);
+    }
+
+    function normalizeLeetLineText(t) {
+      return t
+        .replace(/[～〜]/g, '~')
+        .replace(/․/g, '·')
+        .replace(/｢/g, '「')
+        .replace(/｣/g, '」')
+        .replace(/<보\s*기>/g, '<보기>');
+    }
+
+    function buildPassageObjFromLines(items, year, idx) {
+      const header = items[0].text;
+      const mRange = header.match(/^\[(\d+)\s*~\s*(\d+)\]/);
+      const qStart = mRange ? Number(mRange[1]) : (idx * 3 - 2);
+      const qEnd = mRange ? Number(mRange[2]) : (qStart + 2);
+
+      const qStartRe = new RegExp(`^${qStart}\\.\\s*`);
+      let splitPos = items.length;
+      for (let i = 1; i < items.length; i++) {
+        if (qStartRe.test(items[i].text)) { splitPos = i; break; }
+      }
+      const pItems = items.slice(1, splitPos);
+      const qItems = items.slice(splitPos);
+
+      // Join lines into paragraphs by indent detection
+      const paragraphs = [];
+      let curPara = [];
+      for (const it of pItems) {
+        if (it.indent && curPara.length) {
+          paragraphs.push(curPara.join(' '));
+          curPara = [it.text];
+        } else {
+          curPara.push(it.text);
+        }
+      }
+      if (curPara.length) paragraphs.push(curPara.join(' '));
+
+      // Parse questions & options ①~⑤
+      const questions = [];
+      let curQLines = [];
+      const qPages = new Set();
+      const qNumRe = /^(\d+)\.\s*/;
+
+      const flushQ = (lines) => {
+        if (!lines.length) return;
+        const joined = lines.join('\n').trim();
+        const m = joined.match(/^(\d+)\.\s*([\s\S]*)$/);
+        if (!m) return;
+        const qNum = Number(m[1]);
+        if (qNum < qStart || qNum > qEnd) return;
+        const rest = m[2].trim();
+        const optIdx = rest.indexOf('①');
+        const stemArea = optIdx !== -1 ? rest.slice(0, optIdx).trim() : rest;
+        const optsArea = optIdx !== -1 ? rest.slice(optIdx).trim() : '';
+
+        let stem = stemArea;
+        let box = '';
+        if (stemArea.includes('<보기>')) {
+          const parts = stemArea.split('<보기>');
+          stem = parts[0].replace(/\s*\n\s*/g, ' ').trim();
+          box = parts.slice(1).join('<보기>').replace(/\n{2,}/g, '\n').trim();
+        } else {
+          stem = stemArea.replace(/\s*\n\s*/g, ' ').trim();
+        }
+
+        const opts = optsArea
+          .split(/[①②③④⑤]/)
+          .map(o => o.replace(/\s*\n\s*/g, ' ').trim())
+          .filter(Boolean)
+          .slice(0, 5);
+
+        questions.push({ num: qNum, stem, box, options: opts });
+      };
+
+      for (const it of qItems) {
+        const m = it.text.match(qNumRe);
+        if (m && Number(m[1]) >= qStart && Number(m[1]) <= qEnd) {
+          if (curQLines.length) flushQ(curQLines);
+          curQLines = [it.text];
+          qPages.add(it.page);
+        } else if (curQLines.length) {
+          curQLines.push(it.text);
+          qPages.add(it.page);
+        }
+      }
+      flushQ(curQLines);
+      questions.sort((a, b) => a.num - b.num);
+
+      const pageSet = new Set();
+      pItems.forEach(it => pageSet.add(it.page));
+      qPages.forEach(pg => pageSet.add(pg));
+      const pages = Array.from(pageSet).sort((a, b) => a - b);
+
+      const firstSent = (paragraphs[0] || '').split(/[.!?]/)[0].trim();
+      const titleSnippet = firstSent.length > 36 ? firstSent.slice(0, 36) + '…' : (firstSent || `지문 ${idx}`);
+
+      const combinedText = paragraphs.join(' ') + ' ' + questions.map(q => q.stem + ' ' + q.box).join(' ');
+      const hasVisual = /(<그림|그림으로 나타내면|아래 그래프|찍은 사진이며|그림에서 볼 수 있듯이|<표>)/.test(combinedText);
+      const visualNote = hasVisual
+        ? `이 지문/문항에 도식·그림·사진 자료가 포함되어 있습니다. 상단 [📑 PDF 시험지] 탭(${pages.join(', ')}p)에서 원본 그림을 함께 확인하세요.`
+        : '';
+
+      return {
+        id: `${year}-${String(idx).padStart(2, '0')}`,
+        index: idx,
+        year: String(year),
+        qRange: `${qStart}~${qEnd}`,
+        qNums: Array.from({ length: qEnd - qStart + 1 }, (_, k) => qStart + k),
+        pages,
+        field: '언어이해 (PDF 자동변환)',
+        title: titleSnippet,
+        hasVisual,
+        visualNote,
+        paragraphs,
+        questions
+      };
+    }
+
+    async function convertUploadedLeetPdf(file) {
+      const prog = $('pdfConvertProgress');
+      const setProg = (msg) => {
+        if (!prog) return;
+        prog.textContent = msg;
+        prog.classList.remove('hidden');
+      };
+
+      try {
+        setProg('⏳ PDF 분석 엔진(PDF.js) 준비 중...');
+        const pdfjsLib = await ensurePdfJsLoaded();
+        const arrayBuf = await file.arrayBuffer();
+
+        let pdfDoc;
+        try {
+          pdfDoc = await pdfjsLib.getDocument({ data: arrayBuf.slice(0) }).promise;
+        } catch (workerErr) {
+          pdfDoc = await pdfjsLib.getDocument({ data: arrayBuf.slice(0), disableWorker: true }).promise;
+        }
+
+        const numPages = pdfDoc.numPages;
+        const allItems = [];
+        let detectedYearFromText = '';
+
+        for (let pno = 1; pno <= numPages; pno++) {
+          setProg(`⏳ PDF 자동 변환 중... (${pno} / ${numPages}쪽 읽는 중)`);
+          const page = await pdfDoc.getPage(pno);
+          const viewport = page.getViewport({ scale: 1 });
+          const w = viewport.width;
+          const h = viewport.height;
+          const textContent = await page.getTextContent();
+
+          const leftRaw = [];
+          const rightRaw = [];
+          for (const item of (textContent.items || [])) {
+            if (!item.str) continue;
+            const tr = item.transform || [1, 0, 0, 1, 0, 0];
+            const x = tr[4];
+            const yFromBottom = tr[5];
+            const top = h - yFromBottom;
+            const fontSize = Math.hypot(tr[2], tr[3]) || item.height || 10;
+            const obj = { str: item.str, x, top, w: item.width || 0, fontSize };
+            if (pno === 1 && !detectedYearFromText) {
+              const ym = item.str.match(/(20\d{2})/);
+              if (ym) detectedYearFromText = ym[1];
+            }
+            if (x < w * 0.5) leftRaw.push(obj);
+            else rightRaw.push(obj);
+          }
+
+          for (const colRaw of [leftRaw, rightRaw]) {
+            const lines = groupPdfColumnItemsToLines(colRaw, h, pno);
+            const baseX = detectColumnBaseX(lines);
+            for (const ln of lines) {
+              const isIndent = baseX !== null && (ln.x0 - baseX >= 7 && ln.x0 - baseX <= 26);
+              allItems.push({
+                page: pno,
+                text: normalizeLeetLineText(ln.text),
+                indent: isIndent
+              });
+            }
+          }
+        }
+
+        let year = '';
+        const fnMatch = (file.name || '').match(/(20\d{2})/);
+        if (fnMatch) {
+          year = fnMatch[1];
+          if ((file.name || '').includes('예비')) year += '_pre';
+        } else if (detectedYearFromText) {
+          year = detectedYearFromText;
+        } else {
+          year = 'PDF_' + String(Date.now()).slice(-4);
+        }
+
+        const starts = [];
+        for (let i = 0; i < allItems.length; i++) {
+          if (/^\[\d+\s*~\s*\d+\]\s*다음\s*글을\s*읽고/.test(allItems[i].text)) {
+            starts.push(i);
+          }
+        }
+
+        if (!starts.length) {
+          throw new Error('지문 구분 표지([1~3] 다음 글을 읽고...)를 찾지 못했습니다. 스캔(이미지) PDF인 경우 텍스트가 포함되지 않아 자동 변환이 어렵습니다.');
+        }
+
+        const passages = starts.map((sIdx, idx) => {
+          const eIdx = idx + 1 < starts.length ? starts[idx + 1] : allItems.length;
+          return buildPassageObjFromLines(allItems.slice(sIdx, eIdx), year, idx + 1);
+        });
+
+        const totalQ = passages.reduce((acc, p) => acc + (p.questions?.length || 0), 0);
+        const examData = {
+          year,
+          examTitle: `${year}학년도 법학적성시험 언어이해`,
+          totalQuestions: totalQ,
+          _fromLocalPdf: true,
+          passages
+        };
+
+        app.examCache[year] = examData;
+        app.uploadedPdfUrls[year] = URL.createObjectURL(file);
+        await saveMetaToDB('custom_exam_' + year, examData);
+        markLocalSavedExamYear(year, true);
+        if (getCloudSyncUrl()) {
+          cloudPost({ action: 'save_custom_exam', year, examData }).catch(() => {});
+        }
+        renderYearButtons();
+        renderExamPassageList(examData, true);
+
+        if (prog) prog.classList.add('hidden');
+        showToast(`🎉 ${year}학년도 PDF 변환 완료! (${passages.length}지문 · ${totalQ}문항, 이 기기에 자동 저장됨)`);
+        return examData;
+      } catch (err) {
+        if (prog) {
+          prog.textContent = '❌ 변환 실패: ' + err.message;
+          prog.classList.remove('hidden');
+        }
+        showToast('PDF 변환 오류: ' + err.message, 'error');
+        return null;
+      }
+    }
+
+    function downloadExamAsJsonFile(examData) {
+      if (!examData) return;
+      const clean = {
+        year: examData.year,
+        examTitle: examData.examTitle,
+        totalQuestions: examData.totalQuestions,
+        passages: examData.passages
+      };
+      const blob = new Blob([JSON.stringify(clean, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${examData.year || 'leet'}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`⬇️ ${examData.year || 'leet'}.json 파일이 다운로드되었습니다!`);
+    }
+
+    /* =====================================================================
        12. TAB 2: 내 사고 vs AI + 망각곡선 복습 큐
        ===================================================================== */
     function getReviewQueue() {
-      try { return JSON.parse(localStorage.getItem('rt_review_queue') || '[]'); } catch (e) { return []; }
+      try { return JSON.parse(localStorage.getItem(userLocalKey('review_queue')) || localStorage.getItem('rt_review_queue') || '[]'); } catch (e) { return []; }
     }
-    function saveReviewQueue(list) {
-      localStorage.setItem('rt_review_queue', JSON.stringify(list));
+    function saveReviewQueue(list, skipCloud) {
+      try { localStorage.setItem(userLocalKey('review_queue'), JSON.stringify(list)); } catch (e) {}
+      if (!skipCloud) scheduleCloudPushMeta();
     }
     function addCurrentToReviewQueue() {
       const q = getReviewQueue().filter(x => x.id !== app.passage.id);
@@ -3130,22 +4065,45 @@
           <p class="text-xs leading-relaxed text-teal-50/95">${escHtml(ai.summary || '')}</p>
         </div>`;
 
+        const userHls = app.state?.highlights || [];
+        const myCriteriaHls = userHls.filter(h => h.type === 'criteria').map(h => `¶${h.paraIdx + 1} "${h.text}"`);
+        const myCriteriaNote = (app.state?.userParaNotes?.['__criteria__']?.meaning || '').trim();
+        const myAxesMap = [
+          { key: 'axis1', label: '🟥 내 1축 표시' },
+          { key: 'axis2', label: '🟨 내 2축 표시' },
+          { key: 'axis3', label: '🟦 내 3축 표시' }
+        ];
+
         if (ai.criteriaCompare) {
-          html += `<div class="rounded-2xl border border-brand-200 bg-brand-50/50 p-3.5 space-y-1.5 text-xs">
-            <div class="font-extrabold text-brand-900">🎯 기준점 비교</div>
-            <div class="bg-white rounded-xl p-2.5 border border-brand-100"><b class="text-brand-700">AI 핵심 기준점:</b> ${escHtml(ai.criteriaCompare.ai || '')}</div>
-            <div class="text-[11.5px] text-slate-700 leading-relaxed">${escHtml(ai.criteriaCompare.feedback || '')}</div>
+          const myCritDisplay = [
+            myCriteriaHls.length ? myCriteriaHls.join(' / ') : '',
+            myCriteriaNote ? `[내 기준점 분석] ${myCriteriaNote}` : ''
+          ].filter(Boolean).join(' · ') || '(아직 기준점 형광펜·메모 미작성 — ① 표시·제출 또는 ③ 입체 축에서 표시해 보세요)';
+          html += `<div class="rounded-2xl border border-brand-200 bg-brand-50/50 p-3.5 space-y-2 text-xs">
+            <div class="font-extrabold text-brand-900">🎯 기준점 비교 (내 사고 vs AI 사고)</div>
+            <div class="grid grid-cols-1 gap-1.5">
+              <div class="bg-amber-50/80 rounded-xl p-2.5 border border-amber-200"><b class="text-amber-900">✍️ 내 기준점:</b> <span class="text-slate-700">${escHtml(myCritDisplay)}</span></div>
+              <div class="bg-white rounded-xl p-2.5 border border-brand-200"><b class="text-brand-700">🤖 AI 핵심 기준점:</b> <span class="font-semibold text-slate-900">${escHtml(ai.criteriaCompare.ai || '')}</span></div>
+            </div>
+            ${ai.criteriaCompare.meaning ? `<div class="bg-white/80 rounded-xl p-2 border border-brand-100 text-[11px] text-brand-950"><b>💡 이 기준점이 글에서 갖는 의미:</b> ${escHtml(ai.criteriaCompare.meaning)}</div>` : ''}
+            <div class="text-[11.5px] text-slate-700 leading-relaxed"><b>🔍 비교 피드백:</b> ${escHtml(ai.criteriaCompare.feedback || '')}</div>
           </div>`;
         }
 
         if (Array.isArray(ai.axesCompare) && ai.axesCompare.length) {
           html += `<div class="rounded-2xl border border-slate-200 bg-white p-3.5 space-y-2 text-xs">
-            <div class="font-extrabold text-slate-800">🧱 3대 축 비교</div>
-            ${ai.axesCompare.map(ax => `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
-              <div class="font-extrabold text-slate-900">${escHtml(ax.axis)}</div>
-              <div class="text-brand-800 font-bold">${escHtml(ax.ai)}</div>
-              <div class="text-[11px] text-slate-600">${escHtml(ax.comment || '')}</div>
-            </div>`).join('')}
+            <div class="font-extrabold text-slate-800">🧱 3대 축 비교 (내 표시 vs AI 구조)</div>
+            ${ai.axesCompare.map((ax, idx) => {
+              const slot = myAxesMap[idx];
+              const myItems = slot ? userHls.filter(h => h.type === slot.key).map(h => `¶${h.paraIdx + 1} "${h.text}"`) : [];
+              const myLine = slot ? `<div class="text-[11px] text-slate-600 bg-white px-2 py-1 rounded-lg border border-slate-200"><b>${slot.label}:</b> ${myItems.length ? escHtml(myItems.join(' / ')) : '<span class="text-slate-400">(미표시)</span>'}</div>` : '';
+              return `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <div class="font-extrabold text-slate-900">${escHtml(ax.axis)}</div>
+                ${myLine}
+                <div class="text-brand-800 font-bold">🤖 AI 축: ${escHtml(ax.ai)}</div>
+                <div class="text-[11px] text-slate-600 leading-relaxed">${escHtml(ax.comment || '')}</div>
+              </div>`;
+            }).join('')}
           </div>`;
         }
 
@@ -3204,6 +4162,45 @@
     /* =====================================================================
        13. TAB 3: 입체 다층 축 · 문장 흐름·AI사고 · 문장별 연습 드릴
        ===================================================================== */
+    function getPracticeSentenceFlows() {
+      const aiFlows = app.state?.aiAnalysis?.sentenceFlows || [];
+      if (aiFlows.length) return aiFlows;
+      const paras = app.passage?.paragraphs || [];
+      let seq = 1;
+      const out = [];
+      paras.forEach((pText, pIdx) => {
+        const clean = String(pText || '').replace(/\[도식[^\]]*\]/g, '').trim();
+        const parts = clean.match(/[^.!?。]+[.!?。…]+(?=\s|$)|[^.!?。]+$/g) || [clean];
+        parts.forEach((rawS) => {
+          const st = rawS.trim();
+          if (st) {
+            out.push({
+              id: `¶${pIdx + 1}·S${seq++}`,
+              paraIdx: pIdx,
+              text: st,
+              litWords: [],
+              aiThought: '아직 AI 분석 전입니다. [🔴 AI 분석 제출]을 누르면 이 문장의 핵심 단어와 실시간 독해 사고가 채워집니다.'
+            });
+          }
+        });
+      });
+      return out;
+    }
+
+    function isTokenMatchedByLitWord(tok, aiLitTargets) {
+      const clean = String(tok || '').replace(/[.,?!'"()「」『』<>·…]/g, '').trim();
+      if (!clean) return false;
+      return (aiLitTargets || []).some((rawLw) => {
+        const lw = String(rawLw || '').replace(/[.,?!'"()「」『』<>·…]/g, '').trim();
+        if (!lw) return false;
+        const lwWords = lw.split(/\s+/).filter(Boolean);
+        if (clean.length === 1) {
+          return lwWords.some(w => w === clean);
+        }
+        return lwWords.some(w => (w.length >= 2 && (clean.includes(w) || w.includes(clean))) || w === clean);
+      });
+    }
+
     function renderTab3() {
       document.querySelectorAll('.t3-sub-btn').forEach(btn => {
         const active = btn.dataset.t3sub === app.t3Sub;
@@ -3410,27 +4407,7 @@
       }
 
       if (app.t3Sub === 'practice') {
-        let flows = ai.sentenceFlows || [];
-        if (!flows.length) {
-          const paras = app.passage?.paragraphs || [];
-          let seq = 1;
-          flows = [];
-          paras.forEach((pText, pIdx) => {
-            const parts = String(pText || '').match(/[^.!?。]+[.!?。…]+(?=\s|$)|[^.!?。]+$/g) || [pText];
-            parts.forEach((rawS) => {
-              const st = rawS.trim();
-              if (st) {
-                flows.push({
-                  id: `¶${pIdx + 1}·S${seq++}`,
-                  paraIdx: pIdx,
-                  text: st,
-                  litWords: [],
-                  aiThought: '문장 속 핵심 개념과 대립항을 파악하고, 앞 문장과의 논리적 연결을 점검해 보세요.'
-                });
-              }
-            });
-          });
-        }
+        const flows = getPracticeSentenceFlows();
         if (!flows.length) { box.innerHTML = '<p class="text-xs text-slate-400 p-4 text-center">연습할 문장이 없습니다.</p>'; return; }
         if (app.practiceSentIdx >= flows.length) app.practiceSentIdx = 0;
         const sf = flows[app.practiceSentIdx];
@@ -3450,9 +4427,8 @@
         }).join('');
 
         const tokenHtml = tokens.map((tok, ti) => {
-          const clean = tok.replace(/[.,?!'"()]/g, '');
           const userPicked = pr.words.includes(ti);
-          const aiHit = aiLitTargets.some(lw => lw.includes(clean) || clean.includes(lw.replace(/\s+/g, '')));
+          const aiHit = isTokenMatchedByLitWord(tok, aiLitTargets);
           let cls = 'word-chip';
           if (pr.revealed) {
             if (userPicked && aiHit) cls += ' word-ai-hit';
@@ -3604,9 +4580,10 @@
               const tMeta = TRANSFORM_TYPES[o.typeCode] || TRANSFORM_TYPES.PARAPHRASE;
               return `<div class="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs space-y-2 text-xs">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
-                  <div class="flex items-center gap-1.5">
+                  <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="font-extrabold text-slate-900">${o.qNum}번 ${circled[o.optNum] || o.optNum}</span>
-                    ${o.isAnswer ? '<span class="px-1.5 py-0.5 rounded bg-crimson-600 text-white text-[10px] font-extrabold">정답</span>' : ''}
+                    ${o.truth === 'TRUE' ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">지문 일치</span>' : o.truth === 'FALSE' ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">지문 위배</span>' : ''}
+                    ${o.isAnswer ? '<span class="px-1.5 py-0.5 rounded bg-crimson-600 text-white text-[10px] font-extrabold">★ 정답</span>' : ''}
                     <span class="px-2 py-0.5 rounded-lg border text-[10.5px] font-extrabold ${tMeta.color}">${tMeta.icon} ${tMeta.label}</span>
                   </div>
                   <button type="button" data-jump-para="${o.paraIdx ?? 0}" class="text-[11px] font-bold text-brand-700 hover:underline">📍 ${(o.paraIdx ?? 0) + 1}문단 보기</button>
@@ -3681,7 +4658,7 @@
 
           <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 space-y-2">
             <div class="text-xs font-extrabold text-slate-800">📊 내 취약 변환 유형 누적 리포트</div>
-            <div class="space-y-1.5">${statsBars}</div>
+            <div id="drillStatsBarsBox" class="space-y-1.5">${statsBars}</div>
           </div>
         `;
       }
@@ -3693,14 +4670,47 @@
     function buildAiPromptText() {
       const p = app.passage;
       const hls = app.state.highlights || [];
-      const hlSummary = ['criteria', 'axis1', 'axis2', 'axis3'].map(t => {
+      const hlSummary = [
+        ['criteria', '기준점'],
+        ['axis1', '뼈대 1축'],
+        ['axis2', '뼈대 2축'],
+        ['axis3', '뼈대 3축']
+      ].map(([t, lbl]) => {
         const items = hls.filter(h => h.type === t).map(h => `¶${h.paraIdx + 1}:"${h.text}"`).join(', ');
-        return `- ${t}: ${items || '(없음)'}`;
+        return `- ${lbl}(${t}): ${items || '(미표시)'}`;
       }).join('\n');
-      const ansSummary = Object.entries(app.state.answers || {}).map(([k, v]) => `${k}번:${v}`).join(', ') || '(미선택)';
+      const ansSummary = Object.entries(app.state.answers || {})
+        .filter(([, v]) => v)
+        .map(([k, v]) => `${k}번:${v}`).join(', ') || '(미선택)';
 
-      return `당신은 LEET 언어이해 최상위 RT독해·메타사고 전담 코치입니다.
-아래 지문, 문항, 그리고 학생의 형광펜·메모·첨부 필기 사진(있는 경우)을 입체적으로 분석하여 **반드시 순수 JSON 객체 하나만** 출력해 주세요. (설명 문구 없이 JSON만 출력)
+      const uPara = app.state.userParaNotes || {};
+      const myCritNote = (uPara['__criteria__']?.meaning || '').trim();
+      const myParaNotes = Object.entries(uPara)
+        .filter(([k, v]) => k !== '__criteria__' && v && ((v.role || '').trim() || (v.meaning || '').trim()))
+        .map(([k, v]) => `  · ${Number(k) + 1}문단(${v.role || '역할 미기재'}): ${v.meaning || ''}`).join('\n');
+      const mySentNotes = Object.entries(app.state.userSentenceNotes || {})
+        .filter(([, v]) => v && (v.meaning || '').trim())
+        .map(([k, v]) => {
+          const [ps, ss] = k.split('_');
+          return `  · ¶${Number(ps) + 1}·문장${ss}: ${v.meaning.trim()}`;
+        }).join('\n');
+
+      return `당신은 LEET 언어이해 만점자 수준의 RT독해·메타사고 전담 코치입니다.
+학생이 당신의 실시간 사고 추적을 따라 익힐 수 있도록, 아래 지문·문항과 학생의 형광펜·메모·문장/문단/기준점 분석·첨부 필기 사진(있는 경우)을 철저히 검산하여 **반드시 순수 JSON 객체 하나만** 출력해 주세요. (설명 문구·마크다운 없이 순수 JSON만 출력)
+
+[엄밀 검증 5대 원칙 — 오류 절대 금지]
+1. 기준점(Criteria) 정의: 단순한 화제(Topic)가 아니라, 글 전체에서 대립항들의 우열·정당성·차이를 가르는 **판단의 잣대(핵심 질문·평가 기준)**를 제시하고, 그 기준점이 글에서 어떤 의미를 갖는지(meaning) 명시한 뒤 학생의 기준점 표시·메모와 1:1 비교하세요.
+2. 문항 발문 극성 2중 검산: 각 문항 발문이 긍정("일치하는 것은", "가장 적절한 것은")인지 부정("일치하지 않는 것은", "적절하지 않은 것은")인지 먼저 확인하세요. 그다음 5개 선지 각각의 지문 대비 참/거짓(truth: "TRUE" | "FALSE")을 판정한 뒤, 발문 조건에 부합하는 단 하나의 정답(correct: 1~5 정수, optionTransforms의 isAnswer: true)을 일관되게 일치시키세요.
+3. 전 문항 × 5개 선지 전부 분석: optionTransforms에는 가능한 한 모든 문항의 5개 선지를 빠짐없이 수록하고, 각 선지의 지문 원문 근거(sourceQuote)와 paraIdx(0부터 시작: 1문단=0)를 정확히 매칭하세요.
+4. 7대 선지 변환 유형(typeCode) 엄밀 판별 기준:
+   - PARAPHRASE: 지문 내용의 어휘·문장 구조만 바꿨을 뿐 명제·범위·논리 관계가 100% 동치(참).
+   - INFERENCE: 지문의 원리·기준을 <보기> 사례나 숨은 전제로 정당하게 확장 적용(참).
+   - CAUSE_FLIP: 원인↔결과 역전, 상관관계를 인과로 왜곡, 또는 대항/비판↔강화/옹호처럼 작용 방향을 반대로 뒤집음(거짓).
+   - TIME_FLIP: 사건·단계의 선후 순서를 바꾸거나 시대·시점 조건을 틀어놓음(거짓).
+   - HIERARCHY: 일부(하위)↔전체(상위) 과잉 일반화, 집합 포함 방향 역전, 상위 속성을 하위에 억지 대입(거짓).
+   - SYNONYM_SHIFT: 비슷해 보이지만 결이 다른 개념(예: 개연↔필연, 사실↔진실, 구분↔부정)으로 슬쩍 치환(거짓).
+   - SUBJECT_COND: 학자/대상 A와 B의 주장·속성 뒤바꾸기, 필요조건↔충분조건 역전, '일부/조건부'를 '항상/~만/무관/유일'로 극단화(거짓).
+5. 문장 흐름(sentenceFlows) & 문단 역추적(paragraphBacktrack): 1문단만 쓰고 멈추지 말고 지문 전체 문단의 핵심 문장 흐름과 모든 문단(0 ~ ${(p.paragraphs || []).length - 1})의 역추적 맵을 완성하세요.
 
 [지문 정보]
 연도/제목: ${p.year}학년도 [${p.qRange}] ${p.title} (${p.field || ''})
@@ -3711,22 +4721,33 @@ ${(p.paragraphs || []).map((t, i) => `(${i + 1}문단) ${t}`).join('\n\n')}
 [문항]
 ${(p.questions || []).map(q => `${q.num}. ${q.stem}${q.box ? '\n<보기>\n' + q.box : ''}\n` + (q.options || []).map((o, i) => `${i + 1}) ${o}`).join('\n')).join('\n\n')}
 
-[학생의 표시 및 메모]
+[학생의 표시 및 직접 분석 기록]
 ${hlSummary}
-- 학생 메모: ${app.state.memo || '(없음)'}
+- 학생 기준점 의미 분석: ${myCritNote || '(미작성)'}
+- 학생 전체 메타 메모: ${app.state.memo || '(없음)'}
+- 학생 문단별 분석:
+${myParaNotes || '  (미작성)'}
+- 학생 문장별 분석:
+${mySentNotes || '  (미작성)'}
 - 학생 선택 답안: ${ansSummary}
 - 첨부 오프라인 필기 사진: ${(app.state.photos || []).length}장
 
 [필수 출력 JSON 스키마]
 {
   "score": 85,
-  "summary": "학생의 사고력과 보완점 2~3문장 총평",
-  "criteriaCompare": { "ai": "핵심 기준점", "feedback": "학생 표시와 비교 피드백" },
+  "summary": "학생의 사고 추적 결과와 보완할 핵심 포인트 2~3문장 총평",
+  "criteriaCompare": {
+    "ai": "글 전체를 가르는 핵심 기준점(판단 잣대)",
+    "meaning": "이 기준점이 글에서 가지는 구조적 의미 1~2문장",
+    "feedback": "학생의 기준점 표시·메모와 AI 기준점의 구체적 비교 피드백"
+  },
   "axesCompare": [
-    { "axis": "1축 (차원 ①)", "ai": "A ↔ B", "comment": "해설" }
+    { "axis": "1축 (차원 ①)", "ai": "A ↔ B", "comment": "학생 1축 표시와 비교한 해설" },
+    { "axis": "2축 (차원 ②)", "ai": "C ↔ D", "comment": "학생 2축 표시와 비교한 해설" },
+    { "axis": "3축 (통합·전환)", "ai": "E ↔ F", "comment": "학생 3축 표시와 비교한 해설" }
   ],
   "questionFeedback": [
-    { "num": 16, "correct": 4, "explanation": "정오 해설" }
+    { "num": ${(p.questions?.[0]?.num) || 1}, "correct": 1, "explanation": "발문 조건(적절/부적절)과 지문 근거를 명시한 정오 해설" }
   ],
   "multiDimAnalysis": {
     "coreIssue": "글 전체의 핵심 쟁점(질문 형태)",
@@ -3747,14 +4768,14 @@ ${hlSummary}
     }
   ],
   "paragraphBacktrack": [
-    { "paraIdx": 0, "role": "문단 역할", "hitCount": 3, "summary": "문단 핵심 요약", "keyPoints": ["선지에서 역추적한 중요 내용"], "linkedOptions": ["16-①", "17-②"] }
+    { "paraIdx": 0, "role": "문단 역할", "hitCount": 3, "summary": "문단 핵심 요약", "keyPoints": ["선지에서 역추적한 중요 내용"], "linkedOptions": ["1-①", "2-②"] }
   ],
   "optionTransforms": [
     {
-      "qNum": 16, "optNum": 1, "isAnswer": false,
+      "qNum": ${(p.questions?.[0]?.num) || 1}, "optNum": 1, "truth": "TRUE | FALSE 중 하나", "isAnswer": false,
       "optionText": "선지 원문", "paraIdx": 0, "sourceQuote": "지문 원문 근거 문장",
       "typeCode": "PARAPHRASE | CAUSE_FLIP | TIME_FLIP | HIERARCHY | SYNONYM_SHIFT | SUBJECT_COND | INFERENCE 중 정확히 하나",
-      "reason": "왜 이 변환 유형인지 논리 해부",
+      "reason": "왜 이 변환 유형인지 및 지문 대비 참/거짓 논리 해부",
       "trapTip": "실전 헷갈림 방지 팁"
     }
   ]
@@ -3767,6 +4788,75 @@ ${hlSummary}
       const last = cleaned.lastIndexOf('}');
       if (first === -1 || last === -1 || last <= first) throw new Error('JSON 중괄호를 찾을 수 없습니다.');
       return JSON.parse(cleaned.slice(first, last + 1));
+    }
+
+    function parseChoiceNumber(val) {
+      if (typeof val === 'number' && val >= 1 && val <= 5) return Math.round(val);
+      const s = String(val || '').trim();
+      const map = { '①': 1, '②': 2, '③': 3, '④': 4, '⑤': 5 };
+      if (map[s]) return map[s];
+      const m = s.match(/[1-5]/);
+      return m ? Number(m[0]) : 0;
+    }
+
+    function normalizeAiAnalysis(raw, passage) {
+      if (!raw || typeof raw !== 'object') return raw;
+      const out = raw;
+      const paraCount = (passage?.paragraphs || []).length || 1;
+
+      // Normalize questionFeedback answers (circled -> 1..5)
+      const correctByQ = {};
+      if (Array.isArray(out.questionFeedback)) {
+        out.questionFeedback.forEach(qf => {
+          qf.num = Number(qf.num) || qf.num;
+          const c = parseChoiceNumber(qf.correct);
+          if (c) qf.correct = c;
+          if (qf.num && c) correctByQ[qf.num] = c;
+        });
+      }
+
+      // Normalize multiDimAnalysis focus flag
+      const dims = out.multiDimAnalysis?.dimensions;
+      if (Array.isArray(dims) && dims.length && !dims.some(d => d.isFocus)) {
+        const fi = Number(out.multiDimAnalysis.focusDimensionIndex);
+        if (!Number.isNaN(fi) && dims[fi]) dims[fi].isFocus = true;
+      }
+
+      // Normalize paragraphBacktrack paraIdx (fix 1-based overflow if needed)
+      if (Array.isArray(out.paragraphBacktrack) && out.paragraphBacktrack.length) {
+        const allPositive = out.paragraphBacktrack.every(pb => Number(pb.paraIdx) >= 1) &&
+          out.paragraphBacktrack.some(pb => Number(pb.paraIdx) === paraCount);
+        out.paragraphBacktrack.forEach(pb => {
+          let idx = Number(pb.paraIdx ?? 0);
+          if (allPositive) idx -= 1;
+          pb.paraIdx = Math.max(0, Math.min(paraCount - 1, idx));
+        });
+      }
+
+      // Normalize optionTransforms (typeCode, optNum, truth, isAnswer synced with questionFeedback)
+      const validCodes = new Set(Object.keys(TRANSFORM_TYPES));
+      if (Array.isArray(out.optionTransforms)) {
+        out.optionTransforms.forEach(o => {
+          o.qNum = Number(o.qNum) || o.qNum;
+          const onum = parseChoiceNumber(o.optNum);
+          if (onum) o.optNum = onum;
+          const tc = String(o.typeCode || 'PARAPHRASE').trim().toUpperCase().replace(/[\s-]+/g, '_');
+          o.typeCode = validCodes.has(tc) ? tc : 'PARAPHRASE';
+          if (o.truth) {
+            const tr = String(o.truth).trim().toUpperCase();
+            o.truth = (tr === 'TRUE' || tr === 'T' || tr === '일치') ? 'TRUE' : (tr === 'FALSE' || tr === 'F' || tr === '위배') ? 'FALSE' : '';
+          } else {
+            o.truth = (o.typeCode === 'PARAPHRASE' || o.typeCode === 'INFERENCE') ? 'TRUE' : 'FALSE';
+          }
+          if (correctByQ[o.qNum]) {
+            o.isAnswer = Number(o.optNum) === Number(correctByQ[o.qNum]);
+          }
+          if (typeof o.paraIdx === 'number') {
+            o.paraIdx = Math.max(0, Math.min(paraCount - 1, o.paraIdx));
+          }
+        });
+      }
+      return out;
     }
 
     let discoveredModelsCache = { key: '', models: [] };
@@ -3889,7 +4979,7 @@ ${hlSummary}
         const notePng = app.surfaces.note?.exportPngDataUrl() || app.state.noteDataUrl;
         if (notePng) imgs.push(notePng);
         const { model, parsed } = await callGeminiWithFallback(prompt, imgs);
-        app.state.aiAnalysis = parsed;
+        app.state.aiAnalysis = normalizeAiAnalysis(parsed, app.passage);
         scheduleSave();
         renderTab2();
         renderTab3();
@@ -4117,7 +5207,7 @@ ${hlSummary}
         }
         html += `</div>`;
       }
-      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v3.8.3 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
+      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.0 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
       return html;
     }
 
@@ -4186,7 +5276,13 @@ ${hlSummary}
       workspaceInited = true;
 
       await openIDB();
+      await loadPersistentCloudSyncUrl();
       await loadPersistentApiConfig();
+      if ($('cloudSyncUrlInput')) $('cloudSyncUrlInput').value = app.cloudSyncUrl || '';
+      // Pull account cloud data BEFORE restoring last viewed screen so iPad/PC stay 100% synced!
+      if (getCloudSyncUrl()) {
+        await pullFromCloudAndMerge();
+      }
       renderYearButtons();
       renderMemberList();
       $('apiKeyInput').value = app.apiKey || '';
@@ -4292,10 +5388,10 @@ ${hlSummary}
         btn.addEventListener('click', () => switchRightTab(btn.dataset.righttab));
       });
       document.querySelectorAll('.t3-sub-btn').forEach(btn => {
-        btn.addEventListener('click', () => { app.t3Sub = btn.dataset.t3sub; renderTab3(); });
+        btn.addEventListener('click', () => { app.t3Sub = btn.dataset.t3sub; renderTab3(); saveLastViewStateImmediate(); });
       });
       document.querySelectorAll('.t4-sub-btn').forEach(btn => {
-        btn.addEventListener('click', () => { app.t4Sub = btn.dataset.t4sub; renderTab4(); });
+        btn.addEventListener('click', () => { app.t4Sub = btn.dataset.t4sub; app.drillAnswered = false; renderTab4(); saveLastViewStateImmediate(); });
       });
 
       // Pen toolbar
@@ -4387,11 +5483,13 @@ ${hlSummary}
         app.zoom = Math.max(80, app.zoom - 10);
         $('zoomLabel').textContent = app.zoom + '%';
         $('passageParagraphs').style.fontSize = (15.5 * app.zoom / 100) + 'px';
+        saveLastViewStateImmediate();
       });
       $('zoomInBtn').addEventListener('click', () => {
         app.zoom = Math.min(140, app.zoom + 10);
         $('zoomLabel').textContent = app.zoom + '%';
         $('passageParagraphs').style.fontSize = (15.5 * app.zoom / 100) + 'px';
+        saveLastViewStateImmediate();
       });
       $('clearHighlightsBtn').addEventListener('click', () => {
         app.state.highlights = [];
@@ -4475,12 +5573,44 @@ ${hlSummary}
       document.addEventListener('paste', handlePasteEvent);
       setupDragAndDrop();
 
-      // Local PDF file picker
+      // Local PDF file picker (+ 1-click convert to digital passage)
       $('localPdfInput').addEventListener('change', (e) => {
         const f = e.target.files?.[0];
         if (!f) return;
+        app.lastLocalPdfFile = f;
         $('pdfFrame').src = URL.createObjectURL(f);
         $('pdfStatusText').textContent = '📂 로컬 PDF 열림: ' + f.name;
+        $('convertCurrentPdfBtn')?.classList.remove('hidden');
+      });
+      $('convertCurrentPdfBtn')?.addEventListener('click', async () => {
+        if (!app.lastLocalPdfFile) return;
+        $('examModal').classList.remove('hidden');
+        await convertUploadedLeetPdf(app.lastLocalPdfFile);
+      });
+      $('pdfToDigitalInput')?.addEventListener('change', async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        app.lastLocalPdfFile = f;
+        await convertUploadedLeetPdf(f);
+        e.target.value = '';
+      });
+      $('downloadExamJsonBtn')?.addEventListener('click', () => {
+        if (app.currentModalExam) downloadExamAsJsonFile(app.currentModalExam);
+      });
+      $('deleteLocalExamBtn')?.addEventListener('click', async () => {
+        const yr = app.currentModalExam?.year;
+        if (!yr || !confirm(`${yr}학년도 기기 저장 데이터를 삭제할까요? (문제 풀이 기록은 유지됩니다)`)) return;
+        delete app.examCache[yr];
+        await saveMetaToDB('custom_exam_' + yr, null);
+        markLocalSavedExamYear(yr, false);
+        if (getCloudSyncUrl()) {
+          cloudPost({ action: 'delete_custom_exam', year: yr }).catch(() => {});
+        }
+        renderYearButtons();
+        $('examListActions')?.classList.add('hidden');
+        $('examPassageList').innerHTML = '';
+        $('examListHeader').textContent = `🗑️ ${yr}학년도 기기 저장 데이터를 삭제했습니다.`;
+        showToast(`${yr}학년도 기기 저장 데이터를 삭제했습니다.`);
       });
 
       // Timer
@@ -4541,7 +5671,7 @@ ${hlSummary}
       $('applyJsonBtn').addEventListener('click', () => {
         try {
           const parsed = extractJsonFromText($('pasteJsonTextarea').value);
-          app.state.aiAnalysis = parsed;
+          app.state.aiAnalysis = normalizeAiAnalysis(parsed, app.passage);
           scheduleSave();
           renderTab2();
           renderTab3();
@@ -4552,6 +5682,87 @@ ${hlSummary}
           showToast('✅ JSON 분석 결과가 ②·③·④ 탭에 즉시 반영되었습니다!');
         } catch (err) {
           showToast('JSON 파싱 실패: ' + err.message, 'error');
+        }
+      });
+
+      // Header status pill click: sync immediately if connected, else open Cloud Sync settings
+      $('saveIndicator')?.addEventListener('click', async () => {
+        if (getCloudSyncUrl()) {
+          await flushCloudSyncNow(false);
+          await pullFromCloudAndMerge();
+          showToast('☁️ 내 계정 클라우드 동기화가 완료되었습니다!');
+        } else {
+          $('settingsModal').classList.remove('hidden');
+          $('cloudSyncUrlInput')?.focus();
+          showToast('☁️ Apps Script 웹 앱 주소를 입력하면 모든 기기에서 내 화면이 자동 연동됩니다.');
+        }
+      });
+
+      // Cloud Sync Settings buttons
+      $('saveCloudUrlBtn')?.addEventListener('click', async () => {
+        const u = ($('cloudSyncUrlInput')?.value || '').trim();
+        persistCloudSyncUrl(u);
+        if (!u) {
+          showToast('클라우드 주소를 비웠습니다. (이 기기 저장 모드로 전환)');
+          return;
+        }
+        const ok = await pullFromCloudAndMerge();
+        await flushCloudSyncNow(false);
+        if (ok) {
+          showToast('✅ 클라우드 연결 & 동기화 완료! 이제 다른 기기에서도 lena1225로 로그인하면 내 화면이 그대로 열립니다.');
+          const lastView = readLastViewState();
+          const lastP = await loadMetaFromDB('last_viewed_passage');
+          if (lastP && Array.isArray(lastP.paragraphs) && lastP.id !== app.passage?.id) {
+            await loadPassage(lastP, { preserveViewIndices: true });
+            if (lastView?.rightTab) switchRightTab(lastView.rightTab);
+          } else {
+            await loadPassage(app.passage, { preserveViewIndices: true });
+          }
+        }
+      });
+      $('syncCloudNowBtn')?.addEventListener('click', async () => {
+        const u = ($('cloudSyncUrlInput')?.value || '').trim();
+        if (u && u !== app.cloudSyncUrl) persistCloudSyncUrl(u);
+        if (!getCloudSyncUrl()) {
+          showToast('먼저 Google Apps Script 웹 앱 URL을 입력해 주세요.', 'warn');
+          return;
+        }
+        await flushCloudSyncNow(false);
+        const ok = await pullFromCloudAndMerge();
+        if (ok) {
+          await loadPassage(app.passage, { preserveViewIndices: true });
+          showToast('☁️ 양방향 클라우드 동기화 완료!');
+        }
+      });
+      $('testCloudBtn')?.addEventListener('click', async () => {
+        const u = ($('cloudSyncUrlInput')?.value || '').trim();
+        persistCloudSyncUrl(u);
+        const resEl = $('cloudTestResult');
+        resEl.classList.remove('hidden');
+        if (!u) {
+          resEl.className = 'p-2.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200';
+          resEl.textContent = '⚠️ 먼저 Apps Script 웹 앱 URL을 붙여넣어 주세요.';
+          return;
+        }
+        resEl.className = 'p-2.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700';
+        resEl.textContent = '⏳ lena1225 클라우드 서버 연결 확인 중...';
+        try {
+          await cloudGet('ping');
+          resEl.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
+          resEl.textContent = '✅ 연결 성공! lena1225 계정의 Google Drive 클라우드 동기화가 정상 작동합니다.';
+          updateCloudStatusUI('synced');
+        } catch (err) {
+          resEl.className = 'p-2.5 rounded-xl text-xs font-semibold bg-crimson-50 text-crimson-800 border border-crimson-200';
+          resEl.textContent = '❌ 연결 실패: ' + err.message + ' (배포 시 액세스 권한을 "모든 사용자"로 설정했는지 확인해 주세요)';
+          updateCloudStatusUI('error');
+        }
+      });
+      $('copyGasCodeBtn')?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(getAppsScriptTemplate());
+          showToast('📋 Google Apps Script(Code.gs) 코드가 복사되었습니다! script.google.com에 붙여넣고 웹 앱으로 배포하세요.');
+        } catch (e) {
+          showToast('클립보드 복사에 실패했습니다.', 'error');
         }
       });
 
@@ -4623,13 +5834,22 @@ ${hlSummary}
         pre.classList.remove('hidden');
         try { await navigator.clipboard.writeText(snippet); showToast('📋 GitHub용 해시 코드가 복사되었습니다!'); } catch (e) {}
       });
-      $('resetPassageBtn').addEventListener('click', () => {
+      $('resetPassageBtn').addEventListener('click', async () => {
         if (!confirm('현재 지문의 형광펜·손글씨·메모·사진을 모두 초기화할까요?')) return;
-        app.state = createEmptyState(app.passage);
-        scheduleSave();
-        loadPassage(app.passage);
+        clearTimeout(saveTimer);
+        const fresh = createEmptyState(app.passage);
+        app.state = fresh;
+        try {
+          localStorage.removeItem('rt_has_' + scopedPassageKey(app.passage.id));
+          localStorage.removeItem('rt_state_' + scopedPassageKey(app.passage.id));
+          localStorage.removeItem('rt_has_' + app.passage.id);
+          localStorage.removeItem('rt_state_' + app.passage.id);
+        } catch (e) {}
+        await saveStateToDB(app.passage.id, fresh);
+        if (getCloudSyncUrl()) await flushCloudSyncNow(false);
+        await loadPassage(app.passage);
         $('settingsModal').classList.add('hidden');
-        showToast('현재 지문 작업 내역을 초기화했습니다.');
+        showToast('현재 지문 작업 내역을 완전히 초기화했습니다.');
       });
 
       // PDF Modal actions
@@ -4760,12 +5980,14 @@ ${hlSummary}
         }
         // Tab 3 Practice sentence picker
         const psp = t.closest('.ps-pick-btn');
-        if (psp) { app.practiceSentIdx = Number(psp.dataset.psidx); renderTab3(); return; }
-        // Tab 3 Practice token toggle
+        if (psp) { app.practiceSentIdx = Number(psp.dataset.psidx); renderTab3(); saveLastViewStateImmediate(); return; }
+        // Tab 3 Practice token toggle (works BOTH before and after AI analysis!)
         const pst = t.closest('.ps-tok-btn');
         if (pst) {
-          const sf = app.state.aiAnalysis?.sentenceFlows?.[app.practiceSentIdx];
+          const flows = getPracticeSentenceFlows();
+          const sf = flows[app.practiceSentIdx];
           if (!sf) return;
+          if (!app.state.sentencePractice[sf.id]) app.state.sentencePractice[sf.id] = { words: [], axis: '', rel: '', memo: '', revealed: false };
           const pr = app.state.sentencePractice[sf.id];
           const ti = Number(pst.dataset.ptok);
           if (pr.words.includes(ti)) pr.words = pr.words.filter(x => x !== ti);
@@ -4775,8 +5997,10 @@ ${hlSummary}
           return;
         }
         if (t.id === 'psRevealBtn') {
-          const sf = app.state.aiAnalysis?.sentenceFlows?.[app.practiceSentIdx];
+          const flows = getPracticeSentenceFlows();
+          const sf = flows[app.practiceSentIdx];
           if (!sf) return;
+          if (!app.state.sentencePractice[sf.id]) app.state.sentencePractice[sf.id] = { words: [], axis: '', rel: '', memo: '', revealed: false };
           const pr = app.state.sentencePractice[sf.id];
           pr.axis = $('psAxisSelect')?.value || '';
           pr.rel = $('psRelSelect')?.value || '';
@@ -4787,8 +6011,8 @@ ${hlSummary}
           return;
         }
         if (t.id === 'psNextBtn') {
-          const len = (app.state.aiAnalysis?.sentenceFlows || []).length;
-          if (len) { app.practiceSentIdx = (app.practiceSentIdx + 1) % len; renderTab3(); }
+          const flows = getPracticeSentenceFlows();
+          if (flows.length) { app.practiceSentIdx = (app.practiceSentIdx + 1) % flows.length; renderTab3(); saveLastViewStateImmediate(); }
           return;
         }
         // Tab 4 linked option jump
@@ -4803,24 +6027,52 @@ ${hlSummary}
         }
         // Tab 4 option filter pills
         const ft = t.closest('.opt-ft-btn');
-        if (ft) { app.optFilterType = ft.dataset.ft; renderTab4(); return; }
+        if (ft) { app.optFilterType = ft.dataset.ft; renderTab4(); saveLastViewStateImmediate(); return; }
         const fq = t.closest('.opt-fq-btn');
-        if (fq) { app.optFilterQ = fq.dataset.fq; renderTab4(); return; }
-        // Tab 4 Drill guess
+        if (fq) { app.optFilterQ = fq.dataset.fq; renderTab4(); saveLastViewStateImmediate(); return; }
+        // Tab 4 Drill guess (locked after 1st answer per item so stats stay 100% accurate!)
         const dg = t.closest('.drill-guess-btn');
         if (dg) {
+          if (app.drillAnswered) return;
           const allOpts = app.state.aiAnalysis?.optionTransforms || [];
           const stats = app.state.drillStats;
           const wrongTypes = new Set(Object.keys(stats.attempts).filter(k => stats.attempts[k].total > stats.attempts[k].ok));
           const pool = app.drillOnlyWrong && wrongTypes.size > 0 ? allOpts.filter(o => wrongTypes.has(o.typeCode)) : allOpts;
           const cur = pool[app.drillIdx];
           if (!cur) return;
+          app.drillAnswered = true;
           const guess = dg.dataset.drillGuess;
           const ok = guess === cur.typeCode;
           if (!stats.attempts[cur.typeCode]) stats.attempts[cur.typeCode] = { ok: 0, total: 0 };
           stats.attempts[cur.typeCode].total += 1;
           if (ok) stats.attempts[cur.typeCode].ok += 1;
           scheduleSave();
+
+          // Lock & visually mark picked vs correct button
+          document.querySelectorAll('.drill-guess-btn').forEach(b => {
+            b.disabled = true;
+            const c = b.dataset.drillGuess;
+            if (c === cur.typeCode) {
+              b.className = 'drill-guess-btn py-2 px-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-left text-[11px] font-extrabold text-emerald-900';
+            } else if (c === guess && !ok) {
+              b.className = 'drill-guess-btn py-2 px-2 rounded-xl border-2 border-crimson-600 bg-crimson-50 text-left text-[11px] font-extrabold text-crimson-900';
+            } else {
+              b.classList.add('opacity-50');
+            }
+          });
+          // Live-update cumulative stats bars immediately
+          const barsBox = $('drillStatsBarsBox');
+          if (barsBox) {
+            barsBox.innerHTML = Object.values(TRANSFORM_TYPES).map(tp => {
+              const st = stats.attempts[tp.code] || { ok: 0, total: 0 };
+              const pct = st.total ? Math.round((st.ok / st.total) * 100) : 0;
+              return `<div class="flex items-center gap-2 text-[11px]">
+                <span class="w-28 truncate font-bold text-slate-700">${tp.icon} ${tp.label}</span>
+                <div class="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full ${tp.bar}" style="width:${pct}%"></div></div>
+                <span class="w-16 text-right font-mono text-[10.5px] text-slate-500">${st.ok}/${st.total} (${pct}%)</span>
+              </div>`;
+            }).join('');
+          }
 
           const fb = $('drillFeedbackBox');
           const tm = TRANSFORM_TYPES[cur.typeCode] || TRANSFORM_TYPES.PARAPHRASE;
@@ -4835,14 +6087,18 @@ ${hlSummary}
           return;
         }
         if (t.id === 'drillNextBtn') {
+          app.drillAnswered = false;
           app.drillIdx += 1;
           renderTab4();
+          saveLastViewStateImmediate();
           return;
         }
         if (t.id === 'toggleWrongOnlyBtn') {
+          app.drillAnswered = false;
           app.drillOnlyWrong = !app.drillOnlyWrong;
           app.drillIdx = 0;
           renderTab4();
+          saveLastViewStateImmediate();
           return;
         }
         // Delete local member
@@ -4864,11 +6120,84 @@ ${hlSummary}
         app.surfaces.note?.syncSizeAndRedraw();
       });
 
-      // Sync initial highlighter & canvas interaction state
-      updatePenCanvasInteraction();
+      // Save scroll positions (debounced) & save state on page hide/unload
+      $('leftScrollArea')?.addEventListener('scroll', scheduleSaveLastView, { passive: true });
+      $('rightScrollArea')?.addEventListener('scroll', scheduleSaveLastView, { passive: true });
+      window.addEventListener('pagehide', () => { saveLastViewStateImmediate(true); flushCloudSyncNow(true); });
+      window.addEventListener('beforeunload', () => { saveLastViewStateImmediate(true); flushCloudSyncNow(true); });
 
-      // Load initial built-in demo passage
-      await loadPassage(DEMO_PASSAGE);
+      // Restore exact last viewed screen (passage, layout, tabs, subtabs, zoom, xray, scroll)
+      app.restoringView = true;
+      const lastView = readLastViewState();
+      let initialPassage = await loadMetaFromDB('last_viewed_passage');
+      if (!initialPassage || !Array.isArray(initialPassage.paragraphs)) {
+        try {
+          const fb = JSON.parse(localStorage.getItem(userLocalKey('last_passage_fallback')) || localStorage.getItem('rt_last_passage_fallback') || 'null');
+          if (fb && Array.isArray(fb.paragraphs)) initialPassage = fb;
+        } catch (e) {}
+      }
+      if (!initialPassage || !Array.isArray(initialPassage.paragraphs)) {
+        initialPassage = DEMO_PASSAGE;
+      }
+
+      if (lastView) {
+        if (typeof lastView.zoom === 'number' && lastView.zoom >= 80 && lastView.zoom <= 140) {
+          app.zoom = lastView.zoom;
+          $('zoomLabel').textContent = app.zoom + '%';
+          $('passageParagraphs').style.fontSize = (15.5 * app.zoom / 100) + 'px';
+        }
+        if (typeof lastView.xray === 'boolean') {
+          app.xray = lastView.xray;
+          $('digitalPaper').classList.toggle('xray-mode', app.xray);
+          $('xrayBtn').classList.toggle('bg-slate-900', app.xray);
+          $('xrayBtn').classList.toggle('text-white', app.xray);
+        }
+        if (typeof lastView.stylusOnly === 'boolean') {
+          app.stylusOnly = lastView.stylusOnly;
+          $('stylusOnlyBtn').textContent = app.stylusOnly ? '✏️ 펜전용 ON' : '👆 손가락 허용';
+          $('stylusOnlyBtn').classList.toggle('bg-brand-700', app.stylusOnly);
+          $('stylusOnlyBtn').classList.toggle('bg-slate-600', !app.stylusOnly);
+        }
+        if (lastView.hlMode && ['criteria', 'axis1', 'axis2', 'axis3'].includes(lastView.hlMode)) {
+          app.hlMode = lastView.hlMode;
+        }
+        if (lastView.t3Sub && ['dims', 'flows', 'practice'].includes(lastView.t3Sub)) app.t3Sub = lastView.t3Sub;
+        if (lastView.t4Sub && ['paraMap', 'optList', 'typeDrill'].includes(lastView.t4Sub)) app.t4Sub = lastView.t4Sub;
+        if (typeof lastView.practiceSentIdx === 'number') app.practiceSentIdx = Math.max(0, lastView.practiceSentIdx);
+        if (typeof lastView.drillIdx === 'number') app.drillIdx = Math.max(0, lastView.drillIdx);
+        if (lastView.optFilterType) app.optFilterType = lastView.optFilterType;
+        if (lastView.optFilterQ) app.optFilterQ = lastView.optFilterQ;
+      }
+
+      updatePenCanvasInteraction();
+      await loadPassage(initialPassage, { preserveViewIndices: true, skipViewSave: true });
+
+      if (lastView) {
+        if (lastView.layoutMode && ['split', 'left', 'right'].includes(lastView.layoutMode)) {
+          setLayoutMode(lastView.layoutMode);
+        }
+        if (lastView.leftMode && ['digital', 'pdf', 'photo'].includes(lastView.leftMode)) {
+          // If last mode was photo but passage has no photos, fall back to digital cleanly
+          const targetLeft = (lastView.leftMode === 'photo' && !(app.state?.photos?.length)) ? 'digital' : lastView.leftMode;
+          switchLeftMode(targetLeft);
+        }
+        if (lastView.rightTab && ['tab1Submit', 'tab2Compare', 'tab3MultiDim', 'tab4Backtrack'].includes(lastView.rightTab)) {
+          switchRightTab(lastView.rightTab);
+        }
+        setTimeout(() => {
+          if (typeof lastView.leftScrollTop === 'number' && $('leftScrollArea')) {
+            $('leftScrollArea').scrollTop = lastView.leftScrollTop;
+          }
+          if (typeof lastView.rightScrollTop === 'number' && $('rightScrollArea')) {
+            $('rightScrollArea').scrollTop = lastView.rightScrollTop;
+          }
+          app.restoringView = false;
+          saveLastViewStateImmediate();
+        }, 120);
+      } else {
+        app.restoringView = false;
+        saveLastViewStateImmediate();
+      }
     }
 
     document.addEventListener('DOMContentLoaded', initAuth);
