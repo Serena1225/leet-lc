@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.6</title>
+  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.6.1</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -383,7 +383,7 @@
           <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg tracking-tight">RT</div>
           <div>
             <h1 class="text-lg font-extrabold tracking-tight">LEET RT독해 AI 코칭 스튜디오</h1>
-            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.6</p>
+            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.6.1</p>
           </div>
         </div>
       </div>
@@ -427,7 +427,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="font-extrabold text-sm text-slate-900 tracking-tight shrink-0">LEET RT독해</span>
-            <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.6</span>
+            <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.6.1</span>
             <button id="saveIndicator" type="button" title="클릭하여 클라우드 동기화 또는 연결 설정" style="contain: layout style;" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-2 py-0.5 rounded-full inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition">💾 자동저장됨</button>
           </div>
           <p id="headerPassageTitle" class="text-[11.5px] text-slate-500 truncate max-w-[180px] sm:max-w-md">2024학년도 [16~18] 시적 진실</p>
@@ -2125,7 +2125,7 @@
     async function loadMetaFromDB(key) {
       const scoped = await loadMetaRaw(scopedMetaKey(key));
       if (scoped !== null && scoped !== undefined) return scoped;
-      // Seamless 1-time fallback for legacy pre-v4.6 unscoped keys on this device
+      // Seamless 1-time fallback for legacy pre-v4.6.1 unscoped keys on this device
       return await loadMetaRaw(key);
     }
 
@@ -2261,7 +2261,7 @@
           const req = store.get(sk);
           req.onsuccess = () => {
             if (req.result) return resolve(req.result);
-            // Seamless fallback to legacy pre-v4.6 unscoped passage record on this device
+            // Seamless fallback to legacy pre-v4.6.1 unscoped passage record on this device
             const legReq = store.get(passageId);
             legReq.onsuccess = () => resolve(legReq.result || readLocalFallback());
             legReq.onerror = () => resolve(readLocalFallback());
@@ -2994,7 +2994,7 @@ function doPost(e) {
        ===================================================================== */
     async function loadPassage(passageObj, opts) {
       stopPassageTts();
-      stopSilentExamMode(true);
+      stopSilentExamMode(true, true);
       stopParaScanClock();
       app.passage = passageObj;
       const saved = await loadStateFromDB(passageObj.id);
@@ -3062,8 +3062,9 @@ function doPost(e) {
 
     function renderParagraphs() {
       const container = $('passageParagraphs');
+      if (!container || !app.passage) return;
       container.innerHTML = '';
-      const hlList = app.state.highlights || [];
+      const hlList = app.state?.highlights || [];
 
       (app.passage.paragraphs || []).forEach((paraText, pIdx) => {
         const wrap = document.createElement('div');
@@ -3860,6 +3861,7 @@ function doPost(e) {
 
     function renderQuestions() {
       const list = $('questionsList');
+      if (!list || !app.passage || !app.state) return;
       const qs = app.passage.questions || [];
       const ans = app.state.answers || {};
       const em = app.state.examMetrics || { readingSec: 0, qTimes: {}, deferred: {}, firstPicks: {}, pickChanges: {} };
@@ -5065,7 +5067,7 @@ function doPost(e) {
       showToast(`🔇 무음 실전 ${fmtMinSec(readLim + qLim)} 모드 시작! (지문 ${fmtMinSec(readLim)} → 문항 ${fmtMinSec(qLim)} · 마킹 3개 제한 ON)`);
     }
 
-    function stopSilentExamMode(silent) {
+    function stopSilentExamMode(silent, skipRender) {
       const em = app.examMode;
       clearInterval(em.handle);
       em.handle = null;
@@ -5075,7 +5077,7 @@ function doPost(e) {
       em.phaseSec = 0;
       app.markingDietOn = false;
       updateExamBarUI();
-      if (app.passage) {
+      if (!skipRender && app.passage && app.state) {
         renderParagraphs();
         renderQuestions();
       }
@@ -5183,6 +5185,9 @@ function doPost(e) {
 
     function renderExamPassageList(examData, isLocalSaved) {
       app.currentModalExam = examData;
+      if (examData && examData.year != null) {
+        app.examCache[String(examData.year)] = examData;
+      }
       const savedTag = isLocalSaved ? ' · 💾 이 기기 저장됨' : '';
       $('examListHeader').textContent = `✅ ${examData.examTitle || (examData.year + '학년도')} — 총 ${(examData.passages || []).length}개 지문${savedTag}`;
       $('examListActions')?.classList.remove('hidden');
@@ -8557,7 +8562,7 @@ ${paraText}
         }
         html += `</div>`;
       }
-      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.6 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
+      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.6.1 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
       return html;
     }
 
@@ -8767,6 +8772,8 @@ ${paraText}
       document.addEventListener('click', (e) => {
         if (!e.target.closest?.('#headerMoreMenu, #headerMoreBtn, #leftToolsMenu, #leftToolsMenuBtn, #rightMoreMenu, #rightMoreBtn')) {
           closeAllPopovers();
+        } else if (e.target.closest?.('#headerMoreMenu button, #rightMoreMenu button')) {
+          setTimeout(closeAllPopovers, 0);
         }
       });
 
@@ -9857,12 +9864,17 @@ ${paraText}
         // Pick passage from exam list
         const pp = t.closest('.pick-passage-btn');
         if (pp) {
-          const ex = app.examCache[pp.dataset.pickYear];
+          const ex = app.examCache[pp.dataset.pickYear] || app.currentModalExam;
           const pObj = ex?.passages?.[Number(pp.dataset.pickIdx)];
           if (pObj) {
-            loadPassage(pObj);
             $('examModal').classList.add('hidden');
-            showToast(`📖 ${pObj.year}학년도 [${pObj.qRange}] 로드 완료!`);
+            loadPassage(pObj).then(() => {
+              showToast(`📖 ${pObj.year}학년도 [${pObj.qRange}] 로드 완료!`);
+            }).catch((err) => {
+              showToast('지문 로드 오류: ' + (err?.message || err), 'error');
+            });
+          } else {
+            showToast('지문 데이터를 찾지 못했습니다. 연도를 다시 선택해 주세요.', 'warn');
           }
           return;
         }
