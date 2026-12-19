@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.7.2</title>
+  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.7.3</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -383,7 +383,7 @@
           <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg tracking-tight">RT</div>
           <div>
             <h1 class="text-lg font-extrabold tracking-tight">LEET RT독해 AI 코칭 스튜디오</h1>
-            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.7.2</p>
+            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.7.3</p>
           </div>
         </div>
       </div>
@@ -427,7 +427,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="font-extrabold text-sm text-slate-900 tracking-tight shrink-0">LEET RT독해</span>
-            <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.7.2</span>
+            <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.7.3</span>
             <button id="saveIndicator" type="button" title="클릭하여 클라우드 동기화 또는 연결 설정" style="contain: layout style;" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-2 py-0.5 rounded-full inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition">💾 자동저장됨</button>
           </div>
           <p id="headerPassageTitle" class="text-[11.5px] text-slate-500 truncate max-w-[180px] sm:max-w-md">2024학년도 [16~18] 시적 진실</p>
@@ -1302,7 +1302,7 @@
 
     const EXAM_YEARS = [
       '2009_pre','2009','2010','2011','2012','2013','2014','2015','2016','2017',
-      '2018','2019','2020','2021','2022','2023','2024','2025','2026','2027'
+      '2018','2019','2020','2021','2022','2023','2024','2025','2026','2027','2028_예상'
     ];
 
     const TRANSFORM_TYPES = {
@@ -2195,7 +2195,7 @@
     async function loadMetaFromDB(key) {
       const scoped = await loadMetaRaw(scopedMetaKey(key));
       if (scoped !== null && scoped !== undefined) return scoped;
-      // Seamless 1-time fallback for legacy pre-v4.7.2 unscoped keys on this device
+      // Seamless 1-time fallback for legacy pre-v4.7.3 unscoped keys on this device
       return await loadMetaRaw(key);
     }
 
@@ -2331,7 +2331,7 @@
           const req = store.get(sk);
           req.onsuccess = () => {
             if (req.result) return resolve(req.result);
-            // Seamless fallback to legacy pre-v4.7.2 unscoped passage record on this device
+            // Seamless fallback to legacy pre-v4.7.3 unscoped passage record on this device
             const legReq = store.get(passageId);
             legReq.onsuccess = () => resolve(legReq.result || readLocalFallback());
             legReq.onerror = () => resolve(readLocalFallback());
@@ -3418,17 +3418,29 @@ function doPost(e) {
       if (sc.loaded && !forceReload && sc.decks.length) return sc.decks;
 
       const deckMap = new Map();
-      // 1) Try auto-fetching study_cards.json from root or data/ folder on GitHub Pages
-      const candidateUrls = ['./study_cards.json', './data/study_cards.json'];
-      for (const u of candidateUrls) {
-        try {
-          const res = await fetch(`${u}?v=${Date.now()}`);
-          if (res.ok) {
+      // 1) Auto-fetch base study_cards.json AND separate 2028 predict/Nobel card bundle from root or data/ folder
+      const cardGroups = [
+        ['./study_cards.json', './data/study_cards.json', './data/study_cards_4.json'],
+        [
+          './data/leet_2028_predict_cards.json',
+          './data/leet_2028_predict_cards_2.json',
+          './leet_2028_predict_cards.json',
+          './leet_2028_predict_cards_2.json'
+        ]
+      ];
+      for (const group of cardGroups) {
+        for (const u of group) {
+          try {
+            const res = await fetch(`${encodeURI(u)}?v=${Date.now()}`);
+            if (!res.ok) continue;
             const data = await res.json();
-            normalizeStudyDeckList(data).forEach(d => deckMap.set(d.id, d));
-            if (deckMap.size) break;
-          }
-        } catch (e) {}
+            const list = normalizeStudyDeckList(data);
+            if (list.length) {
+              list.forEach(d => deckMap.set(d.id, d));
+              break;
+            }
+          } catch (e) {}
+        }
       }
 
       // 2) Merge any user-imported custom study card decks stored in IndexedDB
@@ -5832,12 +5844,21 @@ function doPost(e) {
     function renderYearButtons() {
       const grid = $('yearButtonsGrid');
       const savedSet = new Set(getLocalSavedExamYears());
-      grid.innerHTML = EXAM_YEARS.map(y => {
-        const lbl = y === '2009_pre' ? '2009예비' : y;
+      const allYears = EXAM_YEARS.slice();
+      for (const sy of savedSet) {
+        if (!allYears.includes(sy)) allYears.push(sy);
+      }
+      grid.innerHTML = allYears.map(y => {
+        const isPred = y === '2028_예상';
+        const lbl = y === '2009_pre' ? '2009예비' : isPred ? '🎯 2028예상' : y;
         const isLocal = savedSet.has(y);
-        const dot = isLocal ? '<span class="ml-1 inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 align-middle" title="이 기기에 PDF 변환 저장됨"></span>' : '';
-        const borderCls = isLocal ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white';
-        return `<button type="button" data-examyear="${y}" class="exam-year-btn py-2 px-1 rounded-xl border ${borderCls} hover:bg-brand-50 hover:border-brand-400 text-xs font-extrabold text-slate-700 transition">${lbl}${dot}</button>`;
+        const dot = isLocal ? '<span class="ml-1 inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 align-middle" title="이 기기에 저장됨"></span>' : '';
+        const borderCls = isPred
+          ? 'border-amber-300 bg-amber-50/70 text-amber-900'
+          : isLocal
+          ? 'border-emerald-300 bg-emerald-50/40 text-slate-700'
+          : 'border-slate-200 bg-white text-slate-700';
+        return `<button type="button" data-examyear="${escHtml(y)}" class="exam-year-btn py-2 px-1 rounded-xl border ${borderCls} hover:bg-brand-50 hover:border-brand-400 text-xs font-extrabold transition">${lbl}${dot}</button>`;
       }).join('');
     }
 
@@ -5857,13 +5878,31 @@ function doPost(e) {
         }
       }
       if (!data) {
-        try {
-          const res = await fetch(`./data/${year}.json?v=${Date.now()}`);
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          data = await res.json();
-          app.examCache[year] = data;
-        } catch (err) {
-          $('examListHeader').textContent = `⚠️ ${year}학년도 파일이 아직 없습니다. 상단 [📑 PDF → 디지털 지문 변환] 버튼으로 ${year}학년도 PDF를 선택하면 바로 변환됩니다!`;
+        const urls = year === '2028_예상'
+          ? [
+              './data/2028_predict_mock.json',
+              './data/2028_predict_mock_2.json',
+              './data/2028_예상.json',
+              './2028_predict_mock.json',
+              './2028_predict_mock_2.json'
+            ]
+          : [`./data/${year}.json`];
+        for (const rawUrl of urls) {
+          try {
+            const res = await fetch(`${encodeURI(rawUrl)}?v=${Date.now()}`);
+            if (!res.ok) continue;
+            const parsed = await res.json();
+            if (parsed && Array.isArray(parsed.passages)) {
+              data = parsed;
+              app.examCache[year] = data;
+              break;
+            }
+          } catch (e) {}
+        }
+        if (!data) {
+          $('examListHeader').textContent = year === '2028_예상'
+            ? '⚠️ data/2028_predict_mock.json 파일을 찾지 못했습니다. GitHub data/ 폴더에 올렸는지 확인하거나 [📂 내 JSON 열기]로 불러와 주세요.'
+            : `⚠️ ${year}학년도 파일이 아직 없습니다. 상단 [📑 PDF → 디지털 지문 변환] 버튼으로 ${year}학년도 PDF를 선택하면 바로 변환됩니다!`;
           return;
         }
       }
@@ -9249,7 +9288,7 @@ ${paraText}
         }
         html += `</div>`;
       }
-      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.7.2 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
+      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.7.3 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
       return html;
     }
 
