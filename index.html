@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.7</title>
+  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.7.1</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -383,7 +383,7 @@
           <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg tracking-tight">RT</div>
           <div>
             <h1 class="text-lg font-extrabold tracking-tight">LEET RT독해 AI 코칭 스튜디오</h1>
-            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.7</p>
+            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.7.1</p>
           </div>
         </div>
       </div>
@@ -427,7 +427,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="font-extrabold text-sm text-slate-900 tracking-tight shrink-0">LEET RT독해</span>
-            <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.7</span>
+            <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.7.1</span>
             <button id="saveIndicator" type="button" title="클릭하여 클라우드 동기화 또는 연결 설정" style="contain: layout style;" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-2 py-0.5 rounded-full inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition">💾 자동저장됨</button>
           </div>
           <p id="headerPassageTitle" class="text-[11.5px] text-slate-500 truncate max-w-[180px] sm:max-w-md">2024학년도 [16~18] 시적 진실</p>
@@ -622,7 +622,6 @@
                   <button id="sigMissedOnlyBtn" type="button" class="px-2 py-1 rounded-lg border text-[10.5px] font-extrabold transition bg-crimson-600 text-white border-crimson-600">🔥 놓친 것만</button>
                   <button id="sigDimInkBtn" type="button" class="px-2 py-1 rounded-lg border text-[10.5px] font-extrabold transition bg-slate-900 text-white border-slate-900">👻 필기 흐리게 ON</button>
                   <button id="openSignalModalFromBarBtn" type="button" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[10.5px] font-bold">📋 전체표</button>
-                  <button id="closeRadarFromPanelBtn" type="button" class="px-2 py-1 rounded-lg border border-crimson-200 bg-crimson-50 hover:bg-crimson-100 text-crimson-700 text-[10.5px] font-extrabold">✕ 끄기</button>
                 </div>
               </div>
               <div id="missedSignalChipList" class="flex flex-wrap gap-1.5"></div>
@@ -633,15 +632,12 @@
               <div id="hlPreviewLayer"></div>
               <canvas id="penCanvas" class="ink-base-canvas"></canvas>
               <canvas id="penLiveCanvas" class="ink-live-canvas"></canvas>
-              <div class="relative z-30 flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
                 <div class="min-w-0">
                   <span id="passageMetaField" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-800 border border-brand-100 mb-1.5">인문 · 문학/철학</span>
                   <h2 id="passageTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">[16~18] 시적 진실</h2>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <button id="paperRadarSwitchBtn" type="button" title="지문 위에서 바로 지문 레이더 켜기/끄기" class="px-2.5 py-1 rounded-full border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-[11px] font-extrabold shadow-2xs transition">📡 지문 레이더 OFF</button>
-                  <span id="passageMetaYear" class="text-xs font-bold text-slate-400">2024학년도</span>
-                </div>
+                <span id="passageMetaYear" class="text-xs font-bold text-slate-400 shrink-0">2024학년도</span>
               </div>
               <div id="visualNoteBanner" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium"></div>
               <div id="passageParagraphs" class="space-y-5 text-[15.5px] leading-[1.9] text-slate-800 select-text"></div>
@@ -677,25 +673,25 @@
 
           <!-- VIEW 3: OFFLINE PHOTO / SCREENSHOT / GOODNOTES DROP -->
           <div id="photoView" class="hidden min-h-full p-4 sm:p-5 flex flex-col gap-3">
-            <!-- Dedicated Always-Clickable Control Bar (Outside any canvas, z-40) -->
-            <div class="max-w-3xl w-full mx-auto bg-white rounded-2xl border border-slate-200 p-3 shadow-xs flex flex-wrap items-center justify-between gap-2 relative z-40">
+            <!-- Shared Hidden File Inputs -->
+            <input id="photoCameraInput" type="file" accept="image/*" capture="environment" class="sr-only" />
+            <input id="photoFileInput" type="file" accept="image/*" multiple class="sr-only" />
+
+            <!-- Control Bar (Shown ONLY after at least 1 photo is uploaded — zero duplication with empty Dropzone!) -->
+            <div id="photoTopBar" class="hidden max-w-3xl w-full mx-auto bg-white rounded-2xl border border-slate-200 p-3 shadow-xs flex flex-wrap items-center justify-between gap-2 relative z-40">
               <div class="flex flex-wrap items-center gap-1.5">
                 <label for="photoCameraInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-95 text-white text-xs font-bold shadow-xs transition">
-                  📷 사진 촬영
+                  📷 추가 촬영
                 </label>
-                <input id="photoCameraInput" type="file" accept="image/*" capture="environment" class="sr-only" />
-
                 <label for="photoFileInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white text-xs font-bold shadow-xs transition">
-                  🖼️ 사진·스샷 선택
+                  🖼️ 사진 추가
                 </label>
-                <input id="photoFileInput" type="file" accept="image/*" multiple class="sr-only" />
-
                 <button id="photoClipboardBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-crimson-600 hover:bg-crimson-700 active:scale-95 text-white text-xs font-bold shadow-xs transition">
                   📋 붙여넣기
                 </button>
               </div>
 
-              <div id="photoEditActions" class="hidden flex items-center gap-1.5">
+              <div id="photoEditActions" class="flex items-center gap-1.5">
                 <button id="photoRotateBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">🔄 90° 회전</button>
                 <button id="photoDeleteBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-crimson-50 hover:bg-crimson-100 text-crimson-700 text-xs font-bold">🗑️ 삭제</button>
               </div>
@@ -731,10 +727,7 @@
             <!-- Uploaded Photos Stage -->
             <div id="photoStageWrap" class="hidden max-w-3xl w-full mx-auto space-y-3">
               <!-- Page Tabs -->
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <div id="photoPageTabs" class="flex items-center gap-1.5 flex-wrap"></div>
-                <label for="photoFileInput" class="cursor-pointer px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">➕ 사진 추가</label>
-              </div>
+              <div id="photoPageTabs" class="flex items-center gap-1.5 flex-wrap"></div>
 
               <!-- Image + Dual-Layer Ink Canvas -->
               <div id="photoCanvasBox" class="relative bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex items-center justify-center min-h-[320px]">
@@ -774,7 +767,6 @@
               <div id="rightMoreMenu" class="hidden absolute right-0 mt-1.5 w-44 bg-white rounded-2xl shadow-xl border border-slate-200 p-1.5 space-y-1 z-50 text-xs">
                 <button id="openPasteJsonBtn" type="button" class="w-full text-left px-2.5 py-2 rounded-xl hover:bg-slate-100 text-slate-700 font-bold transition">📥 JSON 붙여넣기</button>
                 <button id="copyPromptBtn" type="button" class="w-full text-left px-2.5 py-2 rounded-xl hover:bg-slate-100 text-slate-700 font-bold transition">📋 채팅창용 복사</button>
-                <button id="openPdfModalSideBtn" type="button" class="w-full text-left px-2.5 py-2 rounded-xl hover:bg-slate-100 text-slate-700 font-bold transition">📄 PDF 리포트</button>
               </div>
             </div>
           </div>
@@ -1665,11 +1657,6 @@
         toggleBtn.textContent = onLabel;
         toggleBtn.className = 'px-2.5 py-1 rounded-xl border border-crimson-600 bg-crimson-600 hover:bg-crimson-700 text-xs font-extrabold text-white shadow-xs transition';
       }
-      const paperBtn = $('paperRadarSwitchBtn');
-      if (paperBtn) {
-        paperBtn.textContent = onLabel;
-        paperBtn.className = 'px-2.5 py-1 rounded-full border border-crimson-600 bg-crimson-600 hover:bg-crimson-700 text-white text-[11px] font-extrabold shadow-xs transition';
-      }
 
       const missedOnlyBtn = $('sigMissedOnlyBtn');
       if (missedOnlyBtn) {
@@ -2197,7 +2184,7 @@
     async function loadMetaFromDB(key) {
       const scoped = await loadMetaRaw(scopedMetaKey(key));
       if (scoped !== null && scoped !== undefined) return scoped;
-      // Seamless 1-time fallback for legacy pre-v4.7 unscoped keys on this device
+      // Seamless 1-time fallback for legacy pre-v4.7.1 unscoped keys on this device
       return await loadMetaRaw(key);
     }
 
@@ -2333,7 +2320,7 @@
           const req = store.get(sk);
           req.onsuccess = () => {
             if (req.result) return resolve(req.result);
-            // Seamless fallback to legacy pre-v4.7 unscoped passage record on this device
+            // Seamless fallback to legacy pre-v4.7.1 unscoped passage record on this device
             const legReq = store.get(passageId);
             legReq.onsuccess = () => resolve(legReq.result || readLocalFallback());
             legReq.onerror = () => resolve(readLocalFallback());
@@ -2806,7 +2793,6 @@ function doPost(e) {
       zoom: 100,
       xray: false,
       signalRadarOn: false,
-      signalRadarCats: { emph: true, option: true, proc: true, binary: false },
       signalMissedOnly: true,
       signalDimInk: true,
       signalModalCat: 'ALL',
@@ -3256,16 +3242,11 @@ function doPost(e) {
       }
 
       const toggleBtn = $('signalRadarToggleBtn');
-      const paperBtn = $('paperRadarSwitchBtn');
       if (!app.signalRadarOn) {
         $('missedSignalPanel')?.classList.add('hidden');
         if (toggleBtn) {
           toggleBtn.textContent = '📡 지문 레이더 OFF';
           toggleBtn.className = 'px-2.5 py-1 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-extrabold text-amber-900 transition';
-        }
-        if (paperBtn) {
-          paperBtn.textContent = '📡 지문 레이더 OFF';
-          paperBtn.className = 'px-2.5 py-1 rounded-full border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-[11px] font-extrabold shadow-2xs transition';
         }
         return;
       }
@@ -4238,7 +4219,7 @@ function doPost(e) {
         bar?.classList.add('hidden');
         if (mainBtn) {
           mainBtn.textContent = '🔊 지문 듣기';
-          mainBtn.className = 'px-2.5 py-1 rounded-lg border border-brand-200 bg-brand-50 hover:bg-brand-100 text-xs font-bold text-brand-800 transition';
+          mainBtn.className = 'px-2.5 py-2 rounded-xl border border-brand-200 bg-brand-50 hover:bg-brand-100 text-xs font-bold text-brand-800 transition text-left';
         }
         clearTtsParaHighlight();
         return;
@@ -4253,7 +4234,7 @@ function doPost(e) {
       if (ppBtn) ppBtn.textContent = tts.paused ? '▶ 이어듣기' : '⏸ 일시정지';
       if (mainBtn) {
         mainBtn.textContent = tts.paused ? '▶ 이어듣기' : '⏸ 읽는 중';
-        mainBtn.className = 'px-2.5 py-1 rounded-lg border border-brand-700 bg-brand-700 hover:bg-brand-800 text-xs font-bold text-white transition';
+        mainBtn.className = 'px-2.5 py-2 rounded-xl border border-brand-700 bg-brand-700 hover:bg-brand-800 text-xs font-bold text-white transition text-left';
       }
     }
 
@@ -5098,16 +5079,16 @@ function doPost(e) {
       }
 
       if (count === 0) {
+        $('photoTopBar')?.classList.add('hidden');
         $('photoDropzone').classList.remove('hidden');
         $('photoStageWrap').classList.add('hidden');
-        $('photoEditActions').classList.add('hidden');
         return;
       }
 
       if (app.activePhotoIdx >= count) app.activePhotoIdx = count - 1;
+      $('photoTopBar')?.classList.remove('hidden');
       $('photoDropzone').classList.add('hidden');
       $('photoStageWrap').classList.remove('hidden');
-      $('photoEditActions').classList.remove('hidden');
 
       $('photoPageTabs').innerHTML = photos.map((p, idx) => {
         const cls = idx === app.activePhotoIdx
@@ -9053,7 +9034,7 @@ ${paraText}
         }
         html += `</div>`;
       }
-      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.7 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
+      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.7.1 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
       return html;
     }
 
@@ -9263,7 +9244,7 @@ ${paraText}
       document.addEventListener('click', (e) => {
         if (!e.target.closest?.('#headerMoreMenu, #headerMoreBtn, #leftToolsMenu, #leftToolsMenuBtn, #rightMoreMenu, #rightMoreBtn')) {
           closeAllPopovers();
-        } else if (e.target.closest?.('#headerMoreMenu button, #rightMoreMenu button')) {
+        } else if (e.target.closest?.('#headerMoreMenu button, #rightMoreMenu button, #leftToolsMenu [data-jump-para]')) {
           setTimeout(closeAllPopovers, 0);
         }
       });
@@ -9336,10 +9317,6 @@ ${paraText}
         showToast(app.signalRadarOn ? '🎯 놓친 핵심 스포트라이트 ON — 내 필기를 흐리게 눌러 놓친 핵심만 띄웁니다!' : '🎯 놓친 핵심 스포트라이트 OFF');
       };
       $('signalRadarToggleBtn')?.addEventListener('click', toggleSignalRadar);
-      $('paperRadarSwitchBtn')?.addEventListener('click', toggleSignalRadar);
-      $('closeRadarFromPanelBtn')?.addEventListener('click', () => {
-        if (app.signalRadarOn) toggleSignalRadar();
-      });
       $('sigMissedOnlyBtn')?.addEventListener('click', () => {
         app.signalMissedOnly = !app.signalMissedOnly;
         renderParagraphs();
@@ -9367,20 +9344,27 @@ ${paraText}
       });
 
       // X-Ray, Replay, Zoom, Clear Highlights
+      const syncXrayBtnUI = () => {
+        const xb = $('xrayBtn');
+        if (!xb) return;
+        xb.className = 'px-2.5 py-2 rounded-xl border text-xs font-bold transition text-left ' +
+          (app.xray ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700');
+      };
       $('xrayBtn').addEventListener('click', () => {
         app.xray = !app.xray;
         $('digitalPaper').classList.toggle('xray-mode', app.xray);
-        $('xrayBtn').classList.toggle('bg-slate-900', app.xray);
-        $('xrayBtn').classList.toggle('text-white', app.xray);
+        syncXrayBtnUI();
+        saveLastViewStateImmediate();
+        closeAllPopovers();
       });
-      $('replayBtn').addEventListener('click', runReplay);
+      $('replayBtn').addEventListener('click', () => { closeAllPopovers(); runReplay(); });
 
       // TTS Audio Reader Controls
       if ('speechSynthesis' in window) {
         window.speechSynthesis.onvoiceschanged = () => { tts.voice = pickKoreanVoice(); };
         tts.voice = pickKoreanVoice();
       }
-      $('ttsToggleBtn')?.addEventListener('click', togglePauseResumeTts);
+      $('ttsToggleBtn')?.addEventListener('click', () => { closeAllPopovers(); togglePauseResumeTts(); });
       $('ttsPlayPauseBtn')?.addEventListener('click', togglePauseResumeTts);
       $('ttsStopBtn')?.addEventListener('click', () => { stopPassageTts(); showToast('⏹ 음성 읽기를 정지했습니다.'); });
       $('ttsPrevBtn')?.addEventListener('click', () => {
@@ -9698,7 +9682,6 @@ ${paraText}
       });
       $('openPasteJsonBtn').addEventListener('click', () => $('pasteJsonModal').classList.remove('hidden'));
       $('openPdfModalHeaderBtn').addEventListener('click', openPdfModal);
-      $('openPdfModalSideBtn').addEventListener('click', openPdfModal);
       document.querySelectorAll('[data-closemodal]').forEach(btn => {
         btn.addEventListener('click', () => $(btn.dataset.closemodal).classList.add('hidden'));
       });
@@ -10214,13 +10197,6 @@ ${paraText}
           return;
         }
         // 5-Signal Radar & Checklist Modal Delegated Clicks
-        const sigCatBtn = t.closest('[data-sigcat-toggle]');
-        if (sigCatBtn) {
-          const ck = sigCatBtn.dataset.sigcatToggle;
-          app.signalRadarCats[ck] = !app.signalRadarCats[ck];
-          renderParagraphs();
-          return;
-        }
         const sigModalTab = t.closest('[data-sigmodal-tab]');
         if (sigModalTab) {
           app.signalModalCat = sigModalTab.dataset.sigmodalTab;
@@ -10740,8 +10716,7 @@ ${paraText}
         if (typeof lastView.xray === 'boolean') {
           app.xray = lastView.xray;
           $('digitalPaper').classList.toggle('xray-mode', app.xray);
-          $('xrayBtn').classList.toggle('bg-slate-900', app.xray);
-          $('xrayBtn').classList.toggle('text-white', app.xray);
+          syncXrayBtnUI();
         }
         if (typeof lastView.stylusOnly === 'boolean') {
           app.stylusOnly = lastView.stylusOnly;
