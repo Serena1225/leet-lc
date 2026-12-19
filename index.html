@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.7.1</title>
+  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.7.2</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -383,7 +383,7 @@
           <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg tracking-tight">RT</div>
           <div>
             <h1 class="text-lg font-extrabold tracking-tight">LEET RT독해 AI 코칭 스튜디오</h1>
-            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.7.1</p>
+            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.7.2</p>
           </div>
         </div>
       </div>
@@ -427,7 +427,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="font-extrabold text-sm text-slate-900 tracking-tight shrink-0">LEET RT독해</span>
-            <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.7.1</span>
+            <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.7.2</span>
             <button id="saveIndicator" type="button" title="클릭하여 클라우드 동기화 또는 연결 설정" style="contain: layout style;" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-2 py-0.5 rounded-full inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition">💾 자동저장됨</button>
           </div>
           <p id="headerPassageTitle" class="text-[11.5px] text-slate-500 truncate max-w-[180px] sm:max-w-md">2024학년도 [16~18] 시적 진실</p>
@@ -1183,21 +1183,32 @@
       <div class="px-4 sm:px-5 py-2.5 border-b border-slate-200 bg-slate-50 shrink-0 space-y-2">
         <div id="studyDeckTabs" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
 
+        <input id="studyPdfFileInput" type="file" accept=".pdf,application/pdf" class="hidden" />
         <!-- Compact Controls Row -->
         <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs">
           <div class="flex items-center gap-1.5 flex-wrap">
             <div class="inline-flex bg-slate-200/80 p-0.5 rounded-xl gap-0.5">
               <button type="button" id="studyViewSingleBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-brand-800 shadow-2xs transition">🃏 1장씩</button>
               <button type="button" id="studyViewListBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white/70 transition">📋 목록</button>
+              <button type="button" id="studyViewPdfBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white/70 transition">📑 원본 PDF</button>
             </div>
             <select id="studySectionSelect" class="px-2.5 py-1 rounded-xl border border-slate-300 bg-white text-[11.5px] font-bold text-slate-700 max-w-[200px] focus:outline-none focus:ring-2 focus:ring-brand-600">
               <option value="ALL">전체 유형</option>
             </select>
             <input id="studySearchInput" type="text" placeholder="키워드·연도 검색" class="px-2.5 py-1 rounded-xl border border-slate-300 bg-white text-[11.5px] w-32 sm:w-44 focus:outline-none focus:ring-2 focus:ring-brand-600" />
           </div>
-          <div class="flex items-center gap-1.5 flex-wrap">
+          <div id="studyCardRightControls" class="flex items-center gap-1.5 flex-wrap">
             <button type="button" id="studyStarOnlyBtn" class="px-2.5 py-1 rounded-xl border border-slate-300 bg-white hover:bg-amber-50 text-slate-700 text-[11px] font-extrabold transition">★ 취약만</button>
             <button type="button" id="studyBlindOptBtn" class="px-2.5 py-1 rounded-xl border border-brand-300 bg-brand-50 hover:bg-brand-100 text-brand-800 text-[11px] font-extrabold transition" title="선지를 먼저 가리고 지문만으로 함정·재진술을 예측해 보는 모드">🙈 선지 가리기</button>
+          </div>
+          <div id="studyPdfRightControls" class="hidden flex items-center gap-1.5 flex-wrap">
+            <div class="inline-flex items-center bg-white border border-slate-300 rounded-xl px-1 py-0.5 text-[11px] font-extrabold text-slate-700">
+              <button type="button" id="studyPdfZoomOutBtn" class="px-1.5 py-0.5 hover:text-brand-700">−</button>
+              <span id="studyPdfZoomLabel" class="px-1 min-w-[38px] text-center">100%</span>
+              <button type="button" id="studyPdfZoomInBtn" class="px-1.5 py-0.5 hover:text-brand-700">+</button>
+            </div>
+            <label for="studyPdfFileInput" class="cursor-pointer px-2.5 py-1 rounded-xl border border-brand-300 bg-brand-50 hover:bg-brand-100 text-brand-800 text-[11px] font-extrabold transition">📂 내 PDF 연결</label>
+            <button type="button" id="studyPdfNewTabBtn" class="hidden px-2.5 py-1 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-bold transition">↗ 새 탭</button>
           </div>
         </div>
       </div>
@@ -2184,7 +2195,7 @@
     async function loadMetaFromDB(key) {
       const scoped = await loadMetaRaw(scopedMetaKey(key));
       if (scoped !== null && scoped !== undefined) return scoped;
-      // Seamless 1-time fallback for legacy pre-v4.7.1 unscoped keys on this device
+      // Seamless 1-time fallback for legacy pre-v4.7.2 unscoped keys on this device
       return await loadMetaRaw(key);
     }
 
@@ -2320,7 +2331,7 @@
           const req = store.get(sk);
           req.onsuccess = () => {
             if (req.result) return resolve(req.result);
-            // Seamless fallback to legacy pre-v4.7.1 unscoped passage record on this device
+            // Seamless fallback to legacy pre-v4.7.2 unscoped passage record on this device
             const legReq = store.get(passageId);
             legReq.onsuccess = () => resolve(legReq.result || readLocalFallback());
             legReq.onerror = () => resolve(readLocalFallback());
@@ -2802,14 +2813,19 @@ function doPost(e) {
         loaded: false,
         decks: [],
         activeDeckId: '',
-        viewMode: 'single',   // 'single' | 'list'
+        viewMode: 'single',   // 'single' | 'list' | 'pdf'
         section: 'ALL',
         search: '',
         starOnly: false,
         blindOption: false,
         revealedOptMap: {},
         cardIdx: 0,
-        listLimit: 80
+        listLimit: 80,
+        pdfPage: 1,
+        pdfTotalPages: 0,
+        pdfZoom: 100,
+        pdfDocs: {},          // deckId -> { doc, blobUrl, sourceUrl, numPages }
+        pdfRenderSeq: 0
       },
       replaying: false,
       penOn: false,
@@ -3489,6 +3505,191 @@ function doPost(e) {
       });
     }
 
+    async function loadStudyDeckPdf(deck, forceReload) {
+      if (!deck) return null;
+      const sc = app.studyCards;
+      if (!forceReload && sc.pdfDocs[deck.id]) return sc.pdfDocs[deck.id];
+
+      const pdfjsLib = await ensurePdfJsLoaded();
+      const openDocFromBytes = async (u8, meta) => {
+        let doc;
+        try {
+          doc = await pdfjsLib.getDocument({ data: u8.slice(0) }).promise;
+        } catch (err) {
+          doc = await pdfjsLib.getDocument({ data: u8.slice(0), disableWorker: true }).promise;
+        }
+        const blobUrl = URL.createObjectURL(new Blob([u8], { type: 'application/pdf' }));
+        const entry = { doc, numPages: doc.numPages, blobUrl, sourceUrl: meta.sourceUrl || '', fromLocal: !!meta.fromLocal };
+        sc.pdfDocs[deck.id] = entry;
+        return entry;
+      };
+
+      // 1) Check IndexedDB per-deck user-attached PDF first (works offline / before GitHub upload!)
+      try {
+        const savedBuf = await loadMetaRaw('study_pdf_bytes_' + deck.id);
+        if (savedBuf && (savedBuf instanceof ArrayBuffer || ArrayBuffer.isView(savedBuf))) {
+          const u8 = savedBuf instanceof Uint8Array ? savedBuf : new Uint8Array(savedBuf);
+          if (u8.byteLength > 200) return await openDocFromBytes(u8, { fromLocal: true });
+        }
+      } catch (e) {}
+
+      // 2) Auto-fetch from deck.pdfPaths on GitHub Pages (./pdf/<name> or ./<name>)
+      const paths = Array.isArray(deck.pdfPaths) ? deck.pdfPaths.slice() : [];
+      if (deck.pdfFile && !paths.some(p => p.endsWith(deck.pdfFile))) {
+        paths.unshift('./pdf/' + deck.pdfFile, './' + deck.pdfFile);
+      }
+      for (const rawPath of paths) {
+        try {
+          const res = await fetch(encodeURI(rawPath));
+          if (!res.ok) continue;
+          const ct = (res.headers.get('content-type') || '').toLowerCase();
+          const buf = await res.arrayBuffer();
+          const u8 = new Uint8Array(buf);
+          // Verify actual %PDF header (so GitHub Pages 404 HTML is never mistaken for a PDF)
+          if (u8.byteLength > 200 && u8[0] === 0x25 && u8[1] === 0x50 && u8[2] === 0x44 && u8[3] === 0x46) {
+            return await openDocFromBytes(u8, { sourceUrl: encodeURI(rawPath), fromLocal: false });
+          }
+          if (ct.includes('pdf') && u8.byteLength > 200) {
+            return await openDocFromBytes(u8, { sourceUrl: encodeURI(rawPath), fromLocal: false });
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    async function attachLocalStudyPdf(file) {
+      const deck = getActiveStudyDeck();
+      if (!file || !deck) return;
+      try {
+        const buf = await file.arrayBuffer();
+        const u8 = new Uint8Array(buf);
+        if (u8.byteLength < 100 || !(u8[0] === 0x25 && u8[1] === 0x50 && u8[2] === 0x44 && u8[3] === 0x46)) {
+          showToast('유효한 PDF 파일이 아닙니다.', 'error');
+          return;
+        }
+        await saveMetaRaw('study_pdf_bytes_' + deck.id, buf);
+        // If same PDF belongs to paired ontology deck (T1 & T2 share 온톨로지 매뉴얼t1~2.pdf), share it automatically!
+        if (deck.pdfFile) {
+          for (const other of (app.studyCards.decks || [])) {
+            if (other.id !== deck.id && other.pdfFile === deck.pdfFile) {
+              await saveMetaRaw('study_pdf_bytes_' + other.id, buf);
+              delete app.studyCards.pdfDocs[other.id];
+            }
+          }
+        }
+        delete app.studyCards.pdfDocs[deck.id];
+        app.studyCards.viewMode = 'pdf';
+        showToast(`✅ "${deck.badge || deck.title}" 원본 PDF를 이 기기에 영구 연결했습니다!`);
+        renderStudyCardModal();
+      } catch (err) {
+        showToast('PDF 연결 오류: ' + err.message, 'error');
+      }
+    }
+
+    async function renderStudyPdfView(deck, bodyEl, footerEl) {
+      const sc = app.studyCards;
+      const mySeq = ++sc.pdfRenderSeq;
+      const newTabBtn = $('studyPdfNewTabBtn');
+      const zoomLbl = $('studyPdfZoomLabel');
+      if (zoomLbl) zoomLbl.textContent = sc.pdfZoom + '%';
+
+      bodyEl.innerHTML = `<div class="p-10 text-center text-xs font-bold text-slate-500">⏳ 원본 PDF 불러오는 중... (${escHtml(deck.pdfFile || deck.title)})</div>`;
+      footerEl?.classList.add('hidden');
+      newTabBtn?.classList.add('hidden');
+
+      let entry = null;
+      try {
+        entry = await loadStudyDeckPdf(deck, false);
+      } catch (err) {
+        if (mySeq !== sc.pdfRenderSeq) return;
+        bodyEl.innerHTML = `<div class="max-w-lg mx-auto my-8 rounded-3xl border border-crimson-200 bg-white p-6 text-center text-xs text-crimson-700 font-bold">PDF 로딩 오류: ${escHtml(err.message)}</div>`;
+        return;
+      }
+      if (mySeq !== sc.pdfRenderSeq) return;
+
+      if (!entry) {
+        const expectedName = deck.pdfFile || '해당_특강.pdf';
+        bodyEl.innerHTML = `
+          <div class="max-w-lg mx-auto my-6 rounded-3xl border-2 border-dashed border-brand-300 bg-white p-6 sm:p-7 text-center space-y-3.5 shadow-xs">
+            <div class="text-4xl">📑</div>
+            <h4 class="text-base font-extrabold text-slate-900">원본 PDF가 아직 연결되지 않았습니다</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              GitHub 저장소의 <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold">pdf/</code> 폴더(또는 <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold">index.html</code>과 같은 폴더)에<br/>
+              <code class="bg-amber-50 border border-amber-200 text-amber-950 px-2 py-0.5 rounded font-bold inline-block mt-1">${escHtml(expectedName)}</code><br/>
+              파일을 올리면 PC·아이패드 어디서나 그림·그래프 원본이 자동으로 열립니다.
+            </p>
+            <div class="pt-1 flex flex-col sm:flex-row items-center justify-center gap-2">
+              <label for="studyPdfFileInput" class="cursor-pointer px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold shadow-md transition">
+                📂 지금 내 기기에서 이 PDF 연결하기
+              </label>
+              <button type="button" data-study-back-single="1" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">🃏 카드로 돌아가기</button>
+            </div>
+            <p class="text-[11px] text-slate-400">한 번 연결하면 이 기기(IndexedDB)에 영구 저장되어 다음부터 바로 열립니다.</p>
+          </div>
+        `;
+        return;
+      }
+
+      sc.pdfTotalPages = entry.numPages;
+      if (sc.pdfPage < 1) sc.pdfPage = 1;
+      if (sc.pdfPage > entry.numPages) sc.pdfPage = entry.numPages;
+
+      if (newTabBtn) {
+        newTabBtn.classList.remove('hidden');
+        newTabBtn.dataset.pdfurl = entry.sourceUrl || entry.blobUrl || '';
+      }
+
+      // Sync bottom navigation bar with PDF pages (reuses existing footer — zero duplicate buttons!)
+      footerEl?.classList.remove('hidden');
+      if ($('studyCardProgressTxt')) $('studyCardProgressTxt').textContent = `p. ${sc.pdfPage} / ${entry.numPages}`;
+      if ($('studyCardProgressBar')) $('studyCardProgressBar').style.width = `${Math.round((sc.pdfPage / entry.numPages) * 100)}%`;
+      if ($('studyPrevBtn')) $('studyPrevBtn').disabled = sc.pdfPage <= 1;
+      if ($('studyNextBtn')) $('studyNextBtn').disabled = sc.pdfPage >= entry.numPages;
+
+      bodyEl.innerHTML = `
+        <div class="flex flex-col items-center gap-2.5">
+          <div class="w-full max-w-3xl flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-slate-500">
+            <span class="font-bold text-slate-700 truncate">📑 ${escHtml(deck.pdfFile || deck.title)} ${entry.fromLocal ? '· 💾 기기 저장됨' : '· ☁️ 저장소 연결됨'}</span>
+            <div class="flex items-center gap-1.5">
+              <span>페이지 이동:</span>
+              <input id="studyPdfPageJumpInput" type="number" min="1" max="${entry.numPages}" value="${sc.pdfPage}" class="w-14 px-2 py-0.5 rounded-lg border border-slate-300 bg-white text-center font-bold text-slate-800" />
+              <span>/ ${entry.numPages}</span>
+            </div>
+          </div>
+          <div class="w-full overflow-x-auto flex justify-center">
+            <canvas id="studyPdfCanvas" class="rounded-2xl shadow-md border border-slate-200 bg-white block"></canvas>
+          </div>
+        </div>
+      `;
+
+      try {
+        const page = await entry.doc.getPage(sc.pdfPage);
+        if (mySeq !== sc.pdfRenderSeq) return;
+        const canvas = $('studyPdfCanvas');
+        if (!canvas) return;
+        const baseVp = page.getViewport({ scale: 1 });
+        const availW = Math.max(280, Math.min(820, (bodyEl.clientWidth || 760) - 32));
+        const fitScale = availW / baseVp.width;
+        const cssScale = fitScale * (sc.pdfZoom / 100);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const vp = page.getViewport({ scale: cssScale * dpr });
+
+        canvas.width = Math.floor(vp.width);
+        canvas.height = Math.floor(vp.height);
+        canvas.style.width = Math.floor(baseVp.width * cssScale) + 'px';
+        canvas.style.height = Math.floor(baseVp.height * cssScale) + 'px';
+
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      } catch (err) {
+        if (mySeq === sc.pdfRenderSeq) {
+          bodyEl.innerHTML = `<div class="p-8 text-center text-xs font-bold text-crimson-700">페이지 렌더링 실패: ${escHtml(err.message)}</div>`;
+        }
+      }
+    }
+
     function renderStudyCardModal() {
       const sc = app.studyCards;
       const decks = sc.decks || [];
@@ -3501,6 +3702,7 @@ function doPost(e) {
       const blindBtn = $('studyBlindOptBtn');
       const singleBtn = $('studyViewSingleBtn');
       const listBtn = $('studyViewListBtn');
+      const pdfBtn = $('studyViewPdfBtn');
       if (!bodyEl || !tabsEl) return;
 
       const totalCardsAll = decks.reduce((acc, d) => acc + (d.cards?.length || 0), 0);
@@ -3558,13 +3760,26 @@ function doPost(e) {
           }).join('');
       }
 
-      // 3) Sync Control Toggle Styles
-      if (singleBtn && listBtn) {
+      // 3) Sync Control Toggle Styles (3-way: single | list | pdf)
+      const isPdfMode = sc.viewMode === 'pdf';
+      if (singleBtn && listBtn && pdfBtn) {
         singleBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] transition ' +
           (sc.viewMode === 'single' ? 'font-extrabold bg-white text-brand-800 shadow-2xs' : 'font-bold text-slate-600 hover:bg-white/70');
         listBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] transition ' +
           (sc.viewMode === 'list' ? 'font-extrabold bg-white text-brand-800 shadow-2xs' : 'font-bold text-slate-600 hover:bg-white/70');
+        pdfBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] transition ' +
+          (isPdfMode ? 'font-extrabold bg-brand-700 text-white shadow-2xs' : 'font-bold text-slate-600 hover:bg-white/70');
       }
+      if (secSel) secSel.classList.toggle('hidden', isPdfMode);
+      $('studySearchInput')?.classList.toggle('hidden', isPdfMode);
+      $('studyCardRightControls')?.classList.toggle('hidden', isPdfMode);
+      $('studyPdfRightControls')?.classList.toggle('hidden', !isPdfMode);
+
+      if (isPdfMode) {
+        renderStudyPdfView(deck, bodyEl, footerEl);
+        return;
+      }
+
       if (starBtn) {
         const deckStarCnt = (deck.cards || []).filter(c => stars.has(c.id)).length;
         starBtn.textContent = sc.starOnly ? `★ 취약만 (${deckStarCnt})` : `★ 취약 (${deckStarCnt})`;
@@ -3692,7 +3907,7 @@ function doPost(e) {
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-800 border border-brand-200 text-[11px] font-extrabold">${escHtml(card.section || deck.badge || '')}</span>
                 ${card.source ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-[10.5px] font-bold">${escHtml(card.source)}</span>` : ''}
-                ${card.page ? `<span class="text-[10.5px] font-bold text-slate-400">p.${card.page}</span>` : ''}
+                ${(card.pdfPage || card.page) ? `<button type="button" data-study-openpdf="${card.pdfPage || card.page}" class="px-2 py-0.5 rounded-full border text-[10.5px] font-extrabold transition ${card.hasDiagram ? 'bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-brand-50 hover:text-brand-800'}" title="이 카드의 원본 PDF 페이지 바로 보기">${card.hasDiagram ? '📊 원본 그림' : '📑 원본'} p.${card.pdfPage || card.page}</button>` : ''}
               </div>
               <div class="flex items-center gap-1.5">
                 <button type="button" data-study-star="${escHtml(card.id)}" class="px-2.5 py-1 rounded-xl border text-[11px] font-extrabold transition ${isStar ? 'bg-crimson-600 text-white border-crimson-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-amber-50'}">${isStar ? '★ 취약' : '☆ 취약'}</button>
@@ -9034,7 +9249,7 @@ ${paraText}
         }
         html += `</div>`;
       }
-      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.7.1 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
+      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.7.2 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
       return html;
     }
 
@@ -9626,6 +9841,43 @@ ${paraText}
         app.studyCards.viewMode = 'list';
         renderStudyCardModal();
       });
+      $('studyViewPdfBtn')?.addEventListener('click', () => {
+        const deck = getActiveStudyDeck();
+        const filtered = getFilteredStudyCards(deck);
+        const curCard = filtered[app.studyCards.cardIdx];
+        if (curCard && (curCard.pdfPage || curCard.page)) {
+          app.studyCards.pdfPage = Number(curCard.pdfPage || curCard.page) || 1;
+        } else if (!app.studyCards.pdfPage) {
+          app.studyCards.pdfPage = 1;
+        }
+        app.studyCards.viewMode = 'pdf';
+        renderStudyCardModal();
+      });
+      $('studyPdfFileInput')?.addEventListener('change', async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        await attachLocalStudyPdf(f);
+        e.target.value = '';
+      });
+      $('studyPdfZoomOutBtn')?.addEventListener('click', () => {
+        app.studyCards.pdfZoom = Math.max(60, (app.studyCards.pdfZoom || 100) - 15);
+        renderStudyCardModal();
+      });
+      $('studyPdfZoomInBtn')?.addEventListener('click', () => {
+        app.studyCards.pdfZoom = Math.min(200, (app.studyCards.pdfZoom || 100) + 15);
+        renderStudyCardModal();
+      });
+      $('studyPdfNewTabBtn')?.addEventListener('click', () => {
+        const u = $('studyPdfNewTabBtn')?.dataset?.pdfurl;
+        if (u) window.open(u + '#page=' + (app.studyCards.pdfPage || 1), '_blank', 'noopener');
+      });
+      $('studyCardBody')?.addEventListener('change', (e) => {
+        if (e.target && e.target.id === 'studyPdfPageJumpInput') {
+          const val = Math.max(1, Math.min(app.studyCards.pdfTotalPages || 999, Number(e.target.value) || 1));
+          app.studyCards.pdfPage = val;
+          renderStudyCardModal();
+        }
+      });
       $('studySectionSelect')?.addEventListener('change', (e) => {
         app.studyCards.section = e.target.value || 'ALL';
         app.studyCards.cardIdx = 0;
@@ -9649,6 +9901,14 @@ ${paraText}
         renderStudyCardModal();
       });
       $('studyPrevBtn')?.addEventListener('click', () => {
+        if (app.studyCards.viewMode === 'pdf') {
+          if (app.studyCards.pdfPage > 1) {
+            app.studyCards.pdfPage -= 1;
+            renderStudyCardModal();
+            $('studyCardBody')?.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+          return;
+        }
         if (app.studyCards.cardIdx > 0) {
           app.studyCards.cardIdx -= 1;
           renderStudyCardModal();
@@ -9656,6 +9916,14 @@ ${paraText}
         }
       });
       $('studyNextBtn')?.addEventListener('click', () => {
+        if (app.studyCards.viewMode === 'pdf') {
+          if (app.studyCards.pdfPage < (app.studyCards.pdfTotalPages || 1)) {
+            app.studyCards.pdfPage += 1;
+            renderStudyCardModal();
+            $('studyCardBody')?.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+          return;
+        }
         const deck = getActiveStudyDeck();
         const filtered = getFilteredStudyCards(deck);
         if (app.studyCards.cardIdx < filtered.length - 1) {
@@ -9668,7 +9936,7 @@ ${paraText}
         if ($('studyCardModal')?.classList.contains('hidden')) return;
         const tag = document.activeElement?.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-        if (app.studyCards.viewMode !== 'single') return;
+        if (app.studyCards.viewMode !== 'single' && app.studyCards.viewMode !== 'pdf') return;
         if (e.key === 'ArrowLeft') $('studyPrevBtn')?.click();
         else if (e.key === 'ArrowRight') $('studyNextBtn')?.click();
       });
@@ -10601,7 +10869,22 @@ ${paraText}
           app.studyCards.listLimit = 80;
           const posMap = getStudyDeckPosMap();
           app.studyCards.cardIdx = Number(posMap[did]) || 0;
+          const newDeck = getActiveStudyDeck();
+          const curCard = newDeck?.cards?.[app.studyCards.cardIdx] || newDeck?.cards?.[0];
+          app.studyCards.pdfPage = Number(curCard?.pdfPage || curCard?.page) || 1;
           if ($('studySearchInput')) $('studySearchInput').value = '';
+          renderStudyCardModal();
+          return;
+        }
+        const sOpenPdfBtn = t.closest('[data-study-openpdf]');
+        if (sOpenPdfBtn) {
+          app.studyCards.pdfPage = Number(sOpenPdfBtn.dataset.studyOpenpdf) || 1;
+          app.studyCards.viewMode = 'pdf';
+          renderStudyCardModal();
+          return;
+        }
+        if (t.closest('[data-study-back-single]')) {
+          app.studyCards.viewMode = 'single';
           renderStudyCardModal();
           return;
         }
