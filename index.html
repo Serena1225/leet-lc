@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.6.1</title>
+  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.7</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -356,7 +356,7 @@
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      #authGate, #appShell, #examModal, #settingsModal, #pasteJsonModal, #pdfExportModal, #signalModal, #silentAlertModal, #toastContainer {
+      #authGate, #appShell, #examModal, #settingsModal, #pasteJsonModal, #pdfExportModal, #signalModal, #silentAlertModal, #studyCardModal, #toastContainer {
         display: none !important;
       }
       #printReportRoot {
@@ -383,7 +383,7 @@
           <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg tracking-tight">RT</div>
           <div>
             <h1 class="text-lg font-extrabold tracking-tight">LEET RT독해 AI 코칭 스튜디오</h1>
-            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.6.1</p>
+            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.7</p>
           </div>
         </div>
       </div>
@@ -427,7 +427,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="font-extrabold text-sm text-slate-900 tracking-tight shrink-0">LEET RT독해</span>
-            <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.6.1</span>
+            <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.7</span>
             <button id="saveIndicator" type="button" title="클릭하여 클라우드 동기화 또는 연결 설정" style="contain: layout style;" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-2 py-0.5 rounded-full inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition">💾 자동저장됨</button>
           </div>
           <p id="headerPassageTitle" class="text-[11.5px] text-slate-500 truncate max-w-[180px] sm:max-w-md">2024학년도 [16~18] 시적 진실</p>
@@ -447,6 +447,9 @@
 
         <button id="openExamModalBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-xs font-bold transition">
           📚 기출
+        </button>
+        <button id="openStudyCardModalBtn" type="button" title="독해 슬라이드 · 온톨로지 사고패턴 공부카드 (study_cards.json)" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-extrabold transition shrink-0">
+          📖 공부카드
         </button>
         <button id="openSettingsBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1" title="API·클라우드·회원 설정">
           <span>⚙️</span>
@@ -522,7 +525,7 @@
             </div>
 
             <div class="flex items-center gap-1.5">
-              <button id="signalRadarToggleBtn" type="button" class="px-2.5 py-1 rounded-xl border border-crimson-200 bg-crimson-50 hover:bg-crimson-100 text-xs font-extrabold text-crimson-800 transition" title="내 필기를 흐리게 눌러 내가 놓친 핵심 출제 시그널만 스포트라이트로 확인">🎯 놓친 핵심</button>
+              <button id="signalRadarToggleBtn" type="button" class="px-2.5 py-1 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-extrabold text-amber-900 transition" title="지문 레이더 켜기/끄기 — 내 필기를 흐리게 눌러 놓친 핵심 출제 시그널만 스포트라이트로 확인">📡 지문 레이더 OFF</button>
 
               <!-- Secondary Reading Tools Popover -->
               <div class="relative">
@@ -619,6 +622,7 @@
                   <button id="sigMissedOnlyBtn" type="button" class="px-2 py-1 rounded-lg border text-[10.5px] font-extrabold transition bg-crimson-600 text-white border-crimson-600">🔥 놓친 것만</button>
                   <button id="sigDimInkBtn" type="button" class="px-2 py-1 rounded-lg border text-[10.5px] font-extrabold transition bg-slate-900 text-white border-slate-900">👻 필기 흐리게 ON</button>
                   <button id="openSignalModalFromBarBtn" type="button" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[10.5px] font-bold">📋 전체표</button>
+                  <button id="closeRadarFromPanelBtn" type="button" class="px-2 py-1 rounded-lg border border-crimson-200 bg-crimson-50 hover:bg-crimson-100 text-crimson-700 text-[10.5px] font-extrabold">✕ 끄기</button>
                 </div>
               </div>
               <div id="missedSignalChipList" class="flex flex-wrap gap-1.5"></div>
@@ -629,12 +633,15 @@
               <div id="hlPreviewLayer"></div>
               <canvas id="penCanvas" class="ink-base-canvas"></canvas>
               <canvas id="penLiveCanvas" class="ink-live-canvas"></canvas>
-              <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
-                <div>
+              <div class="relative z-30 flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+                <div class="min-w-0">
                   <span id="passageMetaField" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-800 border border-brand-100 mb-1.5">인문 · 문학/철학</span>
                   <h2 id="passageTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">[16~18] 시적 진실</h2>
                 </div>
-                <span id="passageMetaYear" class="text-xs font-bold text-slate-400">2024학년도</span>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button id="paperRadarSwitchBtn" type="button" title="지문 위에서 바로 지문 레이더 켜기/끄기" class="px-2.5 py-1 rounded-full border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-[11px] font-extrabold shadow-2xs transition">📡 지문 레이더 OFF</button>
+                  <span id="passageMetaYear" class="text-xs font-bold text-slate-400">2024학년도</span>
+                </div>
               </div>
               <div id="visualNoteBanner" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium"></div>
               <div id="passageParagraphs" class="space-y-5 text-[15.5px] leading-[1.9] text-slate-800 select-text"></div>
@@ -1161,6 +1168,65 @@
     </div>
   </div>
 
+  <!-- Modal G: Study Cards Viewer (독해 슬라이드 · 온톨로지 사고패턴 공부카드) -->
+  <div id="studyCardModal" class="hidden fixed inset-0 z-[75] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl h-[91vh] flex flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0 bg-gradient-to-r from-brand-900 via-brand-800 to-slate-900 text-white">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 class="text-base font-extrabold tracking-tight">📖 독해·사고패턴 공부카드</h3>
+            <span id="studyCardTotalBadge" class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-teal-100">불러오는 중...</span>
+          </div>
+          <p class="text-[11px] text-teal-100/85 mt-0.5 truncate">기출 풀이 없이 독해 원리·사고패턴을 1장씩 넘기며 체화하는 전용 학습 카드</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <label for="studyCardFileInput" class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] font-extrabold transition">📂 JSON 추가</label>
+          <input id="studyCardFileInput" type="file" accept=".json,application/json" class="hidden" />
+          <button data-closemodal="studyCardModal" type="button" class="w-8 h-8 rounded-full hover:bg-white/15 text-white font-bold">✕</button>
+        </div>
+      </div>
+
+      <!-- Deck Selector Strip -->
+      <div class="px-4 sm:px-5 py-2.5 border-b border-slate-200 bg-slate-50 shrink-0 space-y-2">
+        <div id="studyDeckTabs" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+
+        <!-- Compact Controls Row -->
+        <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <div class="inline-flex bg-slate-200/80 p-0.5 rounded-xl gap-0.5">
+              <button type="button" id="studyViewSingleBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-brand-800 shadow-2xs transition">🃏 1장씩</button>
+              <button type="button" id="studyViewListBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white/70 transition">📋 목록</button>
+            </div>
+            <select id="studySectionSelect" class="px-2.5 py-1 rounded-xl border border-slate-300 bg-white text-[11.5px] font-bold text-slate-700 max-w-[200px] focus:outline-none focus:ring-2 focus:ring-brand-600">
+              <option value="ALL">전체 유형</option>
+            </select>
+            <input id="studySearchInput" type="text" placeholder="키워드·연도 검색" class="px-2.5 py-1 rounded-xl border border-slate-300 bg-white text-[11.5px] w-32 sm:w-44 focus:outline-none focus:ring-2 focus:ring-brand-600" />
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" id="studyStarOnlyBtn" class="px-2.5 py-1 rounded-xl border border-slate-300 bg-white hover:bg-amber-50 text-slate-700 text-[11px] font-extrabold transition">★ 취약만</button>
+            <button type="button" id="studyBlindOptBtn" class="px-2.5 py-1 rounded-xl border border-brand-300 bg-brand-50 hover:bg-brand-100 text-brand-800 text-[11px] font-extrabold transition" title="선지를 먼저 가리고 지문만으로 함정·재진술을 예측해 보는 모드">🙈 선지 가리기</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Body -->
+      <div id="studyCardBody" class="flex-1 overflow-y-auto smooth-scroll p-4 sm:p-5 bg-slate-50/50 space-y-3 min-h-0"></div>
+
+      <!-- Bottom Navigation Bar (Visible in Single-Card Mode) -->
+      <div id="studyCardFooter" class="hidden shrink-0 px-4 sm:px-5 py-3 border-t border-slate-200 bg-white flex items-center justify-between gap-3">
+        <button type="button" id="studyPrevBtn" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 text-xs font-extrabold transition">이전</button>
+        <div class="flex flex-col items-center gap-1 flex-1 max-w-xs">
+          <span id="studyCardProgressTxt" class="text-xs font-extrabold text-slate-700">1 / 15</span>
+          <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
+            <div id="studyCardProgressBar" class="h-full bg-brand-600 transition-all duration-200" style="width: 10%;"></div>
+          </div>
+        </div>
+        <button type="button" id="studyNextBtn" class="px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-95 text-white text-xs font-extrabold shadow-xs transition">다음</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Dedicated Print Root (Visible ONLY in @media print) -->
   <div id="printReportRoot"></div>
 
@@ -1593,10 +1659,16 @@
         cntEl.innerHTML = `<span class="text-crimson-700 font-extrabold">🔥 놓친 핵심 ${missed.length}개</span> · <span class="text-emerald-700 font-bold">✅ 챙김 ${caught.length}개</span>`;
       }
 
+      const onLabel = missed.length ? `📡 지문 레이더 ON (놓친 ${missed.length})` : '📡 지문 레이더 ON (완료!)';
       const toggleBtn = $('signalRadarToggleBtn');
       if (toggleBtn) {
-        toggleBtn.textContent = missed.length ? `🎯 놓친 핵심 ${missed.length}` : '🎯 핵심 다 챙김!';
+        toggleBtn.textContent = onLabel;
         toggleBtn.className = 'px-2.5 py-1 rounded-xl border border-crimson-600 bg-crimson-600 hover:bg-crimson-700 text-xs font-extrabold text-white shadow-xs transition';
+      }
+      const paperBtn = $('paperRadarSwitchBtn');
+      if (paperBtn) {
+        paperBtn.textContent = onLabel;
+        paperBtn.className = 'px-2.5 py-1 rounded-full border border-crimson-600 bg-crimson-600 hover:bg-crimson-700 text-white text-[11px] font-extrabold shadow-xs transition';
       }
 
       const missedOnlyBtn = $('sigMissedOnlyBtn');
@@ -2125,7 +2197,7 @@
     async function loadMetaFromDB(key) {
       const scoped = await loadMetaRaw(scopedMetaKey(key));
       if (scoped !== null && scoped !== undefined) return scoped;
-      // Seamless 1-time fallback for legacy pre-v4.6.1 unscoped keys on this device
+      // Seamless 1-time fallback for legacy pre-v4.7 unscoped keys on this device
       return await loadMetaRaw(key);
     }
 
@@ -2261,7 +2333,7 @@
           const req = store.get(sk);
           req.onsuccess = () => {
             if (req.result) return resolve(req.result);
-            // Seamless fallback to legacy pre-v4.6.1 unscoped passage record on this device
+            // Seamless fallback to legacy pre-v4.7 unscoped passage record on this device
             const legReq = store.get(passageId);
             legReq.onsuccess = () => resolve(legReq.result || readLocalFallback());
             legReq.onerror = () => resolve(readLocalFallback());
@@ -2529,6 +2601,12 @@
           if (Array.isArray(cloudView.starredSignals)) {
             saveStarredSignalIds(cloudView.starredSignals, true);
           }
+          if (Array.isArray(cloudView.studyStars)) {
+            saveStudyCardStars(cloudView.studyStars, true);
+          }
+          if (Array.isArray(cloudView.studyDone)) {
+            saveStudyCardDone(cloudView.studyDone, true);
+          }
           if (cloud.lastPassage && Array.isArray(cloud.lastPassage.paragraphs)) {
             await saveMetaToDB('last_viewed_passage', cloud.lastPassage);
             try { localStorage.setItem(userLocalKey('last_passage_fallback'), JSON.stringify(cloud.lastPassage)); } catch (e) {}
@@ -2734,6 +2812,19 @@ function doPost(e) {
       signalModalCat: 'ALL',
       signalModalOnlyHit: false,
       signalSearchQuery: '',
+      studyCards: {
+        loaded: false,
+        decks: [],
+        activeDeckId: '',
+        viewMode: 'single',   // 'single' | 'list'
+        section: 'ALL',
+        search: '',
+        starOnly: false,
+        blindOption: false,
+        revealedOptMap: {},
+        cardIdx: 0,
+        listLimit: 80
+      },
       replaying: false,
       penOn: false,
       penColor: '#0f172a',
@@ -2878,6 +2969,8 @@ function doPost(e) {
         xray: app.xray,
         signalRadarOn: app.signalRadarOn,
         starredSignals: getStarredSignalIds(),
+        studyStars: getStudyCardStars(),
+        studyDone: getStudyCardDone(),
         stylusOnly: app.stylusOnly,
         hlMode: app.hlMode,
         leftScrollTop: $('leftScrollArea')?.scrollTop || 0,
@@ -3163,11 +3256,16 @@ function doPost(e) {
       }
 
       const toggleBtn = $('signalRadarToggleBtn');
+      const paperBtn = $('paperRadarSwitchBtn');
       if (!app.signalRadarOn) {
         $('missedSignalPanel')?.classList.add('hidden');
         if (toggleBtn) {
-          toggleBtn.textContent = '🎯 놓친 핵심';
-          toggleBtn.className = 'px-2.5 py-1 rounded-xl border border-crimson-200 bg-crimson-50 hover:bg-crimson-100 text-xs font-extrabold text-crimson-800 transition';
+          toggleBtn.textContent = '📡 지문 레이더 OFF';
+          toggleBtn.className = 'px-2.5 py-1 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-extrabold text-amber-900 transition';
+        }
+        if (paperBtn) {
+          paperBtn.textContent = '📡 지문 레이더 OFF';
+          paperBtn.className = 'px-2.5 py-1 rounded-full border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-[11px] font-extrabold shadow-2xs transition';
         }
         return;
       }
@@ -3269,6 +3367,399 @@ function doPost(e) {
         </div>`;
       });
       bodyEl.innerHTML = out;
+    }
+
+    /* =====================================================================
+       7-A. STUDY CARDS ENGINE (study_cards.json + Custom JSON Upload)
+       ===================================================================== */
+    function getStudyCardStars() {
+      try {
+        const raw = localStorage.getItem(userLocalKey('study_stars')) || '[]';
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+    function saveStudyCardStars(arr, skipCloud) {
+      const uniq = Array.from(new Set(arr || []));
+      try { localStorage.setItem(userLocalKey('study_stars'), JSON.stringify(uniq)); } catch (e) {}
+      if (!skipCloud) scheduleCloudPushMeta();
+      return uniq;
+    }
+    function getStudyCardDone() {
+      try {
+        const raw = localStorage.getItem(userLocalKey('study_done')) || '[]';
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+    function saveStudyCardDone(arr, skipCloud) {
+      const uniq = Array.from(new Set(arr || []));
+      try { localStorage.setItem(userLocalKey('study_done'), JSON.stringify(uniq)); } catch (e) {}
+      if (!skipCloud) scheduleCloudPushMeta();
+      return uniq;
+    }
+    function getStudyDeckPosMap() {
+      try { return JSON.parse(localStorage.getItem(userLocalKey('study_deck_pos')) || '{}'); } catch (e) { return {}; }
+    }
+    function saveStudyDeckPos(deckId, idx) {
+      if (!deckId) return;
+      const map = getStudyDeckPosMap();
+      map[deckId] = idx;
+      try { localStorage.setItem(userLocalKey('study_deck_pos'), JSON.stringify(map)); } catch (e) {}
+    }
+
+    function normalizeStudyDeckList(rawJson) {
+      if (!rawJson) return [];
+      if (Array.isArray(rawJson.decks)) return rawJson.decks.filter(d => d && Array.isArray(d.cards));
+      if (Array.isArray(rawJson)) return rawJson.filter(d => d && Array.isArray(d.cards));
+      if (rawJson.id && Array.isArray(rawJson.cards)) return [rawJson];
+      return [];
+    }
+
+    async function ensureStudyCardsLoaded(forceReload) {
+      const sc = app.studyCards;
+      if (sc.loaded && !forceReload && sc.decks.length) return sc.decks;
+
+      const deckMap = new Map();
+      // 1) Try auto-fetching study_cards.json from root or data/ folder on GitHub Pages
+      const candidateUrls = ['./study_cards.json', './data/study_cards.json'];
+      for (const u of candidateUrls) {
+        try {
+          const res = await fetch(`${u}?v=${Date.now()}`);
+          if (res.ok) {
+            const data = await res.json();
+            normalizeStudyDeckList(data).forEach(d => deckMap.set(d.id, d));
+            if (deckMap.size) break;
+          }
+        } catch (e) {}
+      }
+
+      // 2) Merge any user-imported custom study card decks stored in IndexedDB
+      const customSaved = await loadMetaFromDB('custom_study_decks');
+      if (Array.isArray(customSaved)) {
+        customSaved.forEach(d => {
+          if (d && d.id && Array.isArray(d.cards)) deckMap.set(d.id, d);
+        });
+      }
+
+      sc.decks = Array.from(deckMap.values());
+      sc.loaded = true;
+      if (!sc.activeDeckId && sc.decks.length) {
+        const lastDeck = localStorage.getItem(userLocalKey('study_last_deck')) || '';
+        const found = sc.decks.find(d => d.id === lastDeck);
+        sc.activeDeckId = found ? found.id : sc.decks[0].id;
+        const posMap = getStudyDeckPosMap();
+        sc.cardIdx = Number(posMap[sc.activeDeckId]) || 0;
+      }
+      return sc.decks;
+    }
+
+    async function importStudyCardsJsonFile(file) {
+      if (!file) return;
+      try {
+        const txt = await file.text();
+        const parsed = JSON.parse(txt);
+        const incoming = normalizeStudyDeckList(parsed);
+        if (!incoming.length) {
+          showToast('유효한 공부카드 JSON 형식(decks 배열)이 아닙니다.', 'error');
+          return;
+        }
+        const existingCustom = (await loadMetaFromDB('custom_study_decks')) || [];
+        const customMap = new Map();
+        if (Array.isArray(existingCustom)) existingCustom.forEach(d => { if (d?.id) customMap.set(d.id, d); });
+        incoming.forEach(d => customMap.set(d.id, d));
+        await saveMetaToDB('custom_study_decks', Array.from(customMap.values()));
+
+        await ensureStudyCardsLoaded(true);
+        app.studyCards.activeDeckId = incoming[0].id;
+        app.studyCards.section = 'ALL';
+        app.studyCards.search = '';
+        app.studyCards.cardIdx = 0;
+        app.studyCards.listLimit = 80;
+        if ($('studySearchInput')) $('studySearchInput').value = '';
+        renderStudyCardModal();
+        const totalAdded = incoming.reduce((a, d) => a + d.cards.length, 0);
+        showToast(`✅ 공부카드 ${incoming.length}개 덱 (${totalAdded}장)을 불러와 저장했습니다!`);
+      } catch (err) {
+        showToast('공부카드 JSON 읽기 오류: ' + err.message, 'error');
+      }
+    }
+
+    function getActiveStudyDeck() {
+      return app.studyCards.decks.find(d => d.id === app.studyCards.activeDeckId) || app.studyCards.decks[0] || null;
+    }
+
+    function getFilteredStudyCards(deck) {
+      if (!deck) return [];
+      const sc = app.studyCards;
+      const stars = new Set(getStudyCardStars());
+      const q = (sc.search || '').trim().toLowerCase();
+      return (deck.cards || []).filter(c => {
+        if (sc.section !== 'ALL' && (c.section || '') !== sc.section) return false;
+        if (sc.starOnly && !stars.has(c.id)) return false;
+        if (q) {
+          const hay = [
+            c.section, c.source, c.title, c.subtitle, c.stem, c.passage, c.takeaway, c.note,
+            ...(c.points || []), ...(c.options || [])
+          ].filter(Boolean).join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderStudyCardModal() {
+      const sc = app.studyCards;
+      const decks = sc.decks || [];
+      const tabsEl = $('studyDeckTabs');
+      const bodyEl = $('studyCardBody');
+      const footerEl = $('studyCardFooter');
+      const totalBadge = $('studyCardTotalBadge');
+      const secSel = $('studySectionSelect');
+      const starBtn = $('studyStarOnlyBtn');
+      const blindBtn = $('studyBlindOptBtn');
+      const singleBtn = $('studyViewSingleBtn');
+      const listBtn = $('studyViewListBtn');
+      if (!bodyEl || !tabsEl) return;
+
+      const totalCardsAll = decks.reduce((acc, d) => acc + (d.cards?.length || 0), 0);
+      const stars = new Set(getStudyCardStars());
+      const doneSet = new Set(getStudyCardDone());
+      if (totalBadge) {
+        totalBadge.textContent = decks.length ? `${decks.length}개 덱 · 총 ${totalCardsAll}장` : '카드 미연결';
+      }
+
+      if (!decks.length) {
+        tabsEl.innerHTML = '';
+        footerEl?.classList.add('hidden');
+        bodyEl.innerHTML = `
+          <div class="max-w-lg mx-auto my-8 rounded-3xl border-2 border-dashed border-brand-300 bg-white p-7 text-center space-y-3 shadow-xs">
+            <div class="text-4xl">📖</div>
+            <h4 class="text-base font-extrabold text-slate-900">study_cards.json 파일을 연결해 주세요</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              GitHub 저장소의 <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold">index.html</code>과 같은 폴더(또는 <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold">data/</code> 폴더)에 <b>study_cards.json</b>을 올리면 자동으로 열립니다.<br/>
+              지금 바로 내 기기에서 파일을 선택해 영구 저장할 수도 있습니다.
+            </p>
+            <label for="studyCardFileInput" class="inline-block cursor-pointer px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold shadow-md transition">
+              📂 내 기기에서 study_cards.json 열기
+            </label>
+          </div>
+        `;
+        return;
+      }
+
+      const deck = getActiveStudyDeck();
+      if (!deck) return;
+      sc.activeDeckId = deck.id;
+      try { localStorage.setItem(userLocalKey('study_last_deck'), deck.id); } catch (e) {}
+
+      // 1) Render Deck Selector Pills
+      tabsEl.innerHTML = decks.map(d => {
+        const on = d.id === deck.id;
+        const doneCnt = (d.cards || []).filter(c => doneSet.has(c.id)).length;
+        const cls = on
+          ? 'bg-brand-700 text-white border-brand-700 shadow-xs font-extrabold'
+          : 'bg-white text-slate-700 border-slate-200 hover:bg-brand-50 font-bold';
+        return `<button type="button" data-study-deck="${escHtml(d.id)}" class="shrink-0 px-3 py-1.5 rounded-xl border text-[11.5px] transition flex items-center gap-1.5 ${cls}">
+          <span>${escHtml(d.badge || d.title)}</span>
+          <span class="text-[10px] ${on ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'} px-1.5 py-0.2 rounded-full">${doneCnt}/${(d.cards || []).length}</span>
+        </button>`;
+      }).join('');
+
+      // 2) Populate Section Filter <select>
+      const sections = Array.from(new Set((deck.cards || []).map(c => c.section).filter(Boolean)));
+      if (secSel) {
+        if (sc.section !== 'ALL' && !sections.includes(sc.section)) sc.section = 'ALL';
+        secSel.innerHTML = `<option value="ALL">전체 유형 (${(deck.cards || []).length})</option>` +
+          sections.map(s => {
+            const cnt = (deck.cards || []).filter(c => c.section === s).length;
+            return `<option value="${escHtml(s)}"${sc.section === s ? ' selected' : ''}>${escHtml(s)} (${cnt})</option>`;
+          }).join('');
+      }
+
+      // 3) Sync Control Toggle Styles
+      if (singleBtn && listBtn) {
+        singleBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] transition ' +
+          (sc.viewMode === 'single' ? 'font-extrabold bg-white text-brand-800 shadow-2xs' : 'font-bold text-slate-600 hover:bg-white/70');
+        listBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] transition ' +
+          (sc.viewMode === 'list' ? 'font-extrabold bg-white text-brand-800 shadow-2xs' : 'font-bold text-slate-600 hover:bg-white/70');
+      }
+      if (starBtn) {
+        const deckStarCnt = (deck.cards || []).filter(c => stars.has(c.id)).length;
+        starBtn.textContent = sc.starOnly ? `★ 취약만 (${deckStarCnt})` : `★ 취약 (${deckStarCnt})`;
+        starBtn.className = 'px-2.5 py-1 rounded-xl border text-[11px] font-extrabold transition ' +
+          (sc.starOnly ? 'bg-crimson-600 text-white border-crimson-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-amber-50');
+      }
+      if (blindBtn) {
+        blindBtn.classList.toggle('hidden', deck.type !== 'ontology');
+        blindBtn.textContent = sc.blindOption ? '🙈 선지 가림 ON' : '👁️ 선지 바로 보기';
+        blindBtn.className = 'px-2.5 py-1 rounded-xl border text-[11px] font-extrabold transition ' +
+          (sc.blindOption ? 'bg-slate-900 text-white border-slate-900' : 'bg-brand-50 text-brand-800 border-brand-300 hover:bg-brand-100');
+      }
+
+      // 4) Deck Intro Cheat Sheet (Collapsible)
+      const introNotes = deck.introNotes || [];
+      const introHtml = introNotes.length ? `
+        <details class="rounded-2xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-xs">
+          <summary class="font-extrabold text-amber-950 cursor-pointer select-none">💡 ${escHtml(deck.title)} — 핵심 원칙·주의표현 치트시트 (${introNotes.length})</summary>
+          <div class="mt-2 space-y-1.5 text-[11.5px] text-amber-950/90 leading-relaxed">
+            ${introNotes.map(n => `<div class="bg-white/90 rounded-xl px-3 py-2 border border-amber-200/80"><b class="text-brand-800">${escHtml(n.section || '')}:</b> ${escHtml(n.text || '')}</div>`).join('')}
+          </div>
+        </details>
+      ` : '';
+
+      const filtered = getFilteredStudyCards(deck);
+      if (!filtered.length) {
+        footerEl?.classList.add('hidden');
+        bodyEl.innerHTML = introHtml + `
+          <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-xs text-slate-500">
+            ${sc.starOnly ? '아직 ★ 취약으로 체크한 카드가 없습니다. 카드 오른쪽 상단의 ☆ 버튼을 눌러 모아 보세요!' : '검색·필터 조건에 맞는 공부카드가 없습니다.'}
+          </div>
+        `;
+        return;
+      }
+
+      // 5) Render Single-Card View vs List View
+      if (sc.viewMode === 'single') {
+        if (sc.cardIdx >= filtered.length) sc.cardIdx = filtered.length - 1;
+        if (sc.cardIdx < 0) sc.cardIdx = 0;
+        const card = filtered[sc.cardIdx];
+        saveStudyDeckPos(deck.id, sc.cardIdx);
+
+        const isStar = stars.has(card.id);
+        const isDone = doneSet.has(card.id);
+
+        footerEl?.classList.remove('hidden');
+        if ($('studyCardProgressTxt')) $('studyCardProgressTxt').textContent = `${sc.cardIdx + 1} / ${filtered.length}`;
+        if ($('studyCardProgressBar')) $('studyCardProgressBar').style.width = `${Math.round(((sc.cardIdx + 1) / filtered.length) * 100)}%`;
+        if ($('studyPrevBtn')) $('studyPrevBtn').disabled = sc.cardIdx <= 0;
+        if ($('studyNextBtn')) $('studyNextBtn').disabled = sc.cardIdx >= filtered.length - 1;
+
+        let cardInner = '';
+        if (deck.type === 'slides') {
+          const tableHtml = card.table ? `
+            <div class="overflow-x-auto rounded-2xl border border-slate-200">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead class="bg-slate-100 text-slate-800">
+                  <tr>${(card.table.headers || []).map(h => `<th class="px-3 py-2 font-extrabold border-b border-slate-200">${escHtml(h)}</th>`).join('')}</tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                  ${(card.table.rows || []).map(row => `<tr>${row.map((cell, ci) => `<td class="px-3 py-2.5 ${ci === 0 ? 'font-extrabold text-brand-900 bg-brand-50/40 whitespace-nowrap' : 'text-slate-700'} leading-relaxed">${escHtml(cell)}</td>`).join('')}</tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : '';
+          const pointsHtml = (card.points && card.points.length) ? `
+            <ul class="space-y-2 text-[13.5px] text-slate-800 leading-relaxed">
+              ${card.points.map(pt => `<li class="flex items-start gap-2 bg-slate-50 rounded-xl p-3 border border-slate-200/80"><span class="text-brand-700 font-black mt-0.5">•</span><span>${escHtml(pt)}</span></li>`).join('')}
+            </ul>
+          ` : '';
+          const takeawayHtml = card.takeaway ? `
+            <div class="rounded-2xl bg-brand-50 border-2 border-brand-200 p-3.5 text-xs sm:text-[13px] text-brand-950 leading-relaxed">
+              <div class="font-extrabold text-brand-800 mb-1">💡 이렇게 읽으세요 (독해 포인트)</div>
+              <div>${escHtml(card.takeaway)}</div>
+            </div>
+          ` : '';
+
+          cardInner = `
+            <div class="space-y-3.5">
+              <div>
+                <h4 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">${escHtml(card.title || '')}</h4>
+                ${card.subtitle ? `<p class="text-xs sm:text-sm font-semibold text-brand-700 mt-1">${escHtml(card.subtitle)}</p>` : ''}
+              </div>
+              ${tableHtml}
+              ${pointsHtml}
+              ${takeawayHtml}
+            </div>
+          `;
+        } else {
+          // Ontology Study Card
+          const optRevealed = !sc.blindOption || !!sc.revealedOptMap[card.id];
+          const optsHtml = (card.options || []).map(op =>
+            `<div class="p-3 rounded-xl bg-amber-50/90 border border-amber-300 text-[13px] font-bold text-slate-900 leading-relaxed">${escHtml(op)}</div>`
+          ).join('');
+          cardInner = `
+            <div class="space-y-3.5">
+              ${card.passage ? `
+                <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
+                  <div class="text-[10.5px] font-extrabold text-slate-400">📄 지문 핵심 발췌</div>
+                  <div class="text-[14px] sm:text-[15px] text-slate-800 leading-[1.85] whitespace-pre-line">${escHtml(card.passage)}</div>
+                </div>
+              ` : ''}
+              ${card.stem ? `
+                <div class="px-3.5 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-[13px] font-extrabold leading-snug">
+                  ❓ ${escHtml(card.stem)}
+                </div>
+              ` : ''}
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-extrabold text-amber-900">🎯 출제 선지 · 사고패턴 확인</span>
+                  ${sc.blindOption && !optRevealed ? '' : (sc.blindOption ? `<button type="button" data-study-hideopt="${escHtml(card.id)}" class="text-[10.5px] font-bold text-slate-500 hover:text-slate-800">다시 가리기</button>` : '')}
+                </div>
+                ${optRevealed
+                  ? `${optsHtml}${card.note ? `<div class="p-3 rounded-xl bg-brand-50 border border-brand-200 text-xs text-brand-950 leading-relaxed"><b>💡 해설·참고:</b> ${escHtml(card.note)}</div>` : ''}`
+                  : `<button type="button" data-study-revealopt="${escHtml(card.id)}" class="w-full py-5 rounded-2xl border-2 border-dashed border-amber-400 bg-amber-50/60 hover:bg-amber-100/70 text-amber-950 text-xs sm:text-sm font-extrabold transition">👁️ 눌러서 선지 확인하기 (지문 읽고 패턴 예측 후 클릭)</button>`
+                }
+              </div>
+            </div>
+          `;
+        }
+
+        bodyEl.innerHTML = introHtml + `
+          <div class="max-w-3xl mx-auto rounded-3xl border border-slate-200 bg-white shadow-sm p-4 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-800 border border-brand-200 text-[11px] font-extrabold">${escHtml(card.section || deck.badge || '')}</span>
+                ${card.source ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-[10.5px] font-bold">${escHtml(card.source)}</span>` : ''}
+                ${card.page ? `<span class="text-[10.5px] font-bold text-slate-400">p.${card.page}</span>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-study-star="${escHtml(card.id)}" class="px-2.5 py-1 rounded-xl border text-[11px] font-extrabold transition ${isStar ? 'bg-crimson-600 text-white border-crimson-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-amber-50'}">${isStar ? '★ 취약' : '☆ 취약'}</button>
+                <button type="button" data-study-done="${escHtml(card.id)}" class="px-2.5 py-1 rounded-xl border text-[11px] font-extrabold transition ${isDone ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-emerald-50'}">${isDone ? '✅ 완료됨' : '⬜ 완료'}</button>
+              </div>
+            </div>
+            ${cardInner}
+          </div>
+        `;
+      } else {
+        // List View
+        footerEl?.classList.add('hidden');
+        const visible = filtered.slice(0, sc.listLimit || 80);
+        const rowsHtml = visible.map((c, idx) => {
+          const isStar = stars.has(c.id);
+          const isDone = doneSet.has(c.id);
+          const preview = deck.type === 'slides'
+            ? (c.title || '') + (c.subtitle ? ' — ' + c.subtitle : '')
+            : ((c.options && c.options[0]) || c.stem || c.passage || '');
+          return `<button type="button" data-study-jumpidx="${idx}" class="w-full text-left p-3 rounded-2xl border ${isStar ? 'border-crimson-200 bg-crimson-50/20' : 'border-slate-200 bg-white'} hover:border-brand-400 hover:bg-brand-50/30 transition space-y-1">
+            <div class="flex items-center justify-between gap-2 text-[10.5px]">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-mono font-extrabold text-slate-400">#${idx + 1}</span>
+                <span class="px-2 py-0.2 rounded bg-brand-50 text-brand-800 font-bold">${escHtml(c.section || '')}</span>
+                ${c.source ? `<span class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-bold">${escHtml(c.source)}</span>` : ''}
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                ${isStar ? '<span class="text-crimson-600 font-extrabold">★</span>' : ''}
+                ${isDone ? '<span class="text-emerald-600 font-extrabold">✅</span>' : ''}
+              </div>
+            </div>
+            <div class="text-xs font-bold text-slate-800 line-clamp-2 leading-snug">${escHtml(preview)}</div>
+          </button>`;
+        }).join('');
+
+        const moreBtn = filtered.length > visible.length
+          ? `<button type="button" id="studyListMoreBtn" class="w-full py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold transition">더 보기 (${visible.length} / ${filtered.length})</button>`
+          : '';
+
+        bodyEl.innerHTML = introHtml + `<div class="space-y-2">${rowsHtml}${moreBtn}</div>`;
+      }
+    }
+
+    async function openStudyCardModal() {
+      $('studyCardModal').classList.remove('hidden');
+      $('studyCardBody').innerHTML = '<div class="p-10 text-center text-xs font-bold text-slate-500">⏳ 공부카드 불러오는 중...</div>';
+      await ensureStudyCardsLoaded(false);
+      renderStudyCardModal();
     }
 
     const HL_COLORS = {
@@ -8562,7 +9053,7 @@ ${paraText}
         }
         html += `</div>`;
       }
-      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.6.1 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
+      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.7 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
       return html;
     }
 
@@ -8845,6 +9336,10 @@ ${paraText}
         showToast(app.signalRadarOn ? '🎯 놓친 핵심 스포트라이트 ON — 내 필기를 흐리게 눌러 놓친 핵심만 띄웁니다!' : '🎯 놓친 핵심 스포트라이트 OFF');
       };
       $('signalRadarToggleBtn')?.addEventListener('click', toggleSignalRadar);
+      $('paperRadarSwitchBtn')?.addEventListener('click', toggleSignalRadar);
+      $('closeRadarFromPanelBtn')?.addEventListener('click', () => {
+        if (app.signalRadarOn) toggleSignalRadar();
+      });
       $('sigMissedOnlyBtn')?.addEventListener('click', () => {
         app.signalMissedOnly = !app.signalMissedOnly;
         renderParagraphs();
@@ -9132,6 +9627,67 @@ ${paraText}
 
       // Modals open/close
       $('openExamModalBtn').addEventListener('click', () => $('examModal').classList.remove('hidden'));
+      $('openStudyCardModalBtn')?.addEventListener('click', openStudyCardModal);
+      $('studyCardFileInput')?.addEventListener('change', async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        await importStudyCardsJsonFile(f);
+        e.target.value = '';
+      });
+      $('studyViewSingleBtn')?.addEventListener('click', () => {
+        app.studyCards.viewMode = 'single';
+        renderStudyCardModal();
+      });
+      $('studyViewListBtn')?.addEventListener('click', () => {
+        app.studyCards.viewMode = 'list';
+        renderStudyCardModal();
+      });
+      $('studySectionSelect')?.addEventListener('change', (e) => {
+        app.studyCards.section = e.target.value || 'ALL';
+        app.studyCards.cardIdx = 0;
+        app.studyCards.listLimit = 80;
+        renderStudyCardModal();
+      });
+      $('studySearchInput')?.addEventListener('input', (e) => {
+        app.studyCards.search = e.target.value || '';
+        app.studyCards.cardIdx = 0;
+        app.studyCards.listLimit = 80;
+        renderStudyCardModal();
+      });
+      $('studyStarOnlyBtn')?.addEventListener('click', () => {
+        app.studyCards.starOnly = !app.studyCards.starOnly;
+        app.studyCards.cardIdx = 0;
+        renderStudyCardModal();
+      });
+      $('studyBlindOptBtn')?.addEventListener('click', () => {
+        app.studyCards.blindOption = !app.studyCards.blindOption;
+        app.studyCards.revealedOptMap = {};
+        renderStudyCardModal();
+      });
+      $('studyPrevBtn')?.addEventListener('click', () => {
+        if (app.studyCards.cardIdx > 0) {
+          app.studyCards.cardIdx -= 1;
+          renderStudyCardModal();
+          $('studyCardBody')?.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+      $('studyNextBtn')?.addEventListener('click', () => {
+        const deck = getActiveStudyDeck();
+        const filtered = getFilteredStudyCards(deck);
+        if (app.studyCards.cardIdx < filtered.length - 1) {
+          app.studyCards.cardIdx += 1;
+          renderStudyCardModal();
+          $('studyCardBody')?.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if ($('studyCardModal')?.classList.contains('hidden')) return;
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (app.studyCards.viewMode !== 'single') return;
+        if (e.key === 'ArrowLeft') $('studyPrevBtn')?.click();
+        else if (e.key === 'ArrowRight') $('studyNextBtn')?.click();
+      });
       $('openSettingsBtn').addEventListener('click', () => {
         renderMemberList();
         $('apiKeyInput').value = isValidGeminiApiKey(app.apiKey) ? app.apiKey : '';
@@ -10057,6 +10613,66 @@ ${paraText}
           saveLastViewStateImmediate();
           return;
         }
+        // Study Card Modal delegated clicks
+        const sDeckBtn = t.closest('[data-study-deck]');
+        if (sDeckBtn) {
+          const did = sDeckBtn.dataset.studyDeck;
+          app.studyCards.activeDeckId = did;
+          app.studyCards.section = 'ALL';
+          app.studyCards.search = '';
+          app.studyCards.starOnly = false;
+          app.studyCards.revealedOptMap = {};
+          app.studyCards.listLimit = 80;
+          const posMap = getStudyDeckPosMap();
+          app.studyCards.cardIdx = Number(posMap[did]) || 0;
+          if ($('studySearchInput')) $('studySearchInput').value = '';
+          renderStudyCardModal();
+          return;
+        }
+        const sStarBtn = t.closest('[data-study-star]');
+        if (sStarBtn) {
+          const cid = sStarBtn.dataset.studyStar;
+          const cur = new Set(getStudyCardStars());
+          if (cur.has(cid)) cur.delete(cid); else cur.add(cid);
+          saveStudyCardStars(Array.from(cur));
+          renderStudyCardModal();
+          return;
+        }
+        const sDoneBtn = t.closest('[data-study-done]');
+        if (sDoneBtn) {
+          const cid = sDoneBtn.dataset.studyDone;
+          const cur = new Set(getStudyCardDone());
+          if (cur.has(cid)) cur.delete(cid); else cur.add(cid);
+          saveStudyCardDone(Array.from(cur));
+          renderStudyCardModal();
+          return;
+        }
+        const sRevBtn = t.closest('[data-study-revealopt]');
+        if (sRevBtn) {
+          app.studyCards.revealedOptMap[sRevBtn.dataset.studyRevealopt] = true;
+          renderStudyCardModal();
+          return;
+        }
+        const sHideBtn = t.closest('[data-study-hideopt]');
+        if (sHideBtn) {
+          delete app.studyCards.revealedOptMap[sHideBtn.dataset.studyHideopt];
+          renderStudyCardModal();
+          return;
+        }
+        const sJumpBtn = t.closest('[data-study-jumpidx]');
+        if (sJumpBtn) {
+          app.studyCards.cardIdx = Number(sJumpBtn.dataset.studyJumpidx) || 0;
+          app.studyCards.viewMode = 'single';
+          renderStudyCardModal();
+          $('studyCardBody')?.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        if (t.id === 'studyListMoreBtn') {
+          app.studyCards.listLimit = (app.studyCards.listLimit || 80) + 80;
+          renderStudyCardModal();
+          return;
+        }
+
         // Delete local member
         const dm = t.closest('[data-delmember]');
         if (dm) {
