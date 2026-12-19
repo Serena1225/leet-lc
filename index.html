@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.4</title>
+  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.6</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -142,20 +142,69 @@
     .rt-mark-axis2 { background-color: #fef3c7; border-bottom: 2px solid #d97706; color: #78350f; font-weight: 600; }
     .rt-mark-axis3 { background-color: #dbeafe; border-bottom: 2px solid #2563eb; color: #1e3a8a; font-weight: 600; }
 
-    /* 5-Signal Auto Radar Marks (zero extra characters -> 100% highlight offset safe!) */
+    /* Missed-Signal Spotlight Mode (dims handwriting & highlights so missed key signals POP cleanly!) */
+    #penCanvas { transition: opacity 0.2s ease; }
+    .signal-spotlight-mode.signal-dim-ink #penCanvas { opacity: 0.08 !important; }
+    .signal-spotlight-mode .passage-para-text { color: rgba(15, 23, 42, 0.34); transition: color 0.2s ease; }
+    .signal-spotlight-mode.signal-dim-ink .rt-mark {
+      background-color: rgba(148, 163, 184, 0.12) !important;
+      border-bottom-color: rgba(148, 163, 184, 0.35) !important;
+      color: rgba(15, 23, 42, 0.42) !important;
+      font-weight: 400 !important;
+    }
     .sig-mark {
-      border-radius: 3px;
-      padding: 0 1px;
+      position: relative;
+      border-radius: 5px;
+      padding: 1px 3px;
       -webkit-box-decoration-break: clone;
       box-decoration-break: clone;
-      cursor: help;
-      transition: background-color 0.15s ease;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .sig-emph   { text-decoration: underline wavy #e11d48; text-underline-offset: 3px; text-decoration-thickness: 1.5px; background-color: rgba(255, 228, 230, 0.42); }
-    .sig-option { text-decoration: underline dashed #d97706; text-underline-offset: 3px; text-decoration-thickness: 1.8px; background-color: rgba(254, 243, 199, 0.46); }
-    .sig-proc   { text-decoration: underline solid #0d9488; text-underline-offset: 3px; text-decoration-thickness: 1.8px; background-color: rgba(204, 251, 241, 0.42); }
-    .sig-binary { text-decoration: underline dotted #7c3aed; text-underline-offset: 3px; text-decoration-thickness: 2px; background-color: rgba(237, 233, 254, 0.45); }
-    .sig-starred { box-shadow: inset 0 -2px 0 #be123c; font-weight: 700; }
+    .sig-spot-missed {
+      background-color: #ffe4e6 !important;
+      color: #9f1239 !important;
+      border: 1.5px solid #e11d48;
+      font-weight: 800 !important;
+      box-shadow: 0 1px 5px rgba(225, 29, 72, 0.22);
+    }
+    .sig-spot-ai {
+      background-color: #fef08a !important;
+      color: #713f12 !important;
+      border: 1.5px solid #ca8a04;
+      font-weight: 800 !important;
+      box-shadow: 0 1px 5px rgba(202, 138, 4, 0.24);
+    }
+    .sig-spot-caught {
+      background-color: #dcfce7 !important;
+      color: #166534 !important;
+      border: 1px solid #22c55e;
+      font-weight: 700 !important;
+    }
+    .sig-spot-pulse {
+      animation: sigPulseAnim 1.3s ease;
+    }
+    /* 100% Silent Study-Room Visual Alerts (Zero Audio!) */
+    @keyframes silentEdgeFlashAnim {
+      0%   { box-shadow: inset 0 0 0 0 rgba(225, 29, 72, 0); }
+      20%  { box-shadow: inset 0 0 0 8px rgba(225, 29, 72, 0.72); }
+      55%  { box-shadow: inset 0 0 0 5px rgba(245, 158, 11, 0.52); }
+      100% { box-shadow: inset 0 0 0 0 rgba(225, 29, 72, 0); }
+    }
+    .silent-edge-flash {
+      animation: silentEdgeFlashAnim 1.4s ease-out 2;
+    }
+    @keyframes q40PulseAnim {
+      0%, 100% { border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22); }
+      50%      { border-color: #e11d48; box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.26); }
+    }
+    .q-card-warn40 {
+      animation: q40PulseAnim 1.6s ease-in-out infinite;
+    }
+    @keyframes sigPulseAnim {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.55); }
+      45% { box-shadow: 0 0 0 6px rgba(225, 29, 72, 0.32); }
+    }
 
     /* Blind Passage Mode (for Paragraph Reconstruction Training) */
     .blind-passage #passageParagraphs {
@@ -307,7 +356,7 @@
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      #authGate, #appShell, #examModal, #settingsModal, #pasteJsonModal, #pdfExportModal, #signalModal, #toastContainer {
+      #authGate, #appShell, #examModal, #settingsModal, #pasteJsonModal, #pdfExportModal, #signalModal, #silentAlertModal, #toastContainer {
         display: none !important;
       }
       #printReportRoot {
@@ -334,7 +383,7 @@
           <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg tracking-tight">RT</div>
           <div>
             <h1 class="text-lg font-extrabold tracking-tight">LEET RT독해 AI 코칭 스튜디오</h1>
-            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.4</p>
+            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.6</p>
           </div>
         </div>
       </div>
@@ -371,57 +420,90 @@
   <!-- ==================== 2. MAIN APP SHELL ==================== -->
   <div id="appShell" class="hidden fixed inset-0 flex flex-col overflow-hidden" style="height: 100%; max-height: 100%;">
 
-    <!-- Top Header -->
-    <header class="shrink-0 bg-white border-b border-slate-200 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 z-30 shadow-xs">
-      <div class="flex items-center gap-2.5 min-w-0">
+    <!-- Top Header (Ultra-Clean Slim Bar) -->
+    <header class="shrink-0 bg-white border-b border-slate-200 px-3 sm:px-4 py-2 flex items-center justify-between gap-2 z-40 shadow-xs">
+      <div class="flex items-center gap-2 min-w-0">
         <div class="w-8 h-8 rounded-xl bg-brand-700 text-white font-extrabold text-xs flex items-center justify-center shrink-0">RT</div>
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="font-extrabold text-sm text-slate-900 tracking-tight">LEET RT독해</span>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.4</span>
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-sm text-slate-900 tracking-tight shrink-0">LEET RT독해</span>
+            <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.6</span>
             <button id="saveIndicator" type="button" title="클릭하여 클라우드 동기화 또는 연결 설정" style="contain: layout style;" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-2 py-0.5 rounded-full inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition">💾 자동저장됨</button>
           </div>
-          <p id="headerPassageTitle" class="text-xs text-slate-500 truncate max-w-[200px] sm:max-w-md">2024학년도 [16~18] 시적 진실</p>
+          <p id="headerPassageTitle" class="text-[11.5px] text-slate-500 truncate max-w-[180px] sm:max-w-md">2024학년도 [16~18] 시적 진실</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <!-- Layout Focus Switcher (Great for iPad Portrait/Split) -->
-        <div class="inline-flex bg-slate-100 border border-slate-200 rounded-xl p-0.5 text-[11px] font-bold">
-          <button type="button" data-layout="split" class="layout-btn px-2 py-1 rounded-lg bg-white text-brand-800 shadow-2xs">⚖️ 분할</button>
-          <button type="button" data-layout="left" class="layout-btn px-2 py-1 rounded-lg text-slate-600 hover:bg-white/70">📄 지문</button>
-          <button type="button" data-layout="right" class="layout-btn px-2 py-1 rounded-lg text-slate-600 hover:bg-white/70">📝 문제</button>
-        </div>
-
-        <!-- Timer -->
-        <div class="flex items-center gap-1 bg-slate-100 border border-slate-200 rounded-xl px-2 py-1 text-xs font-mono font-bold text-slate-700">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Compact Timer + Silent 7:30 Real-Exam Toggle -->
+        <div class="flex items-center gap-0.5 bg-slate-100 border border-slate-200 rounded-xl px-2 py-1 text-xs font-mono font-bold text-slate-700">
           <span id="timerDisplay">00:00</span>
-          <button id="timerToggleBtn" type="button" title="타이머 시작/일시정지" class="px-1.5 py-0.5 rounded-lg hover:bg-white text-brand-700">▶</button>
-          <button id="timerResetBtn" type="button" title="타이머 초기화" class="px-1 py-0.5 rounded-lg hover:bg-white text-slate-500">↺</button>
+          <button id="timerToggleBtn" type="button" title="타이머 시작/일시정지" class="px-1 py-0.5 rounded-lg hover:bg-white text-brand-700">▶</button>
+          <button id="timerResetBtn" type="button" title="타이머 초기화" class="px-1 py-0.5 rounded-lg hover:bg-white text-slate-400">↺</button>
         </div>
+        <button id="examModeToggleBtn" type="button" title="독서실 무음 실전 7:30 모드 (지문 3:30 → 문항 4:00 강제전환 · 마킹 3개 제한 · 40초 보류)" class="px-2.5 py-1.5 rounded-xl bg-crimson-50 hover:bg-crimson-100 text-crimson-700 border border-crimson-200 text-xs font-extrabold transition shrink-0">
+          ⚡ 7:30
+        </button>
 
         <button id="openExamModalBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-xs font-bold transition">
-          📚 기출 20개년
+          📚 기출
         </button>
-        <button id="openSignalModalBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition inline-flex items-center gap-1" title="리트 5대 시그널 체크표 & 취약 지표 관리">
-          <span>📡 시그널표</span>
-          <span id="signalHitHeaderBadge" class="hidden px-1.5 py-0.2 rounded-full bg-amber-600 text-white text-[10px]">0</span>
-        </button>
-        <button id="openPdfModalHeaderBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
-          📄 PDF 저장
-        </button>
-        <button id="openSettingsBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1">
-          <span>⚙️ 설정</span>
+        <button id="openSettingsBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1" title="API·클라우드·회원 설정">
+          <span>⚙️</span>
+          <span class="hidden sm:inline">설정</span>
           <span id="apiReadyDot" class="hidden w-2 h-2 rounded-full bg-emerald-500" title="Gemini API 키 저장됨"></span>
         </button>
-        <div class="flex items-center gap-1.5 pl-1 border-l border-slate-200">
-          <span id="userBadge" class="hidden md:inline text-xs font-bold text-slate-600">👤 lena1225</span>
-          <button id="logoutBtn" type="button" class="px-2 py-1 rounded-lg bg-crimson-50 hover:bg-crimson-100 text-crimson-700 text-[11px] font-bold transition" title="저장 후 로그아웃">
-            🔒 <span class="hidden sm:inline">로그아웃</span>
-          </button>
+
+        <!-- Clean More Menu Popover -->
+        <div class="relative">
+          <button id="headerMoreBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition" title="화면 분할·시그널표·PDF·로그아웃">⋯</button>
+          <div id="headerMoreMenu" class="hidden absolute right-0 mt-1.5 w-56 bg-white rounded-2xl shadow-2xl border border-slate-200 p-2.5 space-y-2 z-50 text-xs">
+            <div>
+              <div class="text-[10px] font-extrabold text-slate-400 px-1 mb-1">화면 보기</div>
+              <div class="grid grid-cols-3 gap-1 bg-slate-100 rounded-xl p-0.5 text-[11px] font-bold">
+                <button type="button" data-layout="split" class="layout-btn py-1 rounded-lg bg-white text-brand-800 shadow-2xs">⚖️ 분할</button>
+                <button type="button" data-layout="left" class="layout-btn py-1 rounded-lg text-slate-600 hover:bg-white/70">📄 지문</button>
+                <button type="button" data-layout="right" class="layout-btn py-1 rounded-lg text-slate-600 hover:bg-white/70">📝 문제</button>
+              </div>
+            </div>
+            <div class="border-t border-slate-100 pt-1.5 space-y-1">
+              <button id="openSignalModalBtn" type="button" class="w-full text-left px-2.5 py-2 rounded-xl hover:bg-amber-50 text-slate-800 font-bold flex items-center justify-between transition">
+                <span>📡 5대 시그널 체크표</span>
+                <span id="signalHitHeaderBadge" class="hidden px-1.5 py-0.2 rounded-full bg-amber-600 text-white text-[10px]">0</span>
+              </button>
+              <button id="openPdfModalHeaderBtn" type="button" class="w-full text-left px-2.5 py-2 rounded-xl hover:bg-slate-100 text-slate-800 font-bold transition">
+                📄 A4 통합 PDF 저장
+              </button>
+            </div>
+            <div class="border-t border-slate-100 pt-1.5 flex items-center justify-between px-1.5">
+              <span id="userBadge" class="text-[11px] font-bold text-slate-500 truncate">👤 lena1225</span>
+              <button id="logoutBtn" type="button" class="px-2 py-1 rounded-lg bg-crimson-50 hover:bg-crimson-100 text-crimson-700 text-[11px] font-bold transition">🔒 로그아웃</button>
+            </div>
+          </div>
         </div>
       </div>
     </header>
+
+    <!-- Silent Real-Exam 7:30 Time-Attack Bar (100% Mute · Visible ONLY when ⚡ 7:30 ON) -->
+    <div id="examDrillBar" class="hidden shrink-0 bg-slate-900 text-white border-b border-slate-800 px-3 sm:px-4 py-2 z-30">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 min-w-0 flex-wrap">
+          <span class="px-2 py-0.5 rounded-md bg-white/10 text-[10.5px] font-bold text-teal-200 shrink-0">🔇 무음</span>
+          <span id="examPhaseBadge" class="px-2 py-0.5 rounded-md bg-brand-600 text-white text-[11px] font-extrabold shrink-0">1단계 · 지문 70% 독해</span>
+          <span id="examPhaseCountdown" class="font-mono text-sm font-black text-amber-300 tracking-tight">03:30</span>
+          <span id="examTotalCountdown" class="text-[11px] text-slate-400 font-mono">전체 07:30</span>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="examAdvancePhaseBtn" type="button" class="px-2.5 py-1 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-[11px] font-extrabold transition">📝 문항 진입 →</button>
+          <button id="markingDietToggleBtn" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold transition" title="문단당 형광펜 최대 3개로 제한해 흘려 읽기 훈련">🥗 마킹 3개 ON</button>
+          <button id="examPauseBtn" type="button" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold transition">⏸</button>
+          <button id="examStopBtn" type="button" class="px-2 py-1 rounded-lg bg-crimson-600/80 hover:bg-crimson-600 text-white text-[11px] font-bold transition">⏹ 종료</button>
+        </div>
+      </div>
+      <div class="mt-1.5 w-full h-1.5 rounded-full bg-slate-700 overflow-hidden">
+        <div id="examProgressFill" class="h-full bg-brand-500 transition-all duration-300" style="width: 100%;"></div>
+      </div>
+    </div>
 
     <!-- Main Split Layout -->
     <main class="flex-1 flex flex-col md:flex-row overflow-hidden min-h-0">
@@ -429,40 +511,63 @@
       <!-- ==================== LEFT PANE: PASSAGE / PDF / PHOTO ==================== -->
       <section id="leftPane" class="flex-1 md:w-[56%] flex flex-col border-b md:border-b-0 md:border-r border-slate-200 bg-slate-50 min-h-0 overflow-hidden">
 
-        <!-- Left Mode & Tool Bar -->
-        <div class="shrink-0 bg-white border-b border-slate-200 px-3 py-2 space-y-2 z-30">
-          <!-- Row 1: View Mode + X-Ray + Replay + Zoom -->
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1">
-              <button data-leftmode="digital" type="button" class="left-mode-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-700 text-white shadow-xs transition">📄 디지털 지문</button>
-              <button data-leftmode="pdf" type="button" class="left-mode-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition">📑 PDF 시험지</button>
-              <button data-leftmode="photo" type="button" class="left-mode-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition">📷 사진·캡처 <span id="photoCountBadge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-crimson-600 text-white text-[10px]">0</span></button>
+        <!-- Left Mode & Contextual Tool Bar (Clean 2-Row Design) -->
+        <div class="shrink-0 bg-white border-b border-slate-200 px-3 py-2 space-y-1.5 z-30">
+          <!-- Row 1: View Mode + Missed-Signal Spotlight + Tools Popover -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="inline-flex bg-slate-100 p-0.5 rounded-xl gap-0.5">
+              <button data-leftmode="digital" type="button" class="left-mode-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-700 text-white shadow-xs transition">📄 지문</button>
+              <button data-leftmode="pdf" type="button" class="left-mode-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition">📑 PDF</button>
+              <button data-leftmode="photo" type="button" class="left-mode-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition">📷 사진 <span id="photoCountBadge" class="hidden ml-0.5 px-1.5 py-0.2 rounded-full bg-crimson-600 text-white text-[10px]">0</span></button>
             </div>
 
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <button id="ttsToggleBtn" type="button" class="px-2.5 py-1 rounded-lg border border-brand-200 bg-brand-50 hover:bg-brand-100 text-xs font-bold text-brand-800 transition" title="전체 지문을 음성으로 처음부터 끝까지 연속 재생">🔊 지문 듣기</button>
-              <button id="signalRadarToggleBtn" type="button" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-900 transition" title="지문 속 리트 5대 출제 시그널 자동 표시 (1회독 때는 OFF 추천)">📡 시그널 OFF</button>
-              <button id="xrayBtn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition">👁️ X-Ray</button>
-              <button id="replayBtn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition">▶ 리플레이</button>
-              <div class="inline-flex items-center bg-slate-100 rounded-lg px-1 py-0.5 text-xs font-bold text-slate-700">
-                <button id="zoomOutBtn" type="button" class="px-1.5 hover:text-brand-700">−</button>
-                <span id="zoomLabel" class="px-1 text-[11px] min-w-[38px] text-center">100%</span>
-                <button id="zoomInBtn" type="button" class="px-1.5 hover:text-brand-700">+</button>
+            <div class="flex items-center gap-1.5">
+              <button id="signalRadarToggleBtn" type="button" class="px-2.5 py-1 rounded-xl border border-crimson-200 bg-crimson-50 hover:bg-crimson-100 text-xs font-extrabold text-crimson-800 transition" title="내 필기를 흐리게 눌러 내가 놓친 핵심 출제 시그널만 스포트라이트로 확인">🎯 놓친 핵심</button>
+
+              <!-- Secondary Reading Tools Popover -->
+              <div class="relative">
+                <button id="leftToolsMenuBtn" type="button" class="px-2.5 py-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 transition">🧰 도구 ▾</button>
+                <div id="leftToolsMenu" class="hidden absolute right-0 mt-1.5 w-64 bg-white rounded-2xl shadow-2xl border border-slate-200 p-3 space-y-2.5 z-50 text-xs">
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button id="ttsToggleBtn" type="button" class="px-2.5 py-2 rounded-xl border border-brand-200 bg-brand-50 hover:bg-brand-100 text-xs font-bold text-brand-800 transition text-left">🔊 지문 듣기</button>
+                    <button id="xrayBtn" type="button" class="px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition text-left">👁️ X-Ray</button>
+                    <button id="replayBtn" type="button" class="px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition text-left">▶ 리플레이</button>
+                    <button id="stylusOnlyBtn" type="button" class="px-2.5 py-2 rounded-xl bg-brand-700 text-white text-xs font-bold transition text-left" title="애플펜슬 전용 모드">✏️ 펜전용 ON</button>
+                  </div>
+                  <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                    <span class="text-[11px] font-bold text-slate-500">글자 크기</span>
+                    <div class="inline-flex items-center bg-slate-100 rounded-lg px-1 py-0.5 text-xs font-bold text-slate-700">
+                      <button id="zoomOutBtn" type="button" class="px-2 py-0.5 hover:text-brand-700">−</button>
+                      <span id="zoomLabel" class="px-1.5 text-[11px] min-w-[40px] text-center">100%</span>
+                      <button id="zoomInBtn" type="button" class="px-2 py-0.5 hover:text-brand-700">+</button>
+                    </div>
+                  </div>
+                  <div class="pt-2 border-t border-slate-100 space-y-1.5">
+                    <div class="text-[10.5px] font-extrabold text-slate-500">문단 뼈대 이동</div>
+                    <div id="paraRadarList" class="flex items-center gap-1 flex-wrap"></div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- Row 2: Highlighters + Pen Tools -->
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-            <div class="flex items-center gap-1.5 flex-wrap">
+          <!-- Row 2: Contextual Writing Bar (Shows ONLY Highlighter OR Pen controls!) -->
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="inline-flex bg-slate-100 p-0.5 rounded-xl gap-0.5 shrink-0">
+              <button id="hlToolSwitchBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11.5px] font-extrabold bg-white text-brand-800 shadow-2xs transition">🖍️ 형광펜</button>
+              <button id="penModeBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11.5px] font-bold text-slate-600 hover:bg-white transition">✒️ 펜</button>
+            </div>
+
+            <!-- Highlighter Palette (Visible when Highlighter Active) -->
+            <div id="hlControlsGroup" class="flex items-center gap-1 flex-wrap">
               <button data-hl="criteria" type="button" class="hl-btn px-2.5 py-1 rounded-lg text-xs font-bold border-2 border-brand-600 bg-brand-50 text-brand-800 transition">🎯 기준점</button>
               <button data-hl="axis1" type="button" class="hl-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-white text-crimson-700 hover:bg-crimson-50 transition">🟥 1축</button>
               <button data-hl="axis2" type="button" class="hl-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-white text-amber-700 hover:bg-amber-50 transition">🟨 2축</button>
               <button data-hl="axis3" type="button" class="hl-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-white text-blue-700 hover:bg-blue-50 transition">🟦 3축</button>
             </div>
 
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <button id="penModeBtn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition">✒️ 만년필 OFF</button>
+            <!-- Pen Controls (Visible ONLY when Pen Active!) -->
+            <div id="penControlsGroup" class="hidden flex items-center gap-1.5 flex-wrap">
               <button data-pencolor="#0f172a" type="button" class="pen-color-btn w-5 h-5 rounded-full bg-slate-900 ring-2 ring-offset-1 ring-brand-600" title="네이비"></button>
               <button data-pencolor="#be123c" type="button" class="pen-color-btn w-5 h-5 rounded-full bg-crimson-700" title="크림슨"></button>
               <button data-pencolor="#0f766e" type="button" class="pen-color-btn w-5 h-5 rounded-full bg-brand-700" title="청록"></button>
@@ -471,20 +576,13 @@
                 <button data-penwidth="2.2" type="button" class="pen-width-btn px-1.5 py-0.5 rounded bg-white text-slate-900 shadow-2xs">보통</button>
                 <button data-penwidth="3.6" type="button" class="pen-width-btn px-1.5 py-0.5 rounded text-slate-600">굵게</button>
               </div>
-              <button id="penUndoBtn" type="button" class="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-700" title="한 획 되돌리기">↩</button>
-              <button id="penEraserBtn" type="button" class="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-600">🧹 지우개</button>
-              <button id="penClearBtn" type="button" class="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-crimson-50 text-[11px] font-bold text-slate-600 hover:text-crimson-700" title="필기 전체 지우기">🗑️</button>
-              <button id="stylusOnlyBtn" type="button" class="px-2 py-1 rounded-lg bg-brand-700 text-white text-[11px] font-bold transition" title="애플펜슬 전용 모드">✏️ 펜전용 ON</button>
+              <button id="penUndoBtn" type="button" class="px-2 py-0.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-700" title="한 획 되돌리기">↩</button>
+              <button id="penEraserBtn" type="button" class="px-2 py-0.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-600">🧹 지우개</button>
+              <button id="penClearBtn" type="button" class="px-2 py-0.5 rounded-lg border border-slate-200 bg-white hover:bg-crimson-50 text-[11px] font-bold text-slate-600 hover:text-crimson-700" title="필기 전체 지우기">🗑️</button>
             </div>
           </div>
 
-          <!-- Row 3: Paragraph Skeleton Radar -->
-          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-            <span class="text-[11px] font-bold text-slate-500 shrink-0">문단 뼈대 레이더</span>
-            <div id="paraRadarList" class="flex items-center gap-1"></div>
-          </div>
-
-          <!-- Row 4: Continuous TTS Audio Player Bar (Shown when listening) -->
+          <!-- Row 3: Continuous TTS Audio Player Bar (Shown ONLY when listening) -->
           <div id="ttsControlBar" class="hidden rounded-xl bg-brand-50 border border-brand-200 px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-1.5 min-w-0">
               <span class="inline-block w-2 h-2 rounded-full bg-brand-600 animate-pulse shrink-0"></span>
@@ -503,22 +601,30 @@
               </div>
             </div>
           </div>
-
-          <!-- Row 5: Auto 5-Signal Radar Filter Bar (Shown when Signal Radar ON) -->
-          <div id="signalRadarBar" class="hidden rounded-xl bg-amber-50/90 border border-amber-200 px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
-            <div class="flex items-center gap-1 flex-wrap" id="signalRadarFilterBtns"></div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span id="signalRadarSummary" class="font-bold text-amber-950"></span>
-              <button type="button" id="openSignalModalFromBarBtn" class="px-2 py-0.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-[10.5px] font-extrabold">📋 체크표 열기</button>
-            </div>
-          </div>
         </div>
 
         <!-- Left Workspace Content -->
         <div class="flex-1 relative overflow-y-auto overflow-x-hidden smooth-scroll min-h-0 pb-24" id="leftScrollArea">
 
           <!-- VIEW 1: DIGITAL PASSAGE -->
-          <div id="digitalView" class="relative min-h-full p-4 sm:p-6">
+          <div id="digitalView" class="relative min-h-full p-4 sm:p-6 space-y-3">
+            <!-- Missed Core Signal Spotlight Summary Card (Visible ONLY when 🎯 놓친 핵심 ON) -->
+            <div id="missedSignalPanel" class="hidden max-w-3xl mx-auto rounded-2xl bg-white border-2 border-crimson-300 shadow-md p-3.5 space-y-2.5 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-extrabold text-crimson-800 text-xs">🎯 핵심 시그널 점검</span>
+                  <span id="missedSignalCounts" class="text-[11px] font-bold text-slate-600"></span>
+                </div>
+                <div class="flex items-center gap-1 flex-wrap">
+                  <button id="sigMissedOnlyBtn" type="button" class="px-2 py-1 rounded-lg border text-[10.5px] font-extrabold transition bg-crimson-600 text-white border-crimson-600">🔥 놓친 것만</button>
+                  <button id="sigDimInkBtn" type="button" class="px-2 py-1 rounded-lg border text-[10.5px] font-extrabold transition bg-slate-900 text-white border-slate-900">👻 필기 흐리게 ON</button>
+                  <button id="openSignalModalFromBarBtn" type="button" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[10.5px] font-bold">📋 전체표</button>
+                </div>
+              </div>
+              <div id="missedSignalChipList" class="flex flex-wrap gap-1.5"></div>
+              <div id="missedSignalDetailBox" class="hidden rounded-xl bg-crimson-50/90 border border-crimson-200 p-2.5 text-[11.5px] text-crimson-950 leading-relaxed"></div>
+            </div>
+
             <div id="digitalPaper" class="relative max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-8 transition-all">
               <div id="hlPreviewLayer"></div>
               <canvas id="penCanvas" class="ink-base-canvas"></canvas>
@@ -652,15 +758,18 @@
             <button data-righttab="tab4Backtrack" type="button" class="right-tab-btn py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold text-slate-600 hover:bg-white transition">④ 역추적·유형</button>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-1.5">
-            <div class="flex items-center gap-1.5">
-              <button id="openPasteJsonBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold transition">📥 JSON</button>
-              <button id="copyPromptBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold transition">📋 채팅창용 복사</button>
-              <button id="openPdfModalSideBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold transition">📄 PDF</button>
-            </div>
-            <button id="submitAiBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 active:scale-95 text-white text-xs font-extrabold shadow-sm shadow-crimson-600/25 transition flex items-center gap-1.5">
+          <div class="flex items-center justify-between gap-1.5">
+            <button id="submitAiBtn" type="button" class="flex-1 py-1.5 px-3.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 active:scale-[0.99] text-white text-xs font-extrabold shadow-sm shadow-crimson-600/25 transition flex items-center justify-center gap-1.5">
               <span>🔴 AI 분석 제출</span>
             </button>
+            <div class="relative shrink-0">
+              <button id="rightMoreBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold transition" title="JSON 붙여넣기 · 채팅창용 복사 · PDF">⋯</button>
+              <div id="rightMoreMenu" class="hidden absolute right-0 mt-1.5 w-44 bg-white rounded-2xl shadow-xl border border-slate-200 p-1.5 space-y-1 z-50 text-xs">
+                <button id="openPasteJsonBtn" type="button" class="w-full text-left px-2.5 py-2 rounded-xl hover:bg-slate-100 text-slate-700 font-bold transition">📥 JSON 붙여넣기</button>
+                <button id="copyPromptBtn" type="button" class="w-full text-left px-2.5 py-2 rounded-xl hover:bg-slate-100 text-slate-700 font-bold transition">📋 채팅창용 복사</button>
+                <button id="openPdfModalSideBtn" type="button" class="w-full text-left px-2.5 py-2 rounded-xl hover:bg-slate-100 text-slate-700 font-bold transition">📄 PDF 리포트</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -769,10 +878,11 @@
               </div>
             </details>
 
-            <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
-              <button data-t4sub="paraMap" type="button" class="t4-sub-btn py-1.5 rounded-lg text-[11px] font-extrabold bg-brand-700 text-white shadow-xs">📚 문단별 역추적</button>
-              <button data-t4sub="optList" type="button" class="t4-sub-btn py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white">🔍 선지별 변환</button>
-              <button data-t4sub="typeDrill" type="button" class="t4-sub-btn py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white">🎯 유형 맞히기 드릴</button>
+            <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl">
+              <button data-t4sub="paraMap" type="button" class="t4-sub-btn py-1.5 px-0.5 rounded-lg text-[10.5px] font-extrabold bg-brand-700 text-white shadow-xs">📚 문단역추적</button>
+              <button data-t4sub="optList" type="button" class="t4-sub-btn py-1.5 px-0.5 rounded-lg text-[10.5px] font-bold text-slate-600 hover:bg-white">🔍 선지변환</button>
+              <button data-t4sub="typeDrill" type="button" class="t4-sub-btn py-1.5 px-0.5 rounded-lg text-[10.5px] font-bold text-slate-600 hover:bg-white">🎯 유형드릴</button>
+              <button data-t4sub="paraScan" type="button" class="t4-sub-btn py-1.5 px-0.5 rounded-lg text-[10.5px] font-bold text-slate-600 hover:bg-white">⚡ 15초스캔</button>
             </div>
             <div id="t4Content" class="space-y-3"></div>
           </div>
@@ -1027,6 +1137,27 @@
         </div>
       </div>
       <div id="signalModalBody" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 bg-slate-50/40"></div>
+    </div>
+  </div>
+
+  <!-- Modal F: 100% Silent Visual Transition Alert (Study-Room Safe, Zero Sound!) -->
+  <div id="silentAlertModal" class="hidden fixed inset-0 z-[95] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="silentAlertCard" class="w-full max-w-md bg-white rounded-3xl shadow-2xl border-4 border-crimson-500 overflow-hidden">
+      <div id="silentAlertHeader" class="px-5 py-4 bg-gradient-to-r from-crimson-600 to-amber-600 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🔇</span>
+          <h3 id="silentAlertTitle" class="text-base font-extrabold tracking-tight">지문 3분 30초 강제 전환!</h3>
+        </div>
+        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/20">독서실 무음 알림</span>
+      </div>
+      <div class="p-5 space-y-4">
+        <p id="silentAlertBody" class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium"></p>
+        <div id="silentAlertExtra" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-3 text-xs space-y-1"></div>
+        <div class="flex items-center gap-2">
+          <button id="silentAlertPrimaryBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-extrabold shadow-md transition">📝 지금 문항으로 이동</button>
+          <button id="silentAlertSecondaryBtn" type="button" class="hidden py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">닫기</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1310,6 +1441,200 @@
         }
       });
       return { total, byCat, byItem };
+    }
+
+    // Core-only Spotlight Scanner: High-importance LEET triggers + AI-identified core litWords (ZERO noisy filler!)
+    const CORE_SIGNAL_PRIORITY_IDS = new Set([
+      'em_01','em_02','em_03','em_04','em_05','em_06','em_07','em_08','em_09','em_10','em_11',
+      'op_01','op_02','op_03','op_04','op_05','op_06','op_08','op_09','op_11','op_13','op_14','op_17','op_18','op_19',
+      'pr_03','pr_04','pr_07','pr_08','pr_09','pr_10'
+    ]);
+
+    function getCoreSpotlightMatchesForParagraph(paraText, pIdx) {
+      if (!paraText) return [];
+      const matches = [];
+      const hls = (app.state?.highlights || []).filter(h => h.paraIdx === pIdx);
+
+      // 1) AI-identified core litWords for this paragraph (Highest Priority!)
+      const aiFlows = (app.state?.aiAnalysis?.sentenceFlows || []).filter(sf => Number(sf.paraIdx) === pIdx);
+      for (const sf of aiFlows) {
+        for (const lw of (sf.litWords || [])) {
+          const w = String(lw.word || '').trim();
+          if (w.length < 2) continue;
+          const pos = paraText.indexOf(w);
+          if (pos !== -1) {
+            matches.push({
+              start: pos,
+              end: pos + w.length,
+              text: w,
+              paraIdx: pIdx,
+              isAiCore: true,
+              sigKey: `ai_${pIdx}_${pos}`,
+              label: `⭐ AI 핵심 · ${w}`,
+              cat: 'ai',
+              trap: lw.note || (sf.trapAlert || '이 문장에서 반드시 불이 켜져야 하는 핵심 키워드입니다.'),
+              prio: 10
+            });
+          }
+        }
+      }
+
+      // 2) High-yield Tier-1 LEET signals (예외·한정·인과·전제·선후·강조)
+      const coreCats = new Set(['emph', 'option', 'proc']);
+      const baseSigs = scanTextForSignals(paraText, coreCats);
+      for (const m of baseSigs) {
+        if (!CORE_SIGNAL_PRIORITY_IDS.has(m.item.id)) continue;
+        matches.push({
+          start: m.start,
+          end: m.end,
+          text: m.text,
+          paraIdx: pIdx,
+          isAiCore: false,
+          sigKey: `${m.item.id}_${pIdx}_${m.start}`,
+          item: m.item,
+          label: m.item.label,
+          cat: m.item.cat,
+          trap: m.item.trap,
+          prio: m.prio
+        });
+      }
+
+      // Deduplicate overlaps (AI core > longer > higher prio)
+      matches.sort((a, b) => (b.prio - a.prio) || ((b.end - b.start) - (a.end - a.start)) || (a.start - b.start));
+      const chosen = [];
+      for (const m of matches) {
+        if (!chosen.some(c => !(m.end <= c.start || m.start >= c.end))) {
+          // Check highlight coverage (±8 chars around signal)
+          const hlCovered = hls.some(h => !(h.end < m.start - 8 || h.start > m.end + 8));
+          m.caught = hlCovered;
+          chosen.push(m);
+        }
+      }
+      chosen.sort((a, b) => a.start - b.start);
+      return chosen;
+    }
+
+    // Refine caught/missed status using actual Apple Pencil pen stroke coordinates too!
+    function evaluatePenStrokeCoverageOnSpotlight() {
+      if (!app.signalRadarOn) return;
+      const paper = $('digitalPaper');
+      const strokes = app.state?.penStrokes || [];
+      if (!paper) return;
+
+      const paperRect = paper.getBoundingClientRect();
+      const pw = paperRect.width || 1;
+      const ph = paperRect.height || 1;
+
+      // Flatten normalized pen points (non-eraser) into paper-relative pixel coords
+      const inkPts = [];
+      for (const st of strokes) {
+        if (!st || st.tool === 'eraser' || !Array.isArray(st.pts)) continue;
+        const step = st.pts.length > 40 ? 2 : 1;
+        for (let i = 0; i < st.pts.length; i += step) {
+          inkPts.push([st.pts[i][0] * pw, st.pts[i][1] * ph]);
+        }
+      }
+
+      const items = [];
+      const spans = document.querySelectorAll('#passageParagraphs .sig-mark[data-sigkey]');
+      spans.forEach(sp => {
+        const key = sp.dataset.sigkey;
+        let caught = sp.dataset.hlcaught === '1';
+        if (!caught && inkPts.length) {
+          const r = sp.getBoundingClientRect();
+          const left = r.left - paperRect.left - 14;
+          const right = r.right - paperRect.left + 14;
+          const top = r.top - paperRect.top - 12;
+          const bottom = r.bottom - paperRect.top + 12;
+          for (let i = 0; i < inkPts.length; i++) {
+            const x = inkPts[i][0], y = inkPts[i][1];
+            if (x >= left && x <= right && y >= top && y <= bottom) {
+              caught = true;
+              break;
+            }
+          }
+        }
+        sp.dataset.caught = caught ? '1' : '0';
+        const isAi = sp.dataset.isai === '1';
+        sp.classList.remove('sig-spot-missed', 'sig-spot-ai', 'sig-spot-caught');
+        if (caught) {
+          if (!app.signalMissedOnly) sp.classList.add('sig-spot-caught');
+        } else {
+          sp.classList.add(isAi ? 'sig-spot-ai' : 'sig-spot-missed');
+        }
+        items.push({
+          key,
+          paraIdx: Number(sp.dataset.pidx) || 0,
+          text: sp.textContent || '',
+          label: sp.dataset.siglabel || '',
+          trap: sp.dataset.sigtrap || '',
+          isAi,
+          caught
+        });
+      });
+
+      renderMissedSignalSummaryPanel(items);
+    }
+
+    function renderMissedSignalSummaryPanel(items) {
+      const panel = $('missedSignalPanel');
+      if (!panel) return;
+      if (!app.signalRadarOn) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+
+      const missed = items.filter(x => !x.caught);
+      const caught = items.filter(x => x.caught);
+
+      const cntEl = $('missedSignalCounts');
+      if (cntEl) {
+        cntEl.innerHTML = `<span class="text-crimson-700 font-extrabold">🔥 놓친 핵심 ${missed.length}개</span> · <span class="text-emerald-700 font-bold">✅ 챙김 ${caught.length}개</span>`;
+      }
+
+      const toggleBtn = $('signalRadarToggleBtn');
+      if (toggleBtn) {
+        toggleBtn.textContent = missed.length ? `🎯 놓친 핵심 ${missed.length}` : '🎯 핵심 다 챙김!';
+        toggleBtn.className = 'px-2.5 py-1 rounded-xl border border-crimson-600 bg-crimson-600 hover:bg-crimson-700 text-xs font-extrabold text-white shadow-xs transition';
+      }
+
+      const missedOnlyBtn = $('sigMissedOnlyBtn');
+      if (missedOnlyBtn) {
+        missedOnlyBtn.textContent = app.signalMissedOnly ? `🔥 놓친 것만 (${missed.length})` : `전체 핵심 (${items.length})`;
+        missedOnlyBtn.className = 'px-2 py-1 rounded-lg border text-[10.5px] font-extrabold transition ' +
+          (app.signalMissedOnly ? 'bg-crimson-600 text-white border-crimson-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50');
+      }
+
+      const dimBtn = $('sigDimInkBtn');
+      if (dimBtn) {
+        dimBtn.textContent = app.signalDimInk ? '👻 필기 흐리게 ON' : '✏️ 내 필기 같이 보기';
+        dimBtn.className = 'px-2 py-1 rounded-lg border text-[10.5px] font-extrabold transition ' +
+          (app.signalDimInk ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50');
+      }
+
+      const listToShow = app.signalMissedOnly ? missed : items;
+      const chipBox = $('missedSignalChipList');
+      if (!chipBox) return;
+
+      if (!listToShow.length) {
+        chipBox.innerHTML = `<div class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 w-full">🎉 이 지문의 핵심 출제 시그널을 모두 표시하고 지나갔습니다!</div>`;
+        $('missedSignalDetailBox')?.classList.add('hidden');
+        return;
+      }
+
+      chipBox.innerHTML = listToShow.map(it => {
+        const cls = it.caught
+          ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
+          : it.isAi
+          ? 'bg-amber-100 text-amber-950 border-amber-400 hover:bg-amber-200 font-extrabold'
+          : 'bg-crimson-50 text-crimson-900 border-crimson-300 hover:bg-crimson-100 font-extrabold';
+        const icon = it.caught ? '✅' : (it.isAi ? '⭐' : '🔥');
+        return `<button type="button" data-focus-sigkey="${escHtml(it.key)}" class="px-2 py-1 rounded-lg border text-[11px] transition inline-flex items-center gap-1 ${cls}">
+          <span class="opacity-65 text-[10px]">¶${it.paraIdx + 1}</span>
+          <span>${icon} ${escHtml(it.text)}</span>
+        </button>`;
+      }).join('');
     }
 
     /* =====================================================================
@@ -1800,7 +2125,7 @@
     async function loadMetaFromDB(key) {
       const scoped = await loadMetaRaw(scopedMetaKey(key));
       if (scoped !== null && scoped !== undefined) return scoped;
-      // Seamless 1-time fallback for legacy pre-v4.4 unscoped keys on this device
+      // Seamless 1-time fallback for legacy pre-v4.6 unscoped keys on this device
       return await loadMetaRaw(key);
     }
 
@@ -1936,7 +2261,7 @@
           const req = store.get(sk);
           req.onsuccess = () => {
             if (req.result) return resolve(req.result);
-            // Seamless fallback to legacy pre-v4.4 unscoped passage record on this device
+            // Seamless fallback to legacy pre-v4.6 unscoped passage record on this device
             const legReq = store.get(passageId);
             legReq.onsuccess = () => resolve(legReq.result || readLocalFallback());
             legReq.onerror = () => resolve(readLocalFallback());
@@ -2403,7 +2728,9 @@ function doPost(e) {
       zoom: 100,
       xray: false,
       signalRadarOn: false,
-      signalRadarCats: { emph: true, option: true, proc: true, binary: true },
+      signalRadarCats: { emph: true, option: true, proc: true, binary: false },
+      signalMissedOnly: true,
+      signalDimInk: true,
       signalModalCat: 'ALL',
       signalModalOnlyHit: false,
       signalSearchQuery: '',
@@ -2426,6 +2753,30 @@ function doPost(e) {
       reconTypingOpen: {},
       timerRunning: false,
       timerHandle: null,
+      markingDietOn: false,
+      markingDietLimit: 3,
+      activeQNum: null,
+      examMode: {
+        active: false,
+        paused: false,
+        phase: 'reading',       // 'reading' | 'questions' | 'done'
+        readingLimit: 210,      // 3:30
+        questionsLimit: 240,    // 4:00 (total 7:30)
+        phaseSec: 0,
+        handle: null
+      },
+      paraScan: {
+        idx: 0,
+        running: false,
+        step: 'idle',           // 'idle' | 'para' | 'truth' | 'done'
+        startMs: 0,
+        paraMs: 0,
+        totalMs: 0,
+        pickedPara: null,
+        pickedTruth: null,
+        timedOut: false,
+        rafHandle: null
+      },
       activePhotoIdx: 0,
       optFilterType: 'ALL',
       optFilterQ: 'ALL',
@@ -2454,7 +2805,9 @@ function doPost(e) {
         userSentenceNotes: {}, // { [paraIdx_sentIdx]: { meaning: '', role: '', strokes: [] } }
         userParaNotes: {},     // { [paraIdx]: { role: '', meaning: '', strokes: [] } }
         paraReconstructions: {}, // { [paraIdx]: { strokes: [], height: 220, typedText: '', evalResult: null } }
-        drillStats: { attempts: {}, history: [] } // attempts[typeCode] = { ok, total }
+        drillStats: { attempts: {}, history: [] }, // attempts[typeCode] = { ok, total }
+        examMetrics: { readingSec: 0, qTimes: {}, deferred: {}, firstPicks: {}, pickChanges: {}, completedAt: 0 },
+        paraScanStats: { attempts: 0, paraOk: 0, truthOk: 0, under15Ok: 0, totalMs: 0 }
       };
     }
 
@@ -2641,6 +2994,8 @@ function doPost(e) {
        ===================================================================== */
     async function loadPassage(passageObj, opts) {
       stopPassageTts();
+      stopSilentExamMode(true);
+      stopParaScanClock();
       app.passage = passageObj;
       const saved = await loadStateFromDB(passageObj.id);
       const base = createEmptyState(passageObj);
@@ -2651,6 +3006,11 @@ function doPost(e) {
         app.state.aiAnalysis = normalizeAiAnalysis(app.state.aiAnalysis, passageObj);
       }
       app.activePhotoIdx = 0;
+      if (!app.state.examMetrics) app.state.examMetrics = { readingSec: 0, qTimes: {}, deferred: {}, firstPicks: {}, pickChanges: {}, completedAt: 0 };
+      if (!app.state.paraScanStats) app.state.paraScanStats = { attempts: 0, paraOk: 0, truthOk: 0, under15Ok: 0, totalMs: 0 };
+      app.activeQNum = (passageObj.questions && passageObj.questions[0]) ? passageObj.questions[0].num : null;
+      app.paraScan.idx = 0;
+      app.paraScan.step = 'idle';
       app.drillAnswered = false;
       app.t3RevealDims = false;
       app.t3RevealSent = {};
@@ -2717,19 +3077,23 @@ function doPost(e) {
         numTag.className = 'tts-para-start-btn absolute left-0 top-1.5 text-[11px] font-extrabold text-slate-400 hover:text-brand-700 select-none cursor-pointer transition';
         numTag.textContent = '¶' + (pIdx + 1);
         wrap.appendChild(numTag);
+        if (app.markingDietOn) {
+          const pCnt = hlList.filter(h => h.paraIdx === pIdx).length;
+          const lim = app.markingDietLimit || 3;
+          const dietBadge = document.createElement('span');
+          dietBadge.className = 'absolute left-0 top-6 text-[9.5px] font-extrabold px-1 rounded select-none ' +
+            (pCnt >= lim ? 'bg-crimson-100 text-crimson-700 border border-crimson-300' : 'bg-emerald-50 text-emerald-700 border border-emerald-200');
+          dietBadge.textContent = `${pCnt}/${lim}`;
+          dietBadge.title = `마킹 다이어트: 이 문단 ${pCnt}/${lim}개 표시`;
+          wrap.appendChild(dietBadge);
+        }
 
         const pEl = document.createElement('p');
         pEl.className = 'passage-para-text whitespace-pre-line';
         pEl.dataset.pidx = String(pIdx);
 
         const pHls = hlList.filter(h => h.paraIdx === pIdx).sort((a, b) => a.start - b.start);
-        const activeSigCats = app.signalRadarOn
-          ? new Set(Object.keys(app.signalRadarCats).filter(k => app.signalRadarCats[k]))
-          : null;
-        const pSigs = (app.signalRadarOn && activeSigCats && activeSigCats.size)
-          ? scanTextForSignals(paraText, activeSigCats)
-          : [];
-        const starredSet = app.signalRadarOn ? new Set(getStarredSignalIds()) : null;
+        const pSigs = app.signalRadarOn ? getCoreSpotlightMatchesForParagraph(paraText, pIdx) : [];
 
         if (pHls.length === 0 && pSigs.length === 0) {
           pEl.textContent = paraText;
@@ -2756,14 +3120,14 @@ function doPost(e) {
             const hl = pHls.find(h => h.start <= s && h.end >= e);
             const sig = pSigs.find(m => m.start <= s && m.end >= e);
             let chunk = segText;
-            if (sig) {
-              const catMeta = LEET_SIGNAL_CATS[sig.item.cat] || LEET_SIGNAL_CATS.emph;
-              const isStar = starredSet && starredSet.has(sig.item.id);
-              const tip = `${catMeta.icon} [${catMeta.label}] ${sig.item.label} — ${sig.item.trap}`;
-              chunk = `<span class="sig-mark ${catMeta.cls}${isStar ? ' sig-starred' : ''}" data-sigid="${sig.item.id}" title="${escHtml(tip)}">${chunk}</span>`;
-            }
             if (hl) {
               chunk = `<mark class="rt-mark rt-mark-${hl.type}" data-hlid="${hl.id}" title="클릭하면 형광펜 해제">${chunk}</mark>`;
+            }
+            if (sig) {
+              const spotCls = sig.caught
+                ? (app.signalMissedOnly ? '' : ' sig-spot-caught')
+                : (sig.isAiCore ? ' sig-spot-ai' : ' sig-spot-missed');
+              chunk = `<span class="sig-mark${spotCls}" data-sigkey="${escHtml(sig.sigKey)}" data-pidx="${pIdx}" data-hlcaught="${sig.caught ? '1' : '0'}" data-isai="${sig.isAiCore ? '1' : '0'}" data-siglabel="${escHtml(sig.label)}" data-sigtrap="${escHtml(sig.trap)}" title="${escHtml(sig.label + ' — ' + sig.trap)}">${chunk}</span>`;
             }
             html += chunk;
           }
@@ -2780,6 +3144,12 @@ function doPost(e) {
     }
 
     function updateSignalRadarUI() {
+      const paper = $('digitalPaper');
+      if (paper) {
+        paper.classList.toggle('signal-spotlight-mode', !!app.signalRadarOn);
+        paper.classList.toggle('signal-dim-ink', !!(app.signalRadarOn && app.signalDimInk));
+      }
+
       const scan = scanCurrentPassageSignals();
       const hdrBadge = $('signalHitHeaderBadge');
       if (hdrBadge) {
@@ -2792,37 +3162,17 @@ function doPost(e) {
       }
 
       const toggleBtn = $('signalRadarToggleBtn');
-      if (toggleBtn) {
-        if (app.signalRadarOn) {
-          toggleBtn.textContent = `📡 시그널 ON (${scan.total})`;
-          toggleBtn.className = 'px-2.5 py-1 rounded-lg border border-amber-600 bg-amber-600 hover:bg-amber-700 text-xs font-extrabold text-white transition';
-        } else {
-          toggleBtn.textContent = '📡 시그널 OFF';
-          toggleBtn.className = 'px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-900 transition';
+      if (!app.signalRadarOn) {
+        $('missedSignalPanel')?.classList.add('hidden');
+        if (toggleBtn) {
+          toggleBtn.textContent = '🎯 놓친 핵심';
+          toggleBtn.className = 'px-2.5 py-1 rounded-xl border border-crimson-200 bg-crimson-50 hover:bg-crimson-100 text-xs font-extrabold text-crimson-800 transition';
         }
+        return;
       }
 
-      const bar = $('signalRadarBar');
-      if (!bar) return;
-      bar.classList.toggle('hidden', !app.signalRadarOn);
-      if (!app.signalRadarOn) return;
-
-      const catKeys = ['emph', 'option', 'proc', 'binary'];
-      const btnsEl = $('signalRadarFilterBtns');
-      if (btnsEl) {
-        btnsEl.innerHTML = catKeys.map(ck => {
-          const meta = LEET_SIGNAL_CATS[ck];
-          const on = !!app.signalRadarCats[ck];
-          const cnt = scan.byCat[ck] || 0;
-          const activeCls = on ? `${meta.badge} border font-extrabold` : 'bg-white/70 text-slate-400 border border-slate-200 line-through';
-          return `<button type="button" data-sigcat-toggle="${ck}" class="px-2 py-0.5 rounded-lg text-[10.5px] transition ${activeCls}">${meta.icon} ${meta.short} ${cnt}</button>`;
-        }).join('');
-      }
-      const sumEl = $('signalRadarSummary');
-      if (sumEl) {
-        const starCnt = getStarredSignalIds().length;
-        sumEl.textContent = `총 ${scan.total}건 감지${starCnt ? ` · ★취약 ${starCnt}` : ''}`;
-      }
+      // Compute exact pen+highlight coverage right after layout paint
+      requestAnimationFrame(() => evaluatePenStrokeCoverageOnSpotlight());
     }
 
     function renderSignalModal() {
@@ -3064,6 +3414,11 @@ function doPost(e) {
         const rawText = paraStr.slice(sOff, eOff);
         if (!rawText.trim()) continue;
 
+        const nonOverlapInPara = app.state.highlights.filter(h => h.paraIdx === pIdx && (h.end <= sOff || h.start >= eOff));
+        if (app.markingDietOn && nonOverlapInPara.length >= (app.markingDietLimit || 3)) {
+          showToast(`🥗 마킹 다이어트(${pIdx + 1}문단 최대 ${app.markingDietLimit || 3}개): 핵심 기준점·전환·예외만 남기세요! (기존 형광펜 탭 시 해제)`, 'warn');
+          continue;
+        }
         app.state.highlights = app.state.highlights.filter(h => !(h.paraIdx === pIdx && !(h.end <= sOff || h.start >= eOff)));
         app.state.highlights.push({
           id: 'hl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -3498,32 +3853,73 @@ function doPost(e) {
     /* =====================================================================
        8. QUESTIONS & ANSWER CHECK
        ===================================================================== */
+    function fmtMinSec(totalSec) {
+      const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+      return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    }
+
     function renderQuestions() {
       const list = $('questionsList');
       const qs = app.passage.questions || [];
       const ans = app.state.answers || {};
+      const em = app.state.examMetrics || { readingSec: 0, qTimes: {}, deferred: {}, firstPicks: {}, pickChanges: {} };
+      app.state.examMetrics = em;
+
       const answeredCount = qs.filter(q => ans[q.num]).length;
-      $('answeredCountBadge').textContent = `${answeredCount} / ${qs.length} 선택`;
+      const deferredCount = qs.filter(q => em.deferred && em.deferred[q.num]).length;
+      $('answeredCountBadge').textContent = `${answeredCount} / ${qs.length} 선택${deferredCount ? ` · ★보류 ${deferredCount}` : ''}`;
 
       const circled = ['①', '②', '③', '④', '⑤'];
+      const inQPhase = app.examMode.active && app.examMode.phase === 'questions';
+
       list.innerHTML = qs.map(q => {
         const picked = ans[q.num] || 0;
+        const qSec = Number(em.qTimes?.[q.num]) || 0;
+        const isDef = !!(em.deferred && em.deferred[q.num]);
+        const isActive = app.activeQNum === q.num;
+        const warn40 = inQPhase && isActive && !isDef && qSec >= 40;
+        const firstPick = em.firstPicks?.[q.num] || 0;
+        const changedFromFirst = firstPick && picked && firstPick !== picked;
+
+        const cardBorder = warn40
+          ? 'border-2 border-crimson-500 q-card-warn40'
+          : isDef
+          ? 'border-2 border-amber-400 bg-amber-50/20'
+          : (inQPhase && isActive)
+          ? 'border-2 border-brand-500 ring-2 ring-brand-100'
+          : 'border border-slate-200';
+
         const boxHtml = q.box
           ? `<div class="mt-2 mb-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11.5px] leading-relaxed whitespace-pre-line text-slate-700"><div class="text-[10px] font-extrabold text-slate-400 mb-1">&lt;보기&gt;</div>${escHtml(q.box)}</div>`
           : '';
         const optsHtml = (q.options || []).map((opt, idx) => {
           const optNum = idx + 1;
           const isSel = picked === optNum;
+          const isFirstGhost = !isSel && changedFromFirst && firstPick === optNum;
           const cls = isSel
             ? 'bg-brand-700 text-white border-brand-700 font-bold shadow-xs'
+            : isFirstGhost
+            ? 'bg-amber-50/70 text-slate-700 border-amber-300 hover:bg-brand-50'
             : 'bg-white text-slate-700 border-slate-200 hover:bg-brand-50 hover:border-brand-300';
           return `<button type="button" data-qnum="${q.num}" data-opt="${optNum}" class="q-opt-btn w-full text-left px-2.5 py-2 rounded-xl border text-xs leading-snug transition flex items-start gap-2 ${cls}">
             <span class="shrink-0 font-extrabold">${circled[idx]}</span>
-            <span>${escHtml(opt)}</span>
+            <span class="flex-1">${escHtml(opt)}</span>
+            ${isFirstGhost ? '<span class="shrink-0 text-[9.5px] font-bold px-1.5 py-0.2 rounded bg-amber-200 text-amber-900">첫직관</span>' : ''}
           </button>`;
         }).join('');
-        return `<div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs">
-          <div class="text-xs font-extrabold text-slate-900 leading-snug"><span class="text-brand-700 mr-1">${q.num}.</span>${escHtml(q.stem)}</div>
+
+        return `<div data-qcard="${q.num}" class="bg-white rounded-2xl p-3 shadow-2xs transition ${cardBorder}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="text-xs font-extrabold text-slate-900 leading-snug"><span class="text-brand-700 mr-1">${q.num}.</span>${escHtml(q.stem)}</div>
+            <div class="flex items-center gap-1 shrink-0">
+              <span data-qtime-pill="${q.num}" class="font-mono text-[10.5px] font-extrabold px-1.5 py-0.5 rounded-md ${qSec >= 80 ? 'bg-crimson-100 text-crimson-700' : qSec >= 40 ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600'}">${fmtMinSec(qSec)}</span>
+              <button type="button" data-qdefer="${q.num}" class="px-1.5 py-0.5 rounded-md border text-[10px] font-extrabold transition ${isDef ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-slate-500 border-slate-200 hover:bg-amber-50 hover:text-amber-800'}" title="40초 이상 헷갈릴 때 직관 답 찍고 보류 표시 후 다음 문항으로 이동">${isDef ? '★ 보류됨' : '☆ 보류'}</button>
+            </div>
+          </div>
+          <div data-qwarn40="${q.num}" class="${warn40 ? '' : 'hidden'} mt-2 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-[11px] font-extrabold text-amber-950 flex items-center justify-between gap-2">
+            <span>🔇 40초 경과! 2지선다 망설임 주의 — 직관 답 찍고 넘어가세요</span>
+            <button type="button" data-qdefer="${q.num}" class="px-2 py-0.5 rounded-lg bg-amber-600 text-white text-[10px] font-extrabold shrink-0">★ 보류·이동</button>
+          </div>
           ${boxHtml}
           <div class="mt-2 space-y-1.5">${optsHtml}</div>
         </div>`;
@@ -3962,6 +4358,9 @@ function doPost(e) {
           const strokes = cfg.getStrokes();
           if (Array.isArray(strokes)) strokes.push(committed);
           scheduleSave({ quiet: true });
+          if (app.signalRadarOn && cfg.baseId === 'penCanvas') {
+            requestAnimationFrame(() => evaluatePenStrokeCoverageOnSpotlight());
+          }
         }
       };
 
@@ -4047,14 +4446,20 @@ function doPost(e) {
 
       if (paraBox) paraBox.classList.toggle('hl-swipe-cursor', !app.penOn);
 
+      const hlSwitch = $('hlToolSwitchBtn');
+      const penBtn = $('penModeBtn');
+      const hlGrp = $('hlControlsGroup');
+      const penGrp = $('penControlsGroup');
       if (app.penOn) {
-        $('penModeBtn').textContent = '✒️ 만년필 ON';
-        $('penModeBtn').classList.add('bg-slate-900', 'text-white', 'border-slate-900');
-        $('penModeBtn').classList.remove('bg-white', 'text-slate-700');
+        if (penBtn) penBtn.className = 'px-2.5 py-1 rounded-lg text-[11.5px] font-extrabold bg-slate-900 text-white shadow-2xs transition';
+        if (hlSwitch) hlSwitch.className = 'px-2.5 py-1 rounded-lg text-[11.5px] font-bold text-slate-600 hover:bg-white transition';
+        hlGrp?.classList.add('hidden');
+        penGrp?.classList.remove('hidden');
       } else {
-        $('penModeBtn').textContent = '✒️ 만년필 OFF';
-        $('penModeBtn').classList.remove('bg-slate-900', 'text-white', 'border-slate-900');
-        $('penModeBtn').classList.add('bg-white', 'text-slate-700');
+        if (hlSwitch) hlSwitch.className = 'px-2.5 py-1 rounded-lg text-[11.5px] font-extrabold bg-white text-brand-800 shadow-2xs transition';
+        if (penBtn) penBtn.className = 'px-2.5 py-1 rounded-lg text-[11.5px] font-bold text-slate-600 hover:bg-white transition';
+        hlGrp?.classList.remove('hidden');
+        penGrp?.classList.add('hidden');
       }
       document.body.classList.toggle('stylus-only-on', !!app.stylusOnly);
       updateToolButtonsUI();
@@ -4371,9 +4776,310 @@ function doPost(e) {
         app.timerHandle = setInterval(() => {
           app.state.elapsedSec = (app.state.elapsedSec || 0) + 1;
           updateTimerDisplay();
+          // Also attribute per-question time in normal stopwatch mode if user is on Tab 1
+          if (!app.examMode.active && app.rightTab === 'tab1Submit' && app.activeQNum) {
+            const em = app.state.examMetrics || (app.state.examMetrics = { readingSec: 0, qTimes: {}, deferred: {}, firstPicks: {}, pickChanges: {}, completedAt: 0 });
+            em.qTimes[app.activeQNum] = (Number(em.qTimes[app.activeQNum]) || 0) + 1;
+            const pill = document.querySelector(`[data-qtime-pill="${app.activeQNum}"]`);
+            if (pill) pill.textContent = fmtMinSec(em.qTimes[app.activeQNum]);
+          }
           if (app.state.elapsedSec % 10 === 0) scheduleSave();
         }, 1000);
       }
+    }
+
+    /* =====================================================================
+       11-A. SILENT STUDY-ROOM 7:30 REAL-EXAM ENGINE (ZERO SOUND!)
+       Phase 1: 지문 3:30 (210s) -> Silent Visual Forced Transition -> Phase 2: 문항 4:00 (240s)
+       ===================================================================== */
+    function triggerSilentEdgeFlash() {
+      const shell = $('appShell');
+      if (!shell) return;
+      shell.classList.remove('silent-edge-flash');
+      void shell.offsetWidth;
+      shell.classList.add('silent-edge-flash');
+    }
+
+    function showSilentVisualAlert(cfg) {
+      triggerSilentEdgeFlash();
+      $('silentAlertTitle').textContent = cfg.title || '실전 타이머 알림';
+      $('silentAlertBody').textContent = cfg.body || '';
+      const extra = $('silentAlertExtra');
+      if (cfg.extraHtml) {
+        extra.innerHTML = cfg.extraHtml;
+        extra.classList.remove('hidden');
+      } else {
+        extra.classList.add('hidden');
+      }
+      const pBtn = $('silentAlertPrimaryBtn');
+      const sBtn = $('silentAlertSecondaryBtn');
+      pBtn.textContent = cfg.primaryLabel || '확인';
+      pBtn.onclick = () => {
+        $('silentAlertModal').classList.add('hidden');
+        if (cfg.onPrimary) cfg.onPrimary();
+      };
+      if (cfg.secondaryLabel) {
+        sBtn.textContent = cfg.secondaryLabel;
+        sBtn.classList.remove('hidden');
+        sBtn.onclick = () => {
+          $('silentAlertModal').classList.add('hidden');
+          if (cfg.onSecondary) cfg.onSecondary();
+        };
+      } else {
+        sBtn.classList.add('hidden');
+      }
+      $('silentAlertModal').classList.remove('hidden');
+    }
+
+    function updateExamBarUI() {
+      const em = app.examMode;
+      const bar = $('examDrillBar');
+      const btn = $('examModeToggleBtn');
+      const dietBtn = $('markingDietToggleBtn');
+
+      if (dietBtn) {
+        dietBtn.textContent = app.markingDietOn ? `🥗 마킹 ${app.markingDietLimit}개 ON` : '🥗 마킹 제한 OFF';
+        dietBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ' +
+          (app.markingDietOn ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-white/10 hover:bg-white/20 text-slate-300');
+      }
+
+      if (!em.active) {
+        bar?.classList.add('hidden');
+        if (btn) {
+          btn.textContent = '⚡ 7:30';
+          btn.className = 'px-2.5 py-1.5 rounded-xl bg-crimson-50 hover:bg-crimson-100 text-crimson-700 border border-crimson-200 text-xs font-extrabold transition shrink-0';
+        }
+        return;
+      }
+
+      bar?.classList.remove('hidden');
+      if (btn) {
+        btn.textContent = em.phase === 'reading' ? '⚡ 지문중' : em.phase === 'questions' ? '⚡ 문항중' : '⚡ 완료';
+        btn.className = 'px-2.5 py-1.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white border border-crimson-600 text-xs font-extrabold shadow-xs transition shrink-0';
+      }
+
+      const curLimit = em.phase === 'reading' ? em.readingLimit : em.questionsLimit;
+      const rem = Math.max(0, curLimit - em.phaseSec);
+      const totalLimit = em.readingLimit + em.questionsLimit;
+      const totalUsed = (app.state?.examMetrics?.readingSec || 0) +
+        Object.values(app.state?.examMetrics?.qTimes || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+      const totalRem = Math.max(0, totalLimit - totalUsed);
+
+      const badge = $('examPhaseBadge');
+      const phaseCd = $('examPhaseCountdown');
+      const totalCd = $('examTotalCountdown');
+      const fill = $('examProgressFill');
+      const advBtn = $('examAdvancePhaseBtn');
+      const pauseBtn = $('examPauseBtn');
+
+      if (badge) {
+        if (em.phase === 'reading') {
+          badge.textContent = '1단계 · 지문 70% 독해';
+          badge.className = 'px-2 py-0.5 rounded-md bg-brand-600 text-white text-[11px] font-extrabold shrink-0';
+        } else if (em.phase === 'questions') {
+          badge.textContent = '2단계 · 문항 풀이 (40초 보류)';
+          badge.className = 'px-2 py-0.5 rounded-md bg-crimson-600 text-white text-[11px] font-extrabold shrink-0';
+        } else {
+          badge.textContent = '완료 · 시간 누수 점검';
+          badge.className = 'px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-extrabold shrink-0';
+        }
+      }
+      if (phaseCd) {
+        phaseCd.textContent = fmtMinSec(rem);
+        phaseCd.className = 'font-mono text-sm font-black tracking-tight ' +
+          (rem <= 30 ? 'text-crimson-400 animate-pulse' : rem <= 60 ? 'text-amber-300' : 'text-teal-300');
+      }
+      if (totalCd) totalCd.textContent = `남은 전체 ${fmtMinSec(totalRem)}`;
+      if (fill) {
+        const pct = Math.max(0, Math.min(100, (rem / Math.max(1, curLimit)) * 100));
+        fill.style.width = pct + '%';
+        fill.className = 'h-full transition-all duration-300 ' +
+          (rem <= 30 ? 'bg-crimson-500' : em.phase === 'questions' ? 'bg-amber-400' : 'bg-brand-500');
+      }
+      if (advBtn) {
+        if (em.phase === 'reading') {
+          advBtn.textContent = '📝 문항 진입 →';
+          advBtn.classList.remove('hidden');
+        } else if (em.phase === 'questions') {
+          advBtn.textContent = '✅ 풀이 마감';
+          advBtn.classList.remove('hidden');
+        } else {
+          advBtn.classList.add('hidden');
+        }
+      }
+      if (pauseBtn) pauseBtn.textContent = em.paused ? '▶' : '⏸';
+    }
+
+    function enterExamQuestionsPhase(forcedByTimer) {
+      const em = app.examMode;
+      em.phase = 'questions';
+      em.phaseSec = 0;
+      const qs = app.passage?.questions || [];
+      if (qs.length) app.activeQNum = qs[0].num;
+
+      // Smoothly bring the user straight to the questions!
+      switchRightTab('tab1Submit');
+      if (app.layoutMode === 'left') setLayoutMode('split');
+      renderQuestions();
+      setTimeout(() => $('questionsSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+      updateExamBarUI();
+
+      if (forcedByTimer) {
+        em.paused = true;
+        updateExamBarUI();
+        showSilentVisualAlert({
+          title: '⏰ 지문 3분 30초 강제 전환!',
+          body: '70% 이해에서 멈추는 연습입니다. 이해가 덜 된 문장이 남아 있어도 지금 바로 문항으로 내려가 선지가 묻는 부분만 확인하세요.',
+          primaryLabel: '📝 문항 풀이 시작 (4:00 카운트다운)',
+          onPrimary: () => {
+            app.examMode.paused = false;
+            updateExamBarUI();
+            $('questionsSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      } else {
+        showToast(`📝 2단계 문항 풀이 시작! (지문 독해 ${fmtMinSec(app.state.examMetrics.readingSec)} 소요)`);
+      }
+    }
+
+    function finishSilentExamMode(forcedByTimer) {
+      const em = app.examMode;
+      clearInterval(em.handle);
+      em.handle = null;
+      em.phase = 'done';
+      em.paused = true;
+      app.state.examMetrics.completedAt = Date.now();
+      scheduleSave();
+      updateExamBarUI();
+      renderTab2();
+
+      const metrics = app.state.examMetrics;
+      const qSum = Object.values(metrics.qTimes || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+      const defCnt = Object.values(metrics.deferred || {}).filter(Boolean).length;
+      const qs = app.passage?.questions || [];
+      const ansCnt = qs.filter(q => app.state.answers[q.num]).length;
+
+      showSilentVisualAlert({
+        title: forcedByTimer ? '⏰ 7분 30초 강제 컷 종료!' : '✅ 실전 7:30 풀이 마감!',
+        body: forcedByTimer
+          ? '7분 30초가 종료되었습니다. 헷갈리는 문항은 지금 직관상 끌리는 답에 체크하고 마감하세요. 어느 구간에서 시간이 샜는지 바로 확인할 수 있습니다.'
+          : '실전 시간 측정이 기록되었습니다. 시간 누수 리포트와 AI 분석으로 바로 복기해 보세요.',
+        extraHtml: `
+          <div class="flex justify-between"><span>📖 지문 독해</span><b>${fmtMinSec(metrics.readingSec)} / 03:30</b></div>
+          <div class="flex justify-between"><span>📝 문항 풀이 (${ansCnt}/${qs.length} 선택)</span><b>${fmtMinSec(qSum)} / 04:00</b></div>
+          <div class="flex justify-between"><span>★ 40초 보류 표시</span><b>${defCnt}문항</b></div>
+        `,
+        primaryLabel: '📊 시간 누수 리포트 보기 (② 탭)',
+        secondaryLabel: '계속 마무리',
+        onPrimary: () => {
+          stopSilentExamMode(true);
+          switchRightTab('tab2Compare');
+        },
+        onSecondary: () => {
+          stopSilentExamMode(true);
+        }
+      });
+    }
+
+    function startSilentExamMode() {
+      // Stop normal stopwatch so timers don't fight
+      if (app.timerRunning) toggleTimer();
+      const qs = app.passage?.questions || [];
+      const qCount = Math.max(2, qs.length || 3);
+      // Scale cleanly: 3Q = 3:30 + 4:00 (7:30); 2Q = 2:45 + 2:30 (5:15); 4Q = 3:45 + 5:15 (9:00)
+      const readLim = qCount <= 2 ? 165 : qCount === 3 ? 210 : 225;
+      const qLim = qCount <= 2 ? 150 : qCount === 3 ? 240 : 315;
+
+      app.state.examMetrics = { readingSec: 0, qTimes: {}, deferred: {}, firstPicks: {}, pickChanges: {}, completedAt: 0 };
+      app.state.elapsedSec = 0;
+      app.activeQNum = qs[0] ? qs[0].num : null;
+      app.markingDietOn = true; // Turn on 3-mark diet automatically!
+
+      const em = app.examMode;
+      clearInterval(em.handle);
+      em.active = true;
+      em.paused = false;
+      em.phase = 'reading';
+      em.readingLimit = readLim;
+      em.questionsLimit = qLim;
+      em.phaseSec = 0;
+
+      // Switch cleanly to Digital Passage + Tab 1
+      switchLeftMode('digital');
+      switchRightTab('tab1Submit');
+      if (app.signalRadarOn) { app.signalRadarOn = false; } // Keep 1st-read blind!
+      renderParagraphs();
+      renderQuestions();
+      updateTimerDisplay();
+      updateExamBarUI();
+
+      em.handle = setInterval(() => {
+        if (!em.active || em.paused) return;
+        em.phaseSec += 1;
+        app.state.elapsedSec = (app.state.elapsedSec || 0) + 1;
+        updateTimerDisplay();
+
+        if (em.phase === 'reading') {
+          app.state.examMetrics.readingSec += 1;
+          if (em.phaseSec === em.readingLimit - 30) {
+            triggerSilentEdgeFlash();
+            showToast('🔇 지문 종료 30초 전 — 핵심 기준점·문단 위치만 잡고 마무리하세요!', 'warn');
+          }
+          if (em.phaseSec >= em.readingLimit) {
+            enterExamQuestionsPhase(true);
+            return;
+          }
+        } else if (em.phase === 'questions') {
+          const qn = app.activeQNum;
+          if (qn) {
+            const qt = app.state.examMetrics.qTimes;
+            qt[qn] = (Number(qt[qn]) || 0) + 1;
+            const curSec = qt[qn];
+            const pill = document.querySelector(`[data-qtime-pill="${qn}"]`);
+            if (pill) {
+              pill.textContent = fmtMinSec(curSec);
+              pill.className = 'font-mono text-[10.5px] font-extrabold px-1.5 py-0.5 rounded-md ' +
+                (curSec >= 80 ? 'bg-crimson-100 text-crimson-700' : curSec >= 40 ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600');
+            }
+            if (curSec === 40 && !(app.state.examMetrics.deferred && app.state.examMetrics.deferred[qn])) {
+              triggerSilentEdgeFlash();
+              const card = document.querySelector(`[data-qcard="${qn}"]`);
+              const warn = document.querySelector(`[data-qwarn40="${qn}"]`);
+              if (card) card.classList.add('border-2', 'border-crimson-500', 'q-card-warn40');
+              if (warn) warn.classList.remove('hidden');
+            }
+          }
+          if (em.phaseSec === em.questionsLimit - 30) {
+            triggerSilentEdgeFlash();
+            showToast('🔇 마감 30초 전! 남은 문항 직관 답 체크하세요.', 'warn');
+          }
+          if (em.phaseSec >= em.questionsLimit) {
+            finishSilentExamMode(true);
+            return;
+          }
+        }
+        updateExamBarUI();
+        if (app.state.elapsedSec % 10 === 0) scheduleSave({ quiet: true });
+      }, 1000);
+
+      showToast(`🔇 무음 실전 ${fmtMinSec(readLim + qLim)} 모드 시작! (지문 ${fmtMinSec(readLim)} → 문항 ${fmtMinSec(qLim)} · 마킹 3개 제한 ON)`);
+    }
+
+    function stopSilentExamMode(silent) {
+      const em = app.examMode;
+      clearInterval(em.handle);
+      em.handle = null;
+      em.active = false;
+      em.paused = false;
+      em.phase = 'reading';
+      em.phaseSec = 0;
+      app.markingDietOn = false;
+      updateExamBarUI();
+      if (app.passage) {
+        renderParagraphs();
+        renderQuestions();
+      }
+      if (!silent) showToast('실전 7:30 모드를 종료했습니다.');
     }
 
     function switchLeftMode(mode) {
@@ -5299,12 +6005,79 @@ ${JSON.stringify(payload)}`;
       showToast('🧠 망각곡선 복습 큐(1일·3일·7일·14일)에 등록되었습니다!');
     }
 
+    function renderTimeLeakReportHtml(ai) {
+      const em = app.state?.examMetrics;
+      const qs = app.passage?.questions || [];
+      if (!em) return '';
+      const qTimeVals = qs.map(q => ({ num: q.num, sec: Number(em.qTimes?.[q.num]) || 0 }));
+      const totalQSec = qTimeVals.reduce((a, b) => a + b.sec, 0);
+      const readSec = Number(em.readingSec) || 0;
+      if (readSec === 0 && totalQSec === 0) return '';
+
+      const totalSec = readSec + totalQSec;
+      const readRec = qs.length <= 2 ? 165 : qs.length === 3 ? 210 : 225;
+      const qRecEach = 80;
+      const maxBar = Math.max(readRec, ...qTimeVals.map(x => x.sec), 90);
+      const circled = ['', '①', '②', '③', '④', '⑤'];
+
+      // Compare first intuition pick vs final pick against AI correct answers (if available)
+      const correctMap = {};
+      (ai?.questionFeedback || []).forEach(qf => { correctMap[qf.num] = Number(qf.correct); });
+      const changeRows = [];
+      qs.forEach(q => {
+        const fp = em.firstPicks?.[q.num] || 0;
+        const fin = app.state.answers?.[q.num] || 0;
+        if (fp && fin && fp !== fin) {
+          const corr = correctMap[q.num] || 0;
+          let verdict = '답 변경 기록';
+          if (corr) {
+            if (fp === corr && fin !== corr) verdict = '⚠️ 첫 직관이 정답이었는데 고민하다 오답으로 바꿈!';
+            else if (fp !== corr && fin === corr) verdict = '✅ 검토 후 정답으로 수정 성공';
+            else verdict = '❌ 둘 다 오답';
+          }
+          changeRows.push(`<div class="text-[11px] bg-white px-2.5 py-1.5 rounded-lg border border-amber-200"><b>${q.num}번:</b> 첫 직관 ${circled[fp]} → 최종 ${circled[fin]} · <span class="font-bold">${verdict}</span></div>`);
+        }
+      });
+
+      const leakQs = qTimeVals.filter(x => x.sec >= qRecEach);
+      const leakNote = readSec > readRec
+        ? `📖 지문 독해가 권장(${fmtMinSec(readRec)})보다 <b>${readSec - readRec}초 초과</b>했습니다. 다음 지문은 70% 이해에서 과감히 내려가 보세요.`
+        : leakQs.length
+        ? `⏱️ <b>${leakQs.map(x => x.num + '번(' + fmtMinSec(x.sec) + ')').join(', ')}</b>에서 시간이 샜습니다. 40초 이상 막히면 직관 답 찍고 [★ 보류]를 쓰세요.`
+        : `🏆 지문과 문항 모두 권장 시간 안에 깔끔하게 끊었습니다!`;
+
+      return `<div class="rounded-2xl border-2 border-slate-800 bg-slate-50 p-3.5 space-y-2.5 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-extrabold text-slate-900">⏱️ 실전 시간 누수 리포트</span>
+          <span class="font-mono text-xs font-extrabold ${totalSec > (readRec + qs.length * qRecEach) ? 'text-crimson-600' : 'text-emerald-700'}">총 ${fmtMinSec(totalSec)}</span>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-2 text-[11px]">
+            <span class="w-20 font-extrabold text-slate-700 shrink-0">📖 지문 독해</span>
+            <div class="flex-1 h-2.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full ${readSec > readRec ? 'bg-crimson-500' : 'bg-brand-600'}" style="width:${Math.min(100, Math.round((readSec / maxBar) * 100))}%"></div></div>
+            <span class="w-16 text-right font-mono font-bold ${readSec > readRec ? 'text-crimson-600' : 'text-slate-700'}">${fmtMinSec(readSec)}</span>
+          </div>
+          ${qTimeVals.map(x => {
+            const isDef = !!(em.deferred && em.deferred[x.num]);
+            const over = x.sec >= qRecEach;
+            return `<div class="flex items-center gap-2 text-[11px]">
+              <span class="w-20 font-bold text-slate-700 shrink-0">${x.num}번 문항${isDef ? ' ★' : ''}</span>
+              <div class="flex-1 h-2.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full ${over ? 'bg-crimson-500' : x.sec >= 40 ? 'bg-amber-400' : 'bg-emerald-500'}" style="width:${Math.min(100, Math.round((x.sec / maxBar) * 100))}%"></div></div>
+              <span class="w-16 text-right font-mono font-bold ${over ? 'text-crimson-600' : 'text-slate-700'}">${fmtMinSec(x.sec)}</span>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="rounded-xl bg-white border border-slate-200 px-2.5 py-2 text-[11px] text-slate-700 leading-relaxed">${leakNote}</div>
+        ${changeRows.length ? `<div class="space-y-1 pt-0.5"><div class="text-[10.5px] font-extrabold text-amber-900">🔄 첫 직관 vs 고민 후 바꾼 답 검증</div>${changeRows.join('')}</div>` : ''}
+      </div>`;
+    }
+
     function renderTab2() {
       const box = $('compareContent');
       const ai = app.state?.aiAnalysis;
       const rq = getReviewQueue();
 
-      let html = '';
+      let html = renderTimeLeakReportHtml(ai);
       if (!ai) {
         html += `<div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center space-y-2">
           <div class="text-2xl">🤖</div>
@@ -6582,7 +7355,192 @@ ${JSON.stringify(payload)}`;
             <div id="drillStatsBarsBox" class="space-y-1.5">${statsBars}</div>
           </div>
         `;
+        return;
       }
+
+      if (app.t4Sub === 'paraScan') {
+        const opts = ai.optionTransforms || [];
+        const paras = app.passage?.paragraphs || [];
+        const st = app.state.paraScanStats || { attempts: 0, paraOk: 0, truthOk: 0, under15Ok: 0, totalMs: 0 };
+        app.state.paraScanStats = st;
+
+        if (!opts.length) {
+          box.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-xs text-slate-500">
+            15초 문단 찍기 드릴을 하려면 먼저 <b>[🔴 AI 분석 제출]</b>로 선지별 근거 문단을 추출해 주세요.
+          </div>`;
+          return;
+        }
+        const ps = app.paraScan;
+        if (ps.idx >= opts.length) ps.idx = 0;
+        const cur = opts[ps.idx];
+        const circled = ['', '①', '②', '③', '④', '⑤'];
+        const avgSec = st.attempts ? (st.totalMs / st.attempts / 1000).toFixed(1) : '0.0';
+        const paraRate = st.attempts ? Math.round((st.paraOk / st.attempts) * 100) : 0;
+        const under15Rate = st.attempts ? Math.round((st.under15Ok / st.attempts) * 100) : 0;
+
+        let stageBody = '';
+        if (ps.step === 'idle') {
+          stageBody = `
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-center space-y-2.5">
+              <div class="text-xs font-extrabold text-slate-900">🔇 15초 문단 지도(인덱싱) 역스캔 훈련</div>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                선지를 보자마자 <b>5초 안에 근거 문단(¶1~¶${paras.length})을 찍고</b>, <b>10초 안에 원문 대조 → 일치/위배</b>를 판별합니다.<br/>
+                완전 무음(시각 게이지만 작동)이므로 독서실에서 마음껏 반복할 수 있습니다.
+              </p>
+              <button id="paraScanStartBtn" type="button" class="px-5 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-extrabold shadow-sm transition">
+                ⚡ 15초 스캔 시작 (${ps.idx + 1} / ${opts.length})
+              </button>
+            </div>
+          `;
+        } else {
+          const isDone = ps.step === 'done';
+          const isTruthStep = ps.step === 'truth';
+          const elapsedS = isDone ? (ps.totalMs / 1000).toFixed(1) : '0.0';
+          const paraOkNow = ps.pickedPara !== null && Number(ps.pickedPara) === Number(cur.paraIdx ?? 0);
+          const curTruth = cur.truth || ((cur.typeCode === 'PARAPHRASE' || cur.typeCode === 'INFERENCE') ? 'TRUE' : 'FALSE');
+          const truthOkNow = ps.pickedTruth && ps.pickedTruth === curTruth;
+
+          stageBody = `
+            <!-- Silent Visual 15s Progress Bar -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[11px]">
+                <span id="paraScanPhaseLbl" class="font-extrabold ${isDone ? 'text-slate-700' : isTruthStep ? 'text-amber-800' : 'text-brand-800'}">
+                  ${isDone ? (ps.timedOut ? '⏰ 15초 초과!' : `✅ ${elapsedS}초 컷 완료`) : isTruthStep ? '2단계: 원문 빠르게 대조 → 일치/위배 선택 (10초 목표)' : '1단계: 근거 문단 즉시 찍기 (5초 목표)'}
+                </span>
+                <span id="paraScanClockTxt" class="font-mono font-black text-sm text-slate-900">${isDone ? elapsedS + 's' : '15.0s'}</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+                <div id="paraScanBarFill" class="h-full bg-emerald-500 transition-all duration-75" style="width:${isDone ? Math.max(0, Math.min(100, Math.round((1 - ps.totalMs / 15000) * 100))) : 100}%;"></div>
+              </div>
+            </div>
+
+            <!-- Option Card -->
+            <div class="p-3 rounded-xl bg-brand-50/70 border border-brand-200 space-y-1">
+              <div class="text-[10.5px] font-extrabold text-brand-800">${cur.qNum}번 ${circled[cur.optNum] || cur.optNum} 선지 (${ps.idx + 1} / ${opts.length})</div>
+              <div class="text-xs font-bold text-slate-900 leading-relaxed">${escHtml(cur.optionText || '')}</div>
+            </div>
+
+            <!-- Step 1: Paragraph Index Picker -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-extrabold text-slate-700">1) 이 선지의 근거 문단은?</span>
+                ${ps.pickedPara !== null ? `<span class="font-bold ${paraOkNow ? 'text-emerald-700' : 'text-crimson-600'}">${paraOkNow ? `✅ ${(cur.paraIdx ?? 0) + 1}문단 적중! (${(ps.paraMs / 1000).toFixed(1)}초)` : `❌ 근거는 ${(cur.paraIdx ?? 0) + 1}문단`}</span>` : ''}
+              </div>
+              <div class="grid grid-cols-${Math.min(5, Math.max(3, paras.length))} gap-1.5">
+                ${paras.map((_, pi) => {
+                  let cls = 'bg-white border-slate-200 text-slate-800 hover:bg-brand-50 hover:border-brand-400';
+                  if (ps.pickedPara !== null) {
+                    if (pi === Number(cur.paraIdx ?? 0)) cls = 'bg-emerald-600 border-emerald-600 text-white font-extrabold';
+                    else if (pi === Number(ps.pickedPara)) cls = 'bg-crimson-600 border-crimson-600 text-white font-extrabold';
+                    else cls = 'bg-slate-50 border-slate-200 text-slate-400';
+                  }
+                  return `<button type="button" data-pscan-para="${pi}" ${ps.pickedPara !== null ? 'disabled' : ''} class="py-2 rounded-xl border text-xs font-bold transition ${cls}">${pi + 1}문단</button>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Step 2: Fast True / False Check -->
+            ${(isTruthStep || isDone) ? `
+              <div class="space-y-1.5 pt-1 border-t border-slate-100">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-extrabold text-slate-700">2) 왼쪽 지문(${(cur.paraIdx ?? 0) + 1}문단) 대조 → 일치/위배?</span>
+                  <button type="button" data-jump-para="${cur.paraIdx ?? 0}" class="text-[10.5px] font-bold text-brand-700 hover:underline">📍 ${(cur.paraIdx ?? 0) + 1}문단 바로 이동</button>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" data-pscan-truth="TRUE" ${isDone ? 'disabled' : ''} class="py-2.5 rounded-xl border text-xs font-extrabold transition ${isDone && curTruth === 'TRUE' ? 'bg-emerald-600 text-white border-emerald-600' : isDone && ps.pickedTruth === 'TRUE' ? 'bg-crimson-600 text-white border-crimson-600' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-emerald-300'}">⭕ 지문 일치 (참)</button>
+                  <button type="button" data-pscan-truth="FALSE" ${isDone ? 'disabled' : ''} class="py-2.5 rounded-xl border text-xs font-extrabold transition ${isDone && curTruth === 'FALSE' ? 'bg-emerald-600 text-white border-emerald-600' : isDone && ps.pickedTruth === 'FALSE' ? 'bg-crimson-600 text-white border-crimson-600' : 'bg-crimson-50 hover:bg-crimson-100 text-crimson-900 border-crimson-300'}">❌ 지문 위배 (거짓)</button>
+                </div>
+              </div>` : ''}
+
+            <!-- Result Feedback -->
+            ${isDone ? `
+              <div class="p-3 rounded-xl border text-xs space-y-1.5 ${(paraOkNow && truthOkNow && !ps.timedOut) ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-amber-50 border-amber-200 text-amber-950'}">
+                <div class="font-extrabold flex items-center justify-between">
+                  <span>${(paraOkNow && truthOkNow && !ps.timedOut) ? `🏆 ${elapsedS}초 완벽 스캔 성공!` : `${ps.timedOut ? '⏰ 15초 초과' : `${elapsedS}초 완료`} · 문단 ${paraOkNow ? '⭕' : '❌'} · 정오 ${truthOkNow ? '⭕' : '❌'}`}</span>
+                  <span class="text-[10.5px] font-bold">${(TRANSFORM_TYPES[cur.typeCode] || TRANSFORM_TYPES.PARAPHRASE).label}</span>
+                </div>
+                <div class="text-[11px] bg-white/90 p-2 rounded-lg border border-slate-200 text-slate-700"><b>원문 근거:</b> ${escHtml(cur.sourceQuote || '')}</div>
+                <div class="text-[11px]">${escHtml(cur.reason || '')}</div>
+                <button id="paraScanNextBtn" type="button" class="mt-1 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold">다음 선지 15초 스캔 →</button>
+              </div>` : ''}
+          `;
+        }
+
+        box.innerHTML = `
+          <div class="rounded-2xl border border-slate-200 bg-white p-3.5 space-y-3 text-xs">
+            ${stageBody}
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 grid grid-cols-3 gap-2 text-center">
+            <div class="bg-white rounded-xl p-2 border border-slate-200">
+              <div class="text-[10px] font-bold text-slate-400">평균 스캔</div>
+              <div class="text-sm font-black text-brand-700">${avgSec}초</div>
+            </div>
+            <div class="bg-white rounded-xl p-2 border border-slate-200">
+              <div class="text-[10px] font-bold text-slate-400">15초 컷 성공</div>
+              <div class="text-sm font-black text-emerald-700">${under15Rate}%</div>
+            </div>
+            <div class="bg-white rounded-xl p-2 border border-slate-200">
+              <div class="text-[10px] font-bold text-slate-400">문단 적중률</div>
+              <div class="text-sm font-black text-slate-900">${paraRate}%</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function stopParaScanClock() {
+      if (app.paraScan.rafHandle) {
+        cancelAnimationFrame(app.paraScan.rafHandle);
+        app.paraScan.rafHandle = null;
+      }
+      app.paraScan.running = false;
+    }
+
+    function startParaScanItem() {
+      stopParaScanClock();
+      const ps = app.paraScan;
+      ps.running = true;
+      ps.step = 'para';
+      ps.startMs = performance.now();
+      ps.paraMs = 0;
+      ps.totalMs = 0;
+      ps.pickedPara = null;
+      ps.pickedTruth = null;
+      ps.timedOut = false;
+      renderTab4();
+
+      const tick = () => {
+        if (!ps.running) return;
+        const elapsed = performance.now() - ps.startMs;
+        const rem = Math.max(0, 15000 - elapsed);
+        const clk = $('paraScanClockTxt');
+        const fill = $('paraScanBarFill');
+        if (clk) {
+          clk.textContent = (rem / 1000).toFixed(1) + 's';
+          clk.className = 'font-mono font-black text-sm ' +
+            (rem <= 5000 ? 'text-crimson-600' : rem <= 10000 ? 'text-amber-700' : 'text-emerald-700');
+        }
+        if (fill) {
+          fill.style.width = ((rem / 15000) * 100).toFixed(1) + '%';
+          fill.className = 'h-full transition-all duration-75 ' +
+            (rem <= 5000 ? 'bg-crimson-500' : rem <= 10000 ? 'bg-amber-400' : 'bg-emerald-500');
+        }
+        if (rem <= 0) {
+          ps.timedOut = true;
+          ps.totalMs = 15000;
+          ps.step = 'done';
+          stopParaScanClock();
+          triggerSilentEdgeFlash();
+          const st = app.state.paraScanStats;
+          st.attempts += 1;
+          st.totalMs += 15000;
+          scheduleSave({ quiet: true });
+          renderTab4();
+          return;
+        }
+        ps.rafHandle = requestAnimationFrame(tick);
+      };
+      ps.rafHandle = requestAnimationFrame(tick);
     }
 
     /* =====================================================================
@@ -7599,7 +8557,7 @@ ${paraText}
         }
         html += `</div>`;
       }
-      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.4 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
+      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.6 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
       return html;
     }
 
@@ -7784,12 +8742,43 @@ ${paraText}
         btn.addEventListener('click', () => { app.t3Sub = btn.dataset.t3sub; renderTab3(); saveLastViewStateImmediate(); });
       });
       document.querySelectorAll('.t4-sub-btn').forEach(btn => {
-        btn.addEventListener('click', () => { app.t4Sub = btn.dataset.t4sub; app.drillAnswered = false; renderTab4(); saveLastViewStateImmediate(); });
+        btn.addEventListener('click', () => { stopParaScanClock(); app.t4Sub = btn.dataset.t4sub; app.drillAnswered = false; renderTab4(); saveLastViewStateImmediate(); });
       });
 
-      // Pen toolbar
+      // Clean Popover Menus (Header More, Left Reading Tools, Right Actions)
+      const closeAllPopovers = () => {
+        $('headerMoreMenu')?.classList.add('hidden');
+        $('leftToolsMenu')?.classList.add('hidden');
+        $('rightMoreMenu')?.classList.add('hidden');
+      };
+      const wirePopover = (btnId, menuId) => {
+        $(btnId)?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const menu = $(menuId);
+          if (!menu) return;
+          const wasHidden = menu.classList.contains('hidden');
+          closeAllPopovers();
+          if (wasHidden) menu.classList.remove('hidden');
+        });
+      };
+      wirePopover('headerMoreBtn', 'headerMoreMenu');
+      wirePopover('leftToolsMenuBtn', 'leftToolsMenu');
+      wirePopover('rightMoreBtn', 'rightMoreMenu');
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest?.('#headerMoreMenu, #headerMoreBtn, #leftToolsMenu, #leftToolsMenuBtn, #rightMoreMenu, #rightMoreBtn')) {
+          closeAllPopovers();
+        }
+      });
+
+      // Contextual 2-way Writing Mode Switch (Highlighter vs Pen)
+      $('hlToolSwitchBtn')?.addEventListener('click', () => {
+        app.penOn = false;
+        app.penEraser = false;
+        $('penEraserBtn').classList.remove('bg-slate-900', 'text-white');
+        updatePenCanvasInteraction();
+      });
       $('penModeBtn').addEventListener('click', () => {
-        app.penOn = !app.penOn;
+        app.penOn = true;
         app.penEraser = false;
         $('penEraserBtn').classList.remove('bg-slate-900', 'text-white');
         updatePenCanvasInteraction();
@@ -7838,16 +8827,25 @@ ${paraText}
         showToast(app.stylusOnly ? '✏️ 애플펜슬 전용 ON (손가락은 스크롤)' : '👆 손가락 그리기·형광펜 허용됨');
       });
 
-      // 5-Signal Auto Radar & Master Checklist Modal
+      // Missed Core Signal Spotlight & Master Checklist Modal
       const toggleSignalRadar = () => {
         app.signalRadarOn = !app.signalRadarOn;
         if (app.signalRadarOn && app.leftMode !== 'digital') switchLeftMode('digital');
+        $('missedSignalDetailBox')?.classList.add('hidden');
         renderParagraphs();
         if (!$('signalModal')?.classList.contains('hidden')) renderSignalModal();
         saveLastViewStateImmediate();
-        showToast(app.signalRadarOn ? '📡 리트 5대 시그널 레이더 ON — 밑줄 단어를 누르면 함정 팁이 뜹니다!' : '📡 시그널 레이더 OFF (실전 1회독 모드)');
+        showToast(app.signalRadarOn ? '🎯 놓친 핵심 스포트라이트 ON — 내 필기를 흐리게 눌러 놓친 핵심만 띄웁니다!' : '🎯 놓친 핵심 스포트라이트 OFF');
       };
       $('signalRadarToggleBtn')?.addEventListener('click', toggleSignalRadar);
+      $('sigMissedOnlyBtn')?.addEventListener('click', () => {
+        app.signalMissedOnly = !app.signalMissedOnly;
+        renderParagraphs();
+      });
+      $('sigDimInkBtn')?.addEventListener('click', () => {
+        app.signalDimInk = !app.signalDimInk;
+        updateSignalRadarUI();
+      });
       $('signalModalToggleRadarBtn')?.addEventListener('click', toggleSignalRadar);
       $('openSignalModalBtn')?.addEventListener('click', () => {
         renderSignalModal();
@@ -8095,7 +9093,7 @@ ${paraText}
         showToast(`${yr}학년도 기기 저장 데이터를 삭제했습니다.`);
       });
 
-      // Timer
+      // Timer & Silent 7:30 Real-Exam Mode
       $('timerToggleBtn').addEventListener('click', toggleTimer);
       $('timerResetBtn').addEventListener('click', () => {
         if (app.timerRunning) toggleTimer();
@@ -8103,6 +9101,27 @@ ${paraText}
         updateTimerDisplay();
         scheduleSave();
       });
+      $('examModeToggleBtn')?.addEventListener('click', () => {
+        if (app.examMode.active) stopSilentExamMode(false);
+        else startSilentExamMode();
+      });
+      $('examAdvancePhaseBtn')?.addEventListener('click', () => {
+        if (!app.examMode.active) return;
+        if (app.examMode.phase === 'reading') enterExamQuestionsPhase(false);
+        else if (app.examMode.phase === 'questions') finishSilentExamMode(false);
+      });
+      $('markingDietToggleBtn')?.addEventListener('click', () => {
+        app.markingDietOn = !app.markingDietOn;
+        updateExamBarUI();
+        renderParagraphs();
+        showToast(app.markingDietOn ? `🥗 마킹 다이어트 ON (문단당 최대 ${app.markingDietLimit}개 제한)` : '🥗 마킹 제한 해제');
+      });
+      $('examPauseBtn')?.addEventListener('click', () => {
+        if (!app.examMode.active) return;
+        app.examMode.paused = !app.examMode.paused;
+        updateExamBarUI();
+      });
+      $('examStopBtn')?.addEventListener('click', () => stopSilentExamMode(false));
 
       // Modals open/close
       $('openExamModalBtn').addEventListener('click', () => $('examModal').classList.remove('hidden'));
@@ -8661,13 +9680,37 @@ ${paraText}
           jumpToParagraph(pIdx);
           return;
         }
-        const sigMarkEl = t.closest('.sig-mark');
-        if (sigMarkEl && app.signalRadarOn && !t.closest('.rt-mark')) {
-          const item = LEET_SIGNAL_ITEMS.find(x => x.id === sigMarkEl.dataset.sigid);
-          if (item) {
-            const cm = LEET_SIGNAL_CATS[item.cat] || LEET_SIGNAL_CATS.emph;
-            showToast(`${cm.icon} [${cm.label}] ${item.label} → ${item.trap}`);
+        const focusSigBtn = t.closest('[data-focus-sigkey]');
+        if (focusSigBtn) {
+          const skey = focusSigBtn.dataset.focusSigkey;
+          const targetSpan = document.querySelector(`#passageParagraphs .sig-mark[data-sigkey="${skey}"]`);
+          if (targetSpan) {
+            targetSpan.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            targetSpan.classList.remove('sig-spot-pulse');
+            void targetSpan.offsetWidth;
+            targetSpan.classList.add('sig-spot-pulse');
+            const detailBox = $('missedSignalDetailBox');
+            if (detailBox) {
+              const isAi = targetSpan.dataset.isai === '1';
+              const caught = targetSpan.dataset.caught === '1';
+              const tag = caught ? '✅ 챙긴 핵심' : (isAi ? '⭐ AI 출제 핵심 (놓침)' : '🔥 놓친 핵심 시그널');
+              detailBox.innerHTML = `<div class="font-extrabold mb-0.5">${tag} · "${escHtml(targetSpan.textContent)}" <span class="font-bold opacity-75">(${escHtml(targetSpan.dataset.siglabel || '')})</span></div><div>${escHtml(targetSpan.dataset.sigtrap || '')}</div>`;
+              detailBox.classList.remove('hidden');
+            }
           }
+          return;
+        }
+        const sigMarkEl = t.closest('.sig-mark[data-sigkey]');
+        if (sigMarkEl && app.signalRadarOn) {
+          const detailBox = $('missedSignalDetailBox');
+          const isAi = sigMarkEl.dataset.isai === '1';
+          const caught = sigMarkEl.dataset.caught === '1';
+          const tag = caught ? '✅ 챙긴 핵심' : (isAi ? '⭐ AI 출제 핵심 (놓침)' : '🔥 놓친 핵심 시그널');
+          if (detailBox) {
+            detailBox.innerHTML = `<div class="font-extrabold mb-0.5">${tag} · "${escHtml(sigMarkEl.textContent)}" <span class="font-bold opacity-75">(${escHtml(sigMarkEl.dataset.siglabel || '')})</span></div><div>${escHtml(sigMarkEl.dataset.sigtrap || '')}</div>`;
+            detailBox.classList.remove('hidden');
+          }
+          showToast(`${tag}: ${sigMarkEl.dataset.sigtrap || sigMarkEl.dataset.siglabel}`);
           return;
         }
 
@@ -8693,14 +9736,111 @@ ${paraText}
         const js = t.closest('.jump-sent-btn');
         if (js) { jumpToParagraph(Number(js.dataset.locPara), js.dataset.locSent); return; }
 
-        // Question option select
+        // 40-sec Deferral (`★ 보류`) toggle & auto-jump to next unanswered question
+        const qdef = t.closest('[data-qdefer]');
+        if (qdef) {
+          const qn = Number(qdef.dataset.qdefer);
+          const em = app.state.examMetrics || (app.state.examMetrics = { readingSec: 0, qTimes: {}, deferred: {}, firstPicks: {}, pickChanges: {}, completedAt: 0 });
+          if (!em.deferred) em.deferred = {};
+          em.deferred[qn] = !em.deferred[qn];
+          if (em.deferred[qn]) {
+            const qs = app.passage?.questions || [];
+            const nextQ = qs.find(q => q.num !== qn && !app.state.answers[q.num]) || qs.find(q => q.num > qn);
+            if (nextQ) {
+              app.activeQNum = nextQ.num;
+              setTimeout(() => document.querySelector(`[data-qcard="${nextQ.num}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+            }
+            showToast(`★ ${qn}번 보류 표시 완료! 시간 아끼고 다음 문항으로 넘어갑니다.`);
+          }
+          renderQuestions();
+          scheduleSave();
+          return;
+        }
+
+        // Question option select (tracks First Intuition Pick vs Changed Pick & switches active question timer)
         const qopt = t.closest('.q-opt-btn');
         if (qopt) {
           const qn = Number(qopt.dataset.qnum);
           const op = Number(qopt.dataset.opt);
-          app.state.answers[qn] = app.state.answers[qn] === op ? 0 : op;
+          const em = app.state.examMetrics || (app.state.examMetrics = { readingSec: 0, qTimes: {}, deferred: {}, firstPicks: {}, pickChanges: {}, completedAt: 0 });
+          if (!em.firstPicks) em.firstPicks = {};
+          if (!em.pickChanges) em.pickChanges = {};
+          const prev = app.state.answers[qn] || 0;
+          const next = prev === op ? 0 : op;
+          app.state.answers[qn] = next;
+          if (next && !em.firstPicks[qn]) {
+            em.firstPicks[qn] = next;
+          } else if (next && prev && next !== prev) {
+            em.pickChanges[qn] = (Number(em.pickChanges[qn]) || 0) + 1;
+          }
+          app.activeQNum = qn;
+          // In Silent 7:30 questions phase, once user picks an answer, smoothly advance active timer to next unanswered question!
+          if (app.examMode.active && app.examMode.phase === 'questions' && next) {
+            const qs = app.passage?.questions || [];
+            const nextUnans = qs.find(q => q.num > qn && !app.state.answers[q.num]) || qs.find(q => !app.state.answers[q.num]);
+            if (nextUnans) app.activeQNum = nextUnans.num;
+          }
           renderQuestions();
           scheduleSave();
+          return;
+        }
+
+        // Focus active question card for accurate per-question time-leak measurement
+        const qcard = t.closest('[data-qcard]');
+        if (qcard && app.rightTab === 'tab1Submit') {
+          const qn = Number(qcard.dataset.qcard);
+          if (qn && app.activeQNum !== qn) {
+            app.activeQNum = qn;
+            if (app.examMode.active && app.examMode.phase === 'questions') renderQuestions();
+          }
+        }
+
+        // Tab 4: 15-Second Silent Paragraph Indexing Scan Drill
+        if (t.id === 'paraScanStartBtn') {
+          startParaScanItem();
+          return;
+        }
+        const psPara = t.closest('[data-pscan-para]');
+        if (psPara && app.paraScan.step === 'para') {
+          const picked = Number(psPara.dataset.pscanPara);
+          const opts = app.state.aiAnalysis?.optionTransforms || [];
+          const cur = opts[app.paraScan.idx];
+          app.paraScan.pickedPara = picked;
+          app.paraScan.paraMs = Math.max(100, Math.round(performance.now() - app.paraScan.startMs));
+          app.paraScan.step = 'truth';
+          if (cur) jumpToParagraph(cur.paraIdx ?? 0);
+          renderTab4();
+          return;
+        }
+        const psTruth = t.closest('[data-pscan-truth]');
+        if (psTruth && app.paraScan.step === 'truth') {
+          const pickedT = psTruth.dataset.pscanTruth;
+          const opts = app.state.aiAnalysis?.optionTransforms || [];
+          const cur = opts[app.paraScan.idx];
+          const elapsed = Math.min(15000, Math.max(100, Math.round(performance.now() - app.paraScan.startMs)));
+          stopParaScanClock();
+          app.paraScan.pickedTruth = pickedT;
+          app.paraScan.totalMs = elapsed;
+          app.paraScan.step = 'done';
+          if (cur) {
+            const st = app.state.paraScanStats || (app.state.paraScanStats = { attempts: 0, paraOk: 0, truthOk: 0, under15Ok: 0, totalMs: 0 });
+            const curTruth = cur.truth || ((cur.typeCode === 'PARAPHRASE' || cur.typeCode === 'INFERENCE') ? 'TRUE' : 'FALSE');
+            const pOk = Number(app.paraScan.pickedPara) === Number(cur.paraIdx ?? 0);
+            const tOk = pickedT === curTruth;
+            st.attempts += 1;
+            if (pOk) st.paraOk += 1;
+            if (tOk) st.truthOk += 1;
+            if (pOk && tOk && elapsed <= 15000) st.under15Ok += 1;
+            st.totalMs += elapsed;
+            scheduleSave({ quiet: true });
+          }
+          renderTab4();
+          return;
+        }
+        if (t.id === 'paraScanNextBtn') {
+          const opts = app.state.aiAnalysis?.optionTransforms || [];
+          app.paraScan.idx = opts.length ? ((app.paraScan.idx + 1) % opts.length) : 0;
+          startParaScanItem();
           return;
         }
         // Photo page tab
@@ -8985,7 +10125,7 @@ ${paraText}
           app.hlMode = lastView.hlMode;
         }
         if (lastView.t3Sub && ['dims', 'flows', 'practice'].includes(lastView.t3Sub)) app.t3Sub = lastView.t3Sub;
-        if (lastView.t4Sub && ['paraMap', 'optList', 'typeDrill'].includes(lastView.t4Sub)) app.t4Sub = lastView.t4Sub;
+        if (lastView.t4Sub && ['paraMap', 'optList', 'typeDrill', 'paraScan'].includes(lastView.t4Sub)) app.t4Sub = lastView.t4Sub;
         if (typeof lastView.practiceSentIdx === 'number') app.practiceSentIdx = Math.max(0, lastView.practiceSentIdx);
         if (typeof lastView.drillIdx === 'number') app.drillIdx = Math.max(0, lastView.drillIdx);
         if (lastView.optFilterType) app.optFilterType = lastView.optFilterType;
