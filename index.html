@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.8.5</title>
+  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.8.6</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -383,7 +383,7 @@
           <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg tracking-tight">RT</div>
           <div>
             <h1 class="text-lg font-extrabold tracking-tight">LEET RT독해 AI 코칭 스튜디오</h1>
-            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.8.5</p>
+            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.8.6</p>
           </div>
         </div>
       </div>
@@ -427,7 +427,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="font-extrabold text-sm text-slate-900 tracking-tight shrink-0">LEET RT독해</span>
-            <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.8.5</span>
+            <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.8.6</span>
             <button id="saveIndicator" type="button" title="클릭하여 클라우드 동기화 또는 연결 설정" style="contain: layout style;" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-2 py-0.5 rounded-full inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition">💾 자동저장됨</button>
           </div>
           <p id="headerPassageTitle" class="text-[11.5px] text-slate-500 truncate max-w-[180px] sm:max-w-md">2024학년도 [16~18] 시적 진실</p>
@@ -656,18 +656,34 @@
             </div>
           </div>
 
-          <!-- VIEW 2: PDF VIEWER -->
-          <div id="pdfView" class="hidden h-full flex flex-col p-4">
-            <div class="max-w-4xl w-full mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm flex-1 flex flex-col overflow-hidden">
-              <div class="p-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
-                <div class="text-xs font-bold text-slate-700" id="pdfStatusText">PDF 시험지 뷰어 (로컬 PDF를 선택하거나 저장소 pdf/ 폴더에서 자동 로드)</div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <button id="convertCurrentPdfBtn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-bold shadow-xs transition">✨ 이 PDF 디지털 지문으로 변환</button>
-                  <label for="localPdfInput" class="cursor-pointer px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold">📂 내 PDF 열기</label>
+          <!-- VIEW 2: PDF VIEWER (Zero-404 Verified PDF.js Canvas + iPad Safari Native Friendly) -->
+          <div id="pdfView" class="hidden h-full flex flex-col p-3 sm:p-4">
+            <div class="max-w-4xl w-full mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm flex-1 flex flex-col overflow-hidden min-h-0">
+              <div class="p-2.5 sm:p-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50 shrink-0">
+                <div class="text-xs font-bold text-slate-700 truncate max-w-full sm:max-w-[46%]" id="pdfStatusText">PDF 시험지 뷰어</div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <div id="examPdfNavControls" class="hidden inline-flex items-center gap-1 bg-white border border-slate-300 rounded-lg px-1.5 py-0.5 text-[11px] font-bold text-slate-700">
+                    <button id="examPdfPrevBtn" type="button" class="px-1.5 py-0.5 rounded hover:bg-slate-100" title="이전 페이지">◀</button>
+                    <input id="examPdfPageInput" type="number" min="1" value="1" class="w-11 text-center border border-slate-200 rounded py-0.5 text-[11px] font-extrabold" />
+                    <span id="examPdfPageTotal" class="text-slate-400">/ 1</span>
+                    <button id="examPdfNextBtn" type="button" class="px-1.5 py-0.5 rounded hover:bg-slate-100" title="다음 페이지">▶</button>
+                  </div>
+                  <div id="examPdfZoomControls" class="hidden inline-flex items-center bg-white border border-slate-300 rounded-lg px-1 py-0.5 text-[11px] font-extrabold text-slate-700">
+                    <button id="examPdfZoomOutBtn" type="button" class="px-1.5 py-0.5 hover:text-brand-700">−</button>
+                    <span id="examPdfZoomLabel" class="px-1 min-w-[36px] text-center">100%</span>
+                    <button id="examPdfZoomInBtn" type="button" class="px-1.5 py-0.5 hover:text-brand-700">+</button>
+                  </div>
+                  <button id="examPdfNewTabBtn" type="button" class="hidden px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition">↗ 새 탭</button>
+                  <button id="convertCurrentPdfBtn" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-bold shadow-xs transition">✨ 디지털 변환</button>
+                  <label for="localPdfInput" class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold transition">📂 내 PDF 열기</label>
                   <input id="localPdfInput" type="file" accept="application/pdf" class="hidden" />
                 </div>
               </div>
-              <iframe id="pdfFrame" class="w-full flex-1 bg-slate-200" title="PDF 시험지"></iframe>
+              <div id="examPdfStage" class="flex-1 overflow-y-auto overflow-x-auto bg-slate-100/90 p-3 sm:p-4 flex flex-col items-center min-h-0">
+                <div id="examPdfPlaceholder" class="w-full max-w-lg my-auto"></div>
+                <canvas id="examPdfCanvas" class="hidden rounded-xl shadow-md border border-slate-200 bg-white block"></canvas>
+              </div>
+              <iframe id="pdfFrame" class="hidden w-full flex-1 bg-slate-200" title="PDF 시험지"></iframe>
             </div>
           </div>
 
@@ -2519,7 +2535,7 @@
     async function loadMetaFromDB(key) {
       const scoped = await loadMetaRaw(scopedMetaKey(key));
       if (scoped !== null && scoped !== undefined) return scoped;
-      // Seamless 1-time fallback for legacy pre-v4.8.5 unscoped keys on this device
+      // Seamless 1-time fallback for legacy pre-v4.8.6 unscoped keys on this device
       return await loadMetaRaw(key);
     }
 
@@ -2655,7 +2671,7 @@
           const req = store.get(sk);
           req.onsuccess = () => {
             if (req.result) return resolve(req.result);
-            // Seamless fallback to legacy pre-v4.8.5 unscoped passage record on this device
+            // Seamless fallback to legacy pre-v4.8.6 unscoped passage record on this device
             const legReq = store.get(passageId);
             legReq.onsuccess = () => resolve(legReq.result || readLocalFallback());
             legReq.onerror = () => resolve(readLocalFallback());
@@ -3121,6 +3137,7 @@ function doPost(e) {
       passage: DEMO_PASSAGE,
       examCache: {},
       uploadedPdfUrls: {},
+      examPdf: { docs: {}, activeYear: '', page: 1, totalPages: 1, zoom: 100, renderSeq: 0 },
       currentModalExam: null,
       examModalCat: 'leet',
       lastLocalPdfFile: null,
@@ -3853,6 +3870,34 @@ function doPost(e) {
       });
     }
 
+    function encodePathSegmentsSafe(rawPath) {
+      return String(rawPath || '').split('/').map(seg => {
+        if (!seg || seg === '.' || seg === '..') return seg;
+        return encodeURIComponent(seg);
+      }).join('/');
+    }
+
+    function buildSafePdfUrls(rawPaths) {
+      const seen = new Set();
+      const out = [];
+      const pushPath = (p) => {
+        if (!p) return;
+        const enc = encodePathSegmentsSafe(p);
+        if (!seen.has(enc)) { seen.add(enc); out.push(enc); }
+      };
+      (rawPaths || []).forEach(p => {
+        if (!p) return;
+        pushPath(p);
+        try {
+          const nfc = p.normalize('NFC');
+          const nfd = p.normalize('NFD');
+          if (nfc !== p) pushPath(nfc);
+          if (nfd !== p && nfd !== nfc) pushPath(nfd);
+        } catch (e) {}
+      });
+      return out;
+    }
+
     async function loadStudyDeckPdf(deck, forceReload) {
       if (!deck) return null;
       const sc = app.studyCards;
@@ -3881,24 +3926,20 @@ function doPost(e) {
         }
       } catch (e) {}
 
-      // 2) Auto-fetch from deck.pdfPaths on GitHub Pages (./pdf/<name> or ./<name>)
+      // 2) Auto-fetch from deck.pdfPaths on GitHub Pages (segment-safe encoding + NFC/NFD fallback)
       const paths = Array.isArray(deck.pdfPaths) ? deck.pdfPaths.slice() : [];
       if (deck.pdfFile && !paths.some(p => p.endsWith(deck.pdfFile))) {
         paths.unshift('./pdf/' + deck.pdfFile, './' + deck.pdfFile);
       }
-      for (const rawPath of paths) {
+      for (const safeUrl of buildSafePdfUrls(paths)) {
         try {
-          const res = await fetch(encodeURI(rawPath));
+          const res = await fetch(safeUrl);
           if (!res.ok) continue;
-          const ct = (res.headers.get('content-type') || '').toLowerCase();
           const buf = await res.arrayBuffer();
           const u8 = new Uint8Array(buf);
-          // Verify actual %PDF header (so GitHub Pages 404 HTML is never mistaken for a PDF)
+          // Strictly verify actual %PDF header (so GitHub Pages 404 HTML is NEVER mistaken for a PDF)
           if (u8.byteLength > 200 && u8[0] === 0x25 && u8[1] === 0x50 && u8[2] === 0x44 && u8[3] === 0x46) {
-            return await openDocFromBytes(u8, { sourceUrl: encodeURI(rawPath), fromLocal: false });
-          }
-          if (ct.includes('pdf') && u8.byteLength > 200) {
-            return await openDocFromBytes(u8, { sourceUrl: encodeURI(rawPath), fromLocal: false });
+            return await openDocFromBytes(u8, { sourceUrl: safeUrl, fromLocal: false });
           }
         } catch (e) {}
       }
@@ -6206,15 +6247,195 @@ function doPost(e) {
       try { localStorage.setItem(userLocalKey('custom_exam_years'), JSON.stringify(list)); } catch (e) {}
     }
 
-    function loadDefaultPdfForYear(year) {
-      if (app.uploadedPdfUrls[year]) {
-        $('pdfFrame').src = app.uploadedPdfUrls[year];
-        $('pdfStatusText').textContent = `✅ ${year}학년도 업로드 PDF 자동 연결됨`;
+    function getExamPdfCandidatePaths(year) {
+      const y = String(year || '').trim();
+      if (!y) return [];
+      const mapSpecial = {
+        '2009_pre': ['./pdf/2009_pre.pdf', './pdf/2009예비.pdf', './pdf/2009학년도 예비시험 언어이해.pdf', './2009_pre.pdf'],
+        'MEET_2008': ['./pdf/MEET_2008.pdf', './pdf/2008의치학 언어추론(홀).pdf', './MEET_2008.pdf'],
+        'MEET_2009': ['./pdf/MEET_2009.pdf', './pdf/2009년 언어추론-홀.pdf', './MEET_2009.pdf'],
+        'MEET_2010': ['./pdf/MEET_2010.pdf', './pdf/2010년 언어추론-홀수형.pdf', './MEET_2010.pdf'],
+        'MEET_2011': ['./pdf/MEET_2011.pdf', './pdf/2011년 (의치의학)언어추론-최종.pdf', './MEET_2011.pdf'],
+        'MEET_2012': ['./pdf/MEET_2012.pdf', './pdf/2012학년도 언어추론(의학).pdf', './MEET_2012.pdf']
+      };
+      if (mapSpecial[y]) return mapSpecial[y];
+      return [
+        `./pdf/${y}.pdf`,
+        `./pdf/${y}_언어이해.pdf`,
+        `./pdf/${y}학년도 언어이해.pdf`,
+        `./pdf/${y}학년도_언어이해.pdf`,
+        `./${y}.pdf`
+      ];
+    }
+
+    async function loadExamPdfEntry(year, forceReload) {
+      const y = String(year || '').trim();
+      if (!y) return null;
+      const ep = app.examPdf;
+      if (!forceReload && ep.docs[y]) return ep.docs[y];
+
+      const pdfjsLib = await ensurePdfJsLoaded();
+      const openDocFromBytes = async (u8, meta) => {
+        let doc;
+        try {
+          doc = await pdfjsLib.getDocument({ data: u8.slice(0) }).promise;
+        } catch (err) {
+          doc = await pdfjsLib.getDocument({ data: u8.slice(0), disableWorker: true }).promise;
+        }
+        const blobUrl = URL.createObjectURL(new Blob([u8], { type: 'application/pdf' }));
+        const entry = { doc, numPages: doc.numPages, blobUrl, sourceUrl: meta.sourceUrl || '', fromLocal: !!meta.fromLocal, label: meta.label || `${y}.pdf` };
+        ep.docs[y] = entry;
+        app.uploadedPdfUrls[y] = blobUrl;
+        return entry;
+      };
+
+      // 1) Check IndexedDB saved PDF bytes for this exam year
+      try {
+        const savedBuf = await loadMetaRaw('exam_pdf_bytes_' + y);
+        if (savedBuf && (savedBuf instanceof ArrayBuffer || ArrayBuffer.isView(savedBuf))) {
+          const u8 = savedBuf instanceof Uint8Array ? savedBuf : new Uint8Array(savedBuf);
+          if (u8.byteLength > 200 && u8[0] === 0x25 && u8[1] === 0x50 && u8[2] === 0x44 && u8[3] === 0x46) {
+            return await openDocFromBytes(u8, { fromLocal: true, label: `${y}학년도 기기 저장 PDF` });
+          }
+        }
+      } catch (e) {}
+
+      // 2) Auto-fetch from GitHub Pages pdf/ folder with strict %PDF magic-byte verification (NEVER displays 404 HTML!)
+      for (const safeUrl of buildSafePdfUrls(getExamPdfCandidatePaths(y))) {
+        try {
+          const res = await fetch(safeUrl);
+          if (!res.ok) continue;
+          const buf = await res.arrayBuffer();
+          const u8 = new Uint8Array(buf);
+          if (u8.byteLength > 200 && u8[0] === 0x25 && u8[1] === 0x50 && u8[2] === 0x44 && u8[3] === 0x46) {
+            return await openDocFromBytes(u8, { sourceUrl: safeUrl, fromLocal: false, label: `${y}.pdf` });
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    async function renderActiveExamPdfPage() {
+      const ep = app.examPdf;
+      const entry = ep.docs[ep.activeYear];
+      const canvas = $('examPdfCanvas');
+      const placeholder = $('examPdfPlaceholder');
+      const stage = $('examPdfStage');
+      if (!entry || !canvas || !stage) return;
+
+      const mySeq = ++ep.renderSeq;
+      ep.totalPages = entry.numPages;
+      ep.page = Math.max(1, Math.min(entry.numPages, Number(ep.page) || 1));
+
+      if ($('examPdfPageInput')) { $('examPdfPageInput').value = ep.page; $('examPdfPageInput').max = entry.numPages; }
+      if ($('examPdfPageTotal')) $('examPdfPageTotal').textContent = `/ ${entry.numPages}`;
+      if ($('examPdfZoomLabel')) $('examPdfZoomLabel').textContent = `${ep.zoom}%`;
+      if ($('examPdfPrevBtn')) $('examPdfPrevBtn').disabled = ep.page <= 1;
+      if ($('examPdfNextBtn')) $('examPdfNextBtn').disabled = ep.page >= entry.numPages;
+
+      placeholder?.classList.add('hidden');
+      canvas.classList.remove('hidden');
+
+      try {
+        const page = await entry.doc.getPage(ep.page);
+        if (mySeq !== ep.renderSeq) return;
+        const baseVp = page.getViewport({ scale: 1 });
+        const availW = Math.max(280, Math.min(820, (stage.clientWidth || 720) - 32));
+        const fitScale = availW / baseVp.width;
+        const cssScale = fitScale * (ep.zoom / 100);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const vp = page.getViewport({ scale: cssScale * dpr });
+
+        canvas.width = Math.floor(vp.width);
+        canvas.height = Math.floor(vp.height);
+        canvas.style.width = Math.floor(baseVp.width * cssScale) + 'px';
+        canvas.style.height = Math.floor(baseVp.height * cssScale) + 'px';
+
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      } catch (err) {
+        if (mySeq === ep.renderSeq && placeholder) {
+          canvas.classList.add('hidden');
+          placeholder.classList.remove('hidden');
+          placeholder.innerHTML = `<div class="rounded-2xl border border-crimson-200 bg-white p-5 text-center text-xs font-bold text-crimson-700">PDF 페이지 렌더링 오류: ${escHtml(err.message)}</div>`;
+        }
+      }
+    }
+
+    async function loadDefaultPdfForYear(year, forceReload) {
+      const y = String(year || app.passage?.year || '').trim();
+      const ep = app.examPdf;
+      ep.activeYear = y;
+      const mySeq = ++ep.renderSeq;
+
+      const statusEl = $('pdfStatusText');
+      const placeholder = $('examPdfPlaceholder');
+      const canvas = $('examPdfCanvas');
+      const navCtrl = $('examPdfNavControls');
+      const zoomCtrl = $('examPdfZoomControls');
+      const newTabBtn = $('examPdfNewTabBtn');
+
+      navCtrl?.classList.add('hidden');
+      zoomCtrl?.classList.add('hidden');
+      newTabBtn?.classList.add('hidden');
+      canvas?.classList.add('hidden');
+      if (placeholder) {
+        placeholder.classList.remove('hidden');
+        placeholder.innerHTML = `<div class="p-8 text-center text-xs font-bold text-slate-500">⏳ ${escHtml(y)}학년도 PDF 확인 중...</div>`;
+      }
+      if (statusEl) statusEl.textContent = `${y}학년도 PDF 시험지 확인 중...`;
+
+      let entry = null;
+      try {
+        entry = await loadExamPdfEntry(y, !!forceReload);
+      } catch (err) {
+        if (mySeq !== ep.renderSeq) return;
+      }
+      if (mySeq !== ep.renderSeq) return;
+
+      if (!entry) {
+        if (statusEl) statusEl.textContent = `📑 ${y}학년도 PDF 미연결 — 아래 버튼으로 내 기기 PDF를 바로 연결하세요`;
+        if (placeholder) {
+          const isMock2028 = y === '2028_예상';
+          placeholder.innerHTML = `
+            <div class="rounded-3xl border-2 border-dashed border-brand-300 bg-white p-6 sm:p-7 text-center space-y-3.5 shadow-xs">
+              <div class="text-4xl">📑</div>
+              <h4 class="text-base font-extrabold text-slate-900">${escHtml(y)}학년도 PDF 파일이 아직 연결되지 않았습니다</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                ${isMock2028
+                  ? '<b>2028 예상 모의고사</b>는 별도 PDF 없이 앱에 전문이 내장되어 있습니다. 상단 <b>[📄 지문]</b> 탭에서 바로 풀고 AI 제출하세요.<br/>(직접 출력·저장한 PDF가 있다면 아래 버튼으로 연결할 수 있습니다.)'
+                  : `GitHub 저장소의 <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold">pdf/</code> 폴더에 <code class="bg-amber-50 border border-amber-200 text-amber-950 px-2 py-0.5 rounded font-bold">${escHtml(y)}.pdf</code> 파일이 아직 없어 404 대신 안내 화면을 표시합니다.`
+                }
+              </p>
+              <div class="pt-1 flex flex-col sm:flex-row items-center justify-center gap-2">
+                <label for="localPdfInput" class="cursor-pointer px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold shadow-md transition">
+                  📂 지금 내 기기에서 ${escHtml(y)} PDF 열기 (자동 저장)
+                </label>
+                <button type="button" id="pdfBackToDigitalBtn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">📄 디지털 지문으로 돌아가기</button>
+              </div>
+              <p class="text-[11px] text-slate-400">한 번 열어 두면 이 기기(IndexedDB)에 영구 저장되어 다음부터 404 없이 바로 열립니다.</p>
+            </div>
+          `;
+        }
         return;
       }
-      const path = `./pdf/${year}.pdf`;
-      $('pdfFrame').src = path;
-      $('pdfStatusText').textContent = `${year}학년도 PDF 시험지 (${path} — 파일이 없으면 우측 [내 PDF 열기]로 선택)`;
+
+      // Jump to passage's starting page when available
+      const pStartPage = Number(app.passage?.pages?.[0]) || 1;
+      ep.page = Math.max(1, Math.min(entry.numPages, pStartPage));
+
+      navCtrl?.classList.remove('hidden');
+      zoomCtrl?.classList.remove('hidden');
+      if (newTabBtn) {
+        newTabBtn.classList.remove('hidden');
+        newTabBtn.dataset.pdfurl = entry.sourceUrl || entry.blobUrl || '';
+      }
+      if (statusEl) {
+        statusEl.textContent = `✅ ${y}학년도 PDF (${entry.fromLocal ? '💾 기기 저장됨' : '☁️ 저장소 연결됨'} · 총 ${entry.numPages}쪽)`;
+      }
+      await renderActiveExamPdfPage();
     }
 
     function renderYearButtons() {
@@ -7116,6 +7337,11 @@ ${JSON.stringify(payload)}`;
 
         app.examCache[year] = examData;
         app.uploadedPdfUrls[year] = URL.createObjectURL(file);
+        try {
+          const pdfBuf = await file.arrayBuffer();
+          await saveMetaRaw('exam_pdf_bytes_' + year, pdfBuf);
+          delete app.examPdf.docs[year];
+        } catch (e) {}
         await saveMetaToDB('custom_exam_' + year, examData);
         markLocalSavedExamYear(year, true);
         if (getCloudSyncUrl()) {
@@ -10013,7 +10239,7 @@ ${paraText}
         }
         html += `</div>`;
       }
-      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.8.5 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
+      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.8.6 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
       return html;
     }
 
@@ -10525,14 +10751,59 @@ ${paraText}
       document.addEventListener('paste', handlePasteEvent);
       setupDragAndDrop();
 
-      // Local PDF file picker (+ 1-click convert to digital passage)
-      $('localPdfInput').addEventListener('change', (e) => {
+      // Local PDF file picker (+ permanent IndexedDB save for current year + 1-click convert to digital passage)
+      $('localPdfInput').addEventListener('change', async (e) => {
         const f = e.target.files?.[0];
         if (!f) return;
         app.lastLocalPdfFile = f;
-        $('pdfFrame').src = URL.createObjectURL(f);
-        $('pdfStatusText').textContent = '📂 로컬 PDF 열림: ' + f.name;
-        $('convertCurrentPdfBtn')?.classList.remove('hidden');
+        const year = String(app.passage?.year || 'local');
+        try {
+          const buf = await f.arrayBuffer();
+          const u8 = new Uint8Array(buf);
+          if (u8.byteLength < 100 || !(u8[0] === 0x25 && u8[1] === 0x50 && u8[2] === 0x44 && u8[3] === 0x46)) {
+            showToast('유효한 PDF 파일이 아닙니다.', 'error');
+            e.target.value = '';
+            return;
+          }
+          await saveMetaRaw('exam_pdf_bytes_' + year, buf);
+          delete app.examPdf.docs[year];
+          $('convertCurrentPdfBtn')?.classList.remove('hidden');
+          await loadDefaultPdfForYear(year, true);
+          showToast(`✅ "${f.name}" PDF를 ${year}학년도에 영구 연결했습니다!`);
+        } catch (err) {
+          showToast('PDF 열기 오류: ' + err.message, 'error');
+        }
+        e.target.value = '';
+      });
+      $('examPdfPrevBtn')?.addEventListener('click', () => {
+        if (app.examPdf.page > 1) { app.examPdf.page -= 1; renderActiveExamPdfPage(); }
+      });
+      $('examPdfNextBtn')?.addEventListener('click', () => {
+        if (app.examPdf.page < app.examPdf.totalPages) { app.examPdf.page += 1; renderActiveExamPdfPage(); }
+      });
+      $('examPdfPageInput')?.addEventListener('change', (e) => {
+        const val = Math.max(1, Math.min(app.examPdf.totalPages || 999, Number(e.target.value) || 1));
+        app.examPdf.page = val;
+        renderActiveExamPdfPage();
+      });
+      $('examPdfZoomOutBtn')?.addEventListener('click', () => {
+        app.examPdf.zoom = Math.max(60, (app.examPdf.zoom || 100) - 15);
+        renderActiveExamPdfPage();
+      });
+      $('examPdfZoomInBtn')?.addEventListener('click', () => {
+        app.examPdf.zoom = Math.min(200, (app.examPdf.zoom || 100) + 15);
+        renderActiveExamPdfPage();
+      });
+      $('examPdfNewTabBtn')?.addEventListener('click', () => {
+        const u = $('examPdfNewTabBtn')?.dataset?.pdfurl;
+        if (!u) return;
+        const target = u.startsWith('blob:') ? u : (u + '#page=' + (app.examPdf.page || 1));
+        window.open(target, '_blank', 'noopener');
+      });
+      $('examPdfStage')?.addEventListener('click', (e) => {
+        if (e.target && e.target.closest('#pdfBackToDigitalBtn')) {
+          switchLeftMode('digital');
+        }
       });
       $('convertCurrentPdfBtn')?.addEventListener('click', async () => {
         if (!app.lastLocalPdfFile) return;
@@ -10641,7 +10912,9 @@ ${paraText}
       });
       $('studyPdfNewTabBtn')?.addEventListener('click', () => {
         const u = $('studyPdfNewTabBtn')?.dataset?.pdfurl;
-        if (u) window.open(u + '#page=' + (app.studyCards.pdfPage || 1), '_blank', 'noopener');
+        if (!u) return;
+        const target = u.startsWith('blob:') ? u : (u + '#page=' + (app.studyCards.pdfPage || 1));
+        window.open(target, '_blank', 'noopener');
       });
       $('studyCardBody')?.addEventListener('change', (e) => {
         if (e.target && e.target.id === 'studyPdfPageJumpInput') {
