@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.8.3</title>
+  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.8.5</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -383,7 +383,7 @@
           <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg tracking-tight">RT</div>
           <div>
             <h1 class="text-lg font-extrabold tracking-tight">LEET RT독해 AI 코칭 스튜디오</h1>
-            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.8.3</p>
+            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.8.5</p>
           </div>
         </div>
       </div>
@@ -427,7 +427,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="font-extrabold text-sm text-slate-900 tracking-tight shrink-0">LEET RT독해</span>
-            <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.8.3</span>
+            <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.8.5</span>
             <button id="saveIndicator" type="button" title="클릭하여 클라우드 동기화 또는 연결 설정" style="contain: layout style;" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-2 py-0.5 rounded-full inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition">💾 자동저장됨</button>
           </div>
           <p id="headerPassageTitle" class="text-[11.5px] text-slate-500 truncate max-w-[180px] sm:max-w-md">2024학년도 [16~18] 시적 진실</p>
@@ -2519,7 +2519,7 @@
     async function loadMetaFromDB(key) {
       const scoped = await loadMetaRaw(scopedMetaKey(key));
       if (scoped !== null && scoped !== undefined) return scoped;
-      // Seamless 1-time fallback for legacy pre-v4.8.3 unscoped keys on this device
+      // Seamless 1-time fallback for legacy pre-v4.8.5 unscoped keys on this device
       return await loadMetaRaw(key);
     }
 
@@ -2655,7 +2655,7 @@
           const req = store.get(sk);
           req.onsuccess = () => {
             if (req.result) return resolve(req.result);
-            // Seamless fallback to legacy pre-v4.8.3 unscoped passage record on this device
+            // Seamless fallback to legacy pre-v4.8.5 unscoped passage record on this device
             const legReq = store.get(passageId);
             legReq.onsuccess = () => resolve(legReq.result || readLocalFallback());
             legReq.onerror = () => resolve(readLocalFallback());
@@ -7249,6 +7249,63 @@ ${JSON.stringify(payload)}`;
       </div>`;
     }
 
+    function computeObjectiveScore(ai, passage, state) {
+      const isPureDemo = passage?.id === DEMO_PASSAGE.id && !(state && state._userSubmitted);
+      if (isPureDemo) {
+        return {
+          finalScore: Number(ai?.score) || 92,
+          isUnanswered: false,
+          breakdown: '데모 예시 점수 (실전 지문 제출 시 문항 정답률 70% + 사고 흔적 30% 엄격 채점)'
+        };
+      }
+      const qs = passage?.questions || [];
+      const ans = state?.answers || {};
+      const answeredCount = qs.filter(q => ans[q.num]).length;
+
+      // Count real user thinking traces (highlights, pen strokes, notes, option marks, photos)
+      const hlCnt = (state?.highlights || []).length;
+      const penCnt = (state?.penStrokes || []).length + (state?.noteStrokes || []).length;
+      const optMkCnt = Object.values(state?.optionMarks || {}).filter(Boolean).length
+        + Object.values(state?.optionNotes || {}).filter(v => String(v || '').trim()).length;
+      const memoLen = (state?.memo || '').trim().length;
+      const photoCnt = (state?.photos || []).length;
+      const paraNoteCnt = Object.values(state?.userParaNotes || {}).filter(v => v && ((v.meaning || '').trim() || (v.strokes || []).length)).length;
+      const sentNoteCnt = Object.values(state?.userSentenceNotes || {}).filter(v => v && ((v.meaning || '').trim() || (v.strokes || []).length)).length;
+      const traceUnits = hlCnt + (penCnt >= 3 ? 3 : penCnt) + optMkCnt + (memoLen >= 10 ? 2 : 0) + (photoCnt * 4) + (paraNoteCnt * 2) + sentNoteCnt;
+
+      if (qs.length > 0 && answeredCount === 0) {
+        return {
+          finalScore: 0,
+          isUnanswered: true,
+          breakdown: `문항 미풀이 (0 / ${qs.length}문항) → 0점 강제 처리 · 지문 흔적 ${traceUnits > 0 ? traceUnits + '건' : '없음'}`
+        };
+      }
+
+      // Compute exact question accuracy against Official Key / AI feedback
+      const qfMap = {};
+      (ai?.questionFeedback || []).forEach(q => { qfMap[Number(q.num)] = Number(q.correct) || 0; });
+      let correctCount = 0;
+      qs.forEach(q => {
+        const my = Number(ans[q.num]) || 0;
+        const off = getOfficialAnswer(passage?.year, q.num, passage?.id) || qfMap[q.num] || 0;
+        if (my && off && my === off) correctCount += 1;
+      });
+
+      const qScore = qs.length > 0 ? Math.round((correctCount / qs.length) * 70) : 0;
+      const rawAi = Math.max(0, Math.min(100, Number(ai?._rawAiScore ?? ai?.score) || 0));
+      let traceScore = 0;
+      if (traceUnits > 0) {
+        const cap = traceUnits >= 5 ? 30 : Math.min(24, traceUnits * 6);
+        traceScore = Math.min(cap, Math.round((rawAi / 100) * 30));
+      }
+      const finalScore = Math.max(0, Math.min(100, qScore + traceScore));
+      return {
+        finalScore,
+        isUnanswered: false,
+        breakdown: `문항 정답 ${correctCount}/${qs.length} (${qScore}/70점) + 사고·표시 흔적 (${traceScore}/30점)`
+      };
+    }
+
     function renderTab2() {
       const box = $('compareContent');
       const ai = app.state?.aiAnalysis;
@@ -7286,18 +7343,28 @@ ${JSON.stringify(payload)}`;
           <p class="text-[11px] text-slate-500 leading-relaxed">① 표시·제출 탭에서 형광펜·메모·사진을 정리한 뒤 <b>[🔴 AI 분석 제출]</b>을 누르거나, <b>[📋 채팅창용 복사] → [📥 JSON]</b>으로 붙여넣어 주세요.</p>
         </div>`;
       } else {
-        html += `<div class="rounded-2xl bg-gradient-to-br from-brand-800 to-brand-700 text-white p-4 shadow-md space-y-2.5">
+        const scoreInfo = computeObjectiveScore(ai, app.passage, app.state);
+        const cardGrad = scoreInfo.isUnanswered
+          ? 'from-slate-800 to-slate-700'
+          : scoreInfo.finalScore >= 80
+          ? 'from-brand-800 to-brand-700'
+          : scoreInfo.finalScore >= 50
+          ? 'from-amber-700 to-amber-600'
+          : 'from-crimson-800 to-crimson-700';
+        html += `<div class="rounded-2xl bg-gradient-to-br ${cardGrad} text-white p-4 shadow-md space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <div class="text-[11px] font-bold text-teal-100">RT 사고력 종합 피드백</div>
-              <div class="text-2xl font-extrabold">${escHtml(ai.score ?? '-')} <span class="text-xs font-semibold text-teal-100">/ 100점</span></div>
+              <div class="text-[11px] font-bold text-white/80">RT 사고력 · 실전 채점 종합</div>
+              <div class="text-2xl font-extrabold">${escHtml(scoreInfo.finalScore)} <span class="text-xs font-semibold text-white/80">/ 100점</span></div>
+              <div class="text-[10.5px] font-bold text-amber-200 mt-0.5">${escHtml(scoreInfo.breakdown)}</div>
             </div>
             <div class="flex flex-col gap-1.5 items-end">
               <button type="button" data-openpdf="1" class="px-3 py-1.5 rounded-xl bg-white text-brand-900 hover:bg-teal-50 text-[11px] font-extrabold shadow-xs">📄 전체 분석 PDF 다운</button>
               <button type="button" id="addReviewQueueBtn" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold">🧠 복습 큐 등록</button>
             </div>
           </div>
-          <p class="text-xs leading-relaxed text-teal-50/95">${escHtml(ai.summary || '')}</p>
+          ${scoreInfo.isUnanswered ? `<div class="rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-[11px] text-amber-100 font-bold">⚠️ 문항을 풀지 않고 제출해 0점 처리되었습니다. 아래 AI 구조·문장 분석은 그대로 참고하고, ① 탭에서 문항을 직접 풀면 점수가 즉시 반영됩니다.</div>` : ''}
+          <p class="text-xs leading-relaxed text-white/95">${escHtml(ai.summary || '')}</p>
         </div>`;
 
         const userHls = app.state?.highlights || [];
@@ -8038,6 +8105,30 @@ ${JSON.stringify(payload)}`;
 
           <!-- Spoiler-Protected AI Dimensions Section -->
           <div id="t3DimsAiResultWrap" class="${showDims ? '' : 'hidden'} space-y-3">
+            <!-- ★ TOP MASTER BLUEPRINT: 글 전체 거시 흐름 · 구조적 특징 · 실전 독해 & 출제 전략 -->
+            ${(md.macroFlow || (Array.isArray(md.structuralFeatures) && md.structuralFeatures.length) || md.examStrategy) ? `
+            <div class="rounded-2xl border-2 border-brand-700 bg-gradient-to-br from-slate-900 via-brand-900 to-slate-900 text-white p-4 space-y-3 shadow-md text-xs">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-[11px] font-extrabold tracking-wide text-teal-200">🧭 글 전체 거시 흐름 · 구조적 특징 &amp; 출제자 독해 전략</span>
+                <span class="px-2 py-0.5 rounded-full bg-white/15 text-amber-200 text-[10px] font-extrabold">입체 분석 최상단 브리핑</span>
+              </div>
+              ${md.macroFlow ? `<div class="rounded-xl bg-white/10 border border-white/15 p-3 space-y-1">
+                <div class="text-[10.5px] font-extrabold text-teal-300">🌊 글 전체 큰 흐름 (Macro Flow)</div>
+                <div class="text-xs font-extrabold text-white leading-relaxed">${escHtml(md.macroFlow)}</div>
+              </div>` : ''}
+              ${Array.isArray(md.structuralFeatures) && md.structuralFeatures.length ? `<div class="rounded-xl bg-white/10 border border-white/15 p-3 space-y-1.5">
+                <div class="text-[10.5px] font-extrabold text-amber-300">🧬 이 글만의 구조적 특징 · 핵심 전환축</div>
+                <ul class="space-y-1 text-[11.5px] text-slate-100 leading-relaxed">
+                  ${md.structuralFeatures.map(f => `<li class="flex items-start gap-1.5"><span class="text-teal-300 font-extrabold shrink-0">•</span><span>${escHtml(f)}</span></li>`).join('')}
+                </ul>
+              </div>` : ''}
+              ${md.examStrategy && (md.examStrategy.readingStrategy || md.examStrategy.examHotspots) ? `<div class="rounded-xl bg-crimson-950/60 border border-crimson-400/40 p-3 space-y-2">
+                <div class="text-[10.5px] font-extrabold text-rose-200">🎯 출제자 시선 · 실전 독해 전략 &amp; 출제 집중 구간</div>
+                ${md.examStrategy.readingStrategy ? `<div class="text-[11.5px] text-white/95 leading-relaxed"><b class="text-teal-200">▶ 독해 전략:</b> ${escHtml(md.examStrategy.readingStrategy)}</div>` : ''}
+                ${md.examStrategy.examHotspots ? `<div class="text-[11.5px] text-amber-100 leading-relaxed pt-1 border-t border-white/10"><b class="text-rose-200">▶ 출제 포인트(현실 적용·함정):</b> ${escHtml(md.examStrategy.examHotspots)}</div>` : ''}
+              </div>` : ''}
+            </div>` : ''}
+
             ${critAi ? `<div class="rounded-2xl bg-white p-3.5 border-2 border-brand-200 space-y-1 text-xs">
               <div class="font-extrabold text-brand-800">🤖 AI 핵심 기준점: ${escHtml(critAi)}</div>
               ${critFb ? `<div class="text-[11.5px] text-slate-600 leading-relaxed">${escHtml(critFb)}</div>` : ''}
@@ -8214,6 +8305,9 @@ ${JSON.stringify(payload)}`;
                   <div id="sentWordTip_${s.key}" class="hidden mt-1 p-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-950"></div>
                 </div>` : ''}
                 <div class="p-2.5 rounded-lg bg-teal-50/90 border border-teal-200 text-[11.5px] text-slate-800 leading-relaxed space-y-1.5">
+                  ${af.syntaxRelation ? `<div class="p-2 rounded-md bg-white border border-slate-200 text-[11px] text-slate-900"><b class="text-brand-800">🧩 문장 구조·단어 관계:</b> ${escHtml(af.syntaxRelation)}</div>` : ''}
+                  ${af.sentenceDelta ? `<div class="p-2 rounded-md bg-indigo-50/90 border border-indigo-200 text-[11px] text-indigo-950"><b class="text-indigo-800">🔀 문장 간 차이·어휘 선택 이유:</b> ${escHtml(af.sentenceDelta)}</div>` : ''}
+                  ${af.coreQuestion ? `<div class="p-2 rounded-md bg-amber-50/90 border border-amber-200 text-[11px] text-amber-950 font-bold">❓ 핵심 질문 (왜·어떻게·어떤 식으로?): ${escHtml(af.coreQuestion)}</div>` : ''}
                   <div><b class="text-teal-900">🧠 AI 실시간 사고:</b> ${escHtml(af.aiThought || '')}</div>
                   ${af.nextPrediction ? `<div class="pt-1 border-t border-teal-200/70 text-[11px] text-brand-900"><b>🔮 다음 문장 예측:</b> ${escHtml(af.nextPrediction)}</div>` : ''}
                   ${af.flowToNext?.explanation ? `<div class="pt-1 border-t border-teal-200/70 text-[11px] text-slate-700"><b>──▶ 다음 흐름${af.flowToNext.marker ? ` [${escHtml(af.flowToNext.marker)}]` : ''}:</b> ${escHtml(af.flowToNext.explanation)}</div>` : ''}
@@ -8843,30 +8937,34 @@ ${JSON.stringify(payload)}`;
 
       const numberedSentList = allSents.map(s => `[${s.key}] (paraIdx:${s.paraIdx}, sentIdx:${s.sentIdx}) ${s.text}`).join('\n');
 
-      return `당신은 LEET 언어이해 만점자 수준의 RT독해·메타사고 전담 코치입니다.
-학생이 기준점·뼈대를 체크하고 문제를 푼 뒤 제출하면, 당신이 **1문단부터 마지막 ${paraCount}문단까지 모든 문장과 모든 문단을 단 하나도 빠짐없이 완전 분석**해야 합니다.
+      return `당신은 **교육공학 · 뇌과학 · 철학 · 경제학 · 법학**을 융합 전공한 학자이자 **LEET 언어이해 공식 출제위원**, 그리고 **정밀 언어·텍스트 구조 분석 전문가**입니다.
+학생이 지문과 문항을 제출하면, 당신은 **1문단부터 마지막 ${paraCount}문단까지 모든 문장과 모든 문단을 단 하나도 빠짐없이** 최고 수준의 학술·언어·출제 전문가 시선으로 해부해야 합니다.
 **반드시 순수 JSON 객체 하나만** 출력해 주세요. (설명 문구·마크다운 없이 순수 JSON만 출력)
 
-[절대 준수 8대 원칙 — 평면적 정의 비교 금지 · 지문 맞춤형 다차원 층위 & 논증 전략 해부]
-1. 지문 맞춤형 다차원 입체 분석 (틀에 끼워 맞추기 금지!):
-   - 모든 지문을 단순한 "A vs B 정의 비교"로 뭉개지 말고, 하나의 **상위 쟁점(coreIssue)** 아래 **이 지문에서 실제로 작동하는 다차원 층위(dimensions)**와 **각 차원의 판단 기준(criterion)**을 입체적으로 분해하세요!
-   - ※ 주의: 차원 이름은 지문의 성격에 맞게 자유롭게 도출하세요! (예: 문학·철학 지문은 '내용 차원 / 근본 차원 / 형식 차원(판단 가능성 여부) / 기능 차원', 법학·사회 지문은 '형식(규범) 차원 / 실질(효과) 차원 / 주체·제도 차원', 과학·기술 지문은 '원리(메커니즘) 차원 / 조건·변수 차원 / 한계·적용 차원' 등 지문 고유의 층위 사용).
-   - 문단이 진행될수록 차원이 어떻게 **누적·분화·전환**되는지(dimensionProgression)를 반드시 추적하세요.
-2. 글쓴이의 논증·논쟁 전략(authorStrategy) 정밀 해부:
-   - 글쓴이가 쟁점을 어떻게 전개하고 돌파하는지 **전략 유형(patternType)**과 **구간별 전략(moves)**을 명확히 판별해 제시하세요!
-   - 전략 유형 예시 (이 지문에 실제로 쓰인 방식을 정확히 판별):
-     · '정반합 (변증법적 통합)' / '양보(일부 인정) 후 반박·대안 제시' / '한계 인정 + 다른 차원의 역할·기준 제시'
-     · '통념 비판 후 개념 재정의' / '이분법 해체 및 상위 판단 기준 확장' / '귀류법·반증을 통한 전제 붕괴'
-     · '복수 이론 비교·대조 후 제3의 입장 도출' / '문제 상황 제기 → 원인 규명 → 대안 제시' 등
-3. 전 문단·전 문장 100% 완전 분석:
-   - 아래 [문장 목록]의 **모든 ${allSents.length}개 문장 키([0_1] ~ [${allSents[allSents.length - 1]?.key || '0_1'}])**를 \`sentenceFlows\`에 **1개도 빠짐없이** 수록하고, 각 문장마다 **\`dimCoord\`(이 문장이 어느 차원의 어떤 대상을 무슨 판단 기준으로 다루는지)**와 **\`strategyTag\`(주장·근거·양보·반박·한계 인정·전환·종합 등 논증 전략 역할)**를 반드시 기입하세요!
-   - \`paragraphBacktrack\`에도 0번~${paraCount - 1}번 전 문단(${paraCount}개)을 빠짐없이 수록하고, 각 문단마다 \`activeDimensions\`(이 문단에서 작동·추가된 차원 층위), \`authorMove\`(이 문단의 글쓴이 논증 전략), \`criteriaFocus\`, \`skeletonSlots\`(빈칸 \`____\` 3~5단계)를 채우세요.
-4. 학생의 지문 표시 + 선지 소거/고민 표시(O/△/X) 맞춤 코칭:
-   - 학생이 선지에 표시한 소거(X)·보류(△)·확실(O)과 선지 메모가 있다면, \`summary\`와 \`questionFeedback\`에서 학생의 선지 판정 근거가 맞았는지·어디서 흔들렸는지 직접 피드백하세요!
-5. 문항 발문 극성 2중 검산 & 공식 확정 정답 100% 준수: 공식 정답표가 제공된 경우 절대 변경·추측하지 말고 100% 일치시키세요.
-6. 전 문항 × 5개 선지 전부 분석: \`optionTransforms\`에 모든 문항의 5개 선지를 빠짐없이 수록하고, 차원 교차 함정(예: 형식 차원과 내용 차원 혼동)이 있다면 reason/trapTip에 명시하세요.
-7. 7대 선지 변환 유형(\`typeCode\`): PARAPHRASE(참) / INFERENCE(참) / CAUSE_FLIP(거짓) / TIME_FLIP(거짓) / HIERARCHY(거짓) / SYNONYM_SHIFT(거짓) / SUBJECT_COND(거짓) 중 정확히 하나만 사용.
-8. 밀도 있는 서술: 전 문장(${allSents.length}개)이 토큰 한도 내에 완벽히 담기도록, 각 문장 \`aiThought\`는 1~2문장, \`litWords\`는 핵심 1~3개로 밀도 있게 작성하세요.
+[절대 준수 10대 원칙 — 고정 틀 강제 금지 · 전 어휘 관계 구조화 · 문장 간 차이(Delta) 해부 · 거시 흐름 & 출제 전략 최상단 도출]
+1. 고정 기준 끼워 맞추기 절대 금지 — 이 지문 고유의 학문·개념 프레임으로 승부:
+   - 절대로 특정 지문의 기준을 다른 지문에 기계적으로 덮어씌우거나, 상식적·통념적·저차원 감상 요약으로 뭉개지 마세요!
+   - 대신 교육공학·뇌과학·철학·경제학·법학 전문가로서 **이 지문이 속한 학문 분야의 엄밀한 개념 체계(예: 규범/권리 주체·객체, 인과·메커니즘, 존재론↔인식론, 효용·유인·균형, 인지 처리 과정 등)**를 지문 텍스트 자체에서 정밀하게 추출해 분석하세요.
+   - 겉보기에 비슷해 보이는 입장이나 표현도 **실제 작동하는 판단 기준**에 비추어 어느 진영·층위에 속하는지 명확히 갈라 내세요.
+2. 문장 내부 구조 & 모든 핵심 단어 살리기(syntaxRelation):
+   - 문장을 두루뭉술하게 의역하며 단어를 버리지 마세요! 문장 안의 **모든 핵심 단어·수식어·범위 한정어('~만', '~을 위해', '대신', '전체/개별', '고유한', '일부', '대리', '비로소', '반면')·주체와 객체·권리와 의무의 위치**를 빠짐없이 살려 **단어와 단어 사이의 의미·문법적 관계망**을 구조화하세요!
+3. 문장 간 차이(Delta) & 어휘 선택 이유 정밀 추적(sentenceDelta):
+   - 모든 문장을 **바로 앞 문장(그리고 구조적으로 호응·역전되는 원거리 문장, 예: '1문단 2번 문장 ↔ 3문단 20번 문장')과 나란히 대조**하세요!
+   - **(a) 앞 문장과 무엇이 어떻게 달라졌는지(범위 확장·축소, 주체↔객체 위치 전환, 전체↔개별 단위 분화, 존재론→규범/현실 적용 이동 등)**와 **(b) 글쓴이가 왜 하필 이 단어를 선택해 여기에 배치했는지**를 하나하나 짚으세요.
+   - 구체적 사례·제도·실험·대상(예: 특정 자연물·국가·법령·실험체·사건)이 등장하면 단순 예시로 넘기지 말고 **앞선 문단의 어떤 개념·요건·기준·한계를 입증·분화·현실 적용하기 위해 나왔는지** 이론적 연결고리를 밝히세요.
+4. 능동적 핵심 질문(coreQuestion) & 전개 예측(nextPrediction):
+   - 각 문장을 읽는 순간 최상위 독해자가 머릿속에 띄워야 할 **'왜? / 어떻게? / 어떤 이유로? / 어떤 식으로? / 무슨 기준?'** 질문과, 그 문장에서 자연스럽게 예측되는 다음 전개를 유기적으로 연결하세요.
+5. 글 전체 거시 흐름(macroFlow) · 구조적 특징(structuralFeatures) · 출제자 독해 전략(examStrategy) 최상단 정리:
+   - multiDimAnalysis에 **글 전체의 큰 흐름(예: 존재론적·원리적 검토 → 규범·이론 구체화 → 현실·제도 적용 등 이 지문 고유의 거시 아크)**, **이 글만의 구조적 특징·핵심 전환축 2~3개**, 그리고 **출제자 시선의 실전 독해 전략 및 출제 집중 구간(특히 현실 적용·제도 대비·범위 전환·단어 치환에서 `<보기>`와 함정 선지가 어디서 뽑히는지)**을 명확히 정리하세요!
+6. 지문 맞춤형 다차원 층위(dimensions) & 글쓴이 논증 전략(authorStrategy) 정밀 해부:
+   - 상위 쟁점(coreIssue), 지문 고유의 다차원 층위(layerTag·criterion), 문단별 차원 누적·확장 지도(dimensionProgression), 글쓴이 논증 전략(patternType 및 구간별 moves)을 빠짐없이 채우세요.
+7. 엄격한 객관 채점 원칙 (허위 고득점 절대 금지!):
+   - 학생이 문항을 단 1개도 풀지 않았으면((미선택)) **반드시 score: 0**으로 채점하고, summary 첫 문장에서 문항 미풀이 상태임을 명시하세요! 지문 표시·메모가 비어 있으면 절대 잘했다고 칭찬하지 말고 솔직하게 빈 부분을 지적하세요.
+8. 전 문단·전 문장 100% 완전 분석:
+   - 아래 [문장 목록]의 **모든 ${allSents.length}개 문장 키([0_1] ~ [${allSents[allSents.length - 1]?.key || '0_1'}])**를 sentenceFlows에 **1개도 빠짐없이** 수록하고, paragraphBacktrack에도 0번~${paraCount - 1}번 전 문단(${paraCount}개)을 빠짐없이 수록하세요.
+9. 공식 확정 정답 100% 준수 & 전 문항 × 5개 선지 전부 분석 + 학생 선지 표시(O/△/X) 맞춤 코칭:
+   - 공식 정답표가 제공된 경우 절대 변경·추측하지 말고 100% 일치시키며, optionTransforms에 모든 문항의 5개 선지를 빠짐없이 수록하고 단어 관계 왜곡·주체/의무 위치 전환·적용 범위 오류·차원 교차 함정을 명시하세요.
+10. 7대 선지 변환 유형(typeCode): PARAPHRASE(참) / INFERENCE(참) / CAUSE_FLIP(거짓) / TIME_FLIP(거짓) / HIERARCHY(거짓) / SYNONYM_SHIFT(거짓) / SUBJECT_COND(거짓) 중 정확히 하나만 사용하며, 전 문장(${allSents.length}개)이 토큰 한도 내에 완벽히 담기도록 각 필드를 군더더기 없이 날카롭고 밀도 있게 작성하세요.
 
 [지문 정보]
 연도/제목: ${p.year}학년도 [${p.qRange}] ${p.title} (${p.field || ''}) · 총 ${paraCount}문단 · 총 ${allSents.length}문장
@@ -8903,7 +9001,7 @@ ${optMarksSummary || '  (미표시)'}
 
 [필수 출력 JSON 스키마]
 {
-  "score": 85,
+  "score": 0,
   "summary": "학생의 사고 추적 결과와 보완할 핵심 포인트 2~3문장 총평",
   "criteriaCompare": {
     "ai": "글 전체를 가르는 핵심 기준점(판단 잣대)",
@@ -8919,7 +9017,16 @@ ${optMarksSummary || '  (미표시)'}
     { "num": ${(p.questions?.[0]?.num) || 1}, "correct": 1, "explanation": "발문 조건과 지문 근거를 명시한 정오 해설" }
   ],
   "multiDimAnalysis": {
-    "coreIssue": "글 전체를 관통하는 상위 핵심 쟁점 (예: 쟁점 A vs B — 어떤 차원의 판단 기준으로 가를 것인가?)",
+    "macroFlow": "글 전체의 거시 전개 흐름 1줄 지도 (예: [1단계] 개념·전통 비판 및 존재론적 검토 → [2단계] 핵심 원리·기준 확장 → [3단계] 현실·제도 구체화 및 적용 ★출제 집중)",
+    "structuralFeatures": [
+      "이 글만의 구조적 특징 1 (예: 전통 입장 vs 대안 입장의 핵심 판단 축 대비)",
+      "이 글만의 구조적 특징 2 (예: 원거리 문장 간 주체·권리·의무의 위치 전환, 전체 vs 개별 분화 등)"
+    ],
+    "examStrategy": {
+      "readingStrategy": "이 지문 구조를 가장 빠르고 정확하게 꿰뚫는 실전 독해 전략 1~2문장",
+      "examHotspots": "LEET 출제자가 이 지문에서 <보기> 현실 적용·사례 확장·어휘 치환 함정을 뽑아내는 핵심 구간 및 이유 1~2문장"
+    },
+    "coreIssue": "글 전체를 관통하는 상위 핵심 쟁점 (이 지문 고유의 학문·규범·논리적 쟁점)",
     "focusDimensionIndex": 1,
     "focusReason": "도출된 여러 차원 중 왜 이 차원이 글의 근본 초점인지 입체 설명",
     "dimensionProgression": "문단 흐름에 따른 차원의 누적·확장 지도 (예: 1문단 [내용·근본 차원] → 2문단 [형식 차원 추가: 진위 판단 가능성] → 3문단 [통합/대안 차원])",
@@ -8939,8 +9046,11 @@ ${optMarksSummary || '  (미표시)'}
   "sentenceFlows": [
     {
       "id": "S1", "key": "0_1", "paraIdx": 0, "sentIdx": 1, "text": "원문 문장 앞부분 또는 전체", "axisTag": "작동 축/역할",
-      "dimCoord": "이 문장의 다차원 좌표 — 어느 차원 · 어떤 대상 · 무슨 판단 기준 (예: ③ 형식 차원 · 진술과 명제 / 기준: 진위 판단 가능성 여부)",
-      "strategyTag": "이 문장의 논증 전략 역할 (예: ② 근본 차원 근거 / 한계 인정(양보) / 반증 / 대안 차원 제시 / 정반합 통합)",
+      "syntaxRelation": "문장 내부 구조 & 단어 간 관계망 — 문장의 모든 핵심 어휘·한정어·주체/객체를 살려 [주체/대상] ↔ [핵심 어휘·한정어] → [구조적 의미]로 정밀 구조화",
+      "sentenceDelta": "앞 문장(또는 원거리 호응 문장)과의 차이 & 단어 선택 이유 — 무엇이 어떻게 달라졌으며, 왜 글쓴이가 하필 이 단어를 택했는지 1~2문장",
+      "coreQuestion": "이 문장을 읽으며 던져야 할 능동적 핵심 질문 (왜? / 어떻게? / 어떤 이유로? / 어떤 식으로? / 무슨 기준?)",
+      "dimCoord": "이 문장의 다차원 좌표 — 이 지문 고유의 어느 차원 · 어떤 대상 · 무슨 판단 기준",
+      "strategyTag": "이 문장의 논증 전략 역할 (예: 전제 규정 / 순환 강화 지적 / 표면 유사 입장 동질화 / 기준·허들 이동 / 주체·역할 전환 / 현실·제도 적용)",
       "litWords": [ { "word": "핵심 단어", "note": "불이 켜져야 할 이유" } ],
       "pacing": "HOLD | MARK | SKIM",
       "pacingReason": "왜 붙잡거나 흘려 읽어야 하는지 1줄 이유",
@@ -9227,8 +9337,9 @@ ${optMarksSummary || '  (미표시)'}
       const sentBlock = missingSents.map(s => `[${s.key}] (paraIdx:${s.paraIdx}, sentIdx:${s.sentIdx}) ${s.text}`).join('\n');
       const paraBlock = missingParaIdxs.map(pi => `(${pi + 1}문단 · paraIdx:${pi}) ${paras[pi] || ''}`).join('\n\n');
 
-      return `당신은 LEET 언어이해 RT독해 전문 AI 코치입니다.
+      return `당신은 교육공학·뇌과학·철학·경제학·법학 융합 전공 학자이자 LEET 공식 출제위원, 정밀 언어 구조 분석 전문가입니다.
 앞선 1차 분석에서 누락된 문단·문장들을 마저 100% 완성해 주세요. **반드시 순수 JSON 객체 하나만** 출력하세요.
+[절대 원칙] 통념적·저차원 요약 및 고정 틀 대입 금지! 문장 속 모든 핵심 단어·한정어·주체/객체 관계를 살려 내부 구조(syntaxRelation)를 잡고, 앞 문장(및 원거리 호응 문장)과의 차이·단어 선택 이유(sentenceDelta), 핵심 질문(coreQuestion)을 날카롭게 분석하세요.
 
 [이미 도출된 글 전체 기준점·축]
 - 핵심 쟁점/기준점: ${coreIssue}
@@ -9246,8 +9357,11 @@ ${paraBlock}
   "sentenceFlows": [
     {
       "id": "S_key", "key": "1_1", "paraIdx": 1, "sentIdx": 1, "text": "원문 문장", "axisTag": "작동 축/역할",
-      "dimCoord": "어느 차원 · 대상 · 판단 기준 (예: ③ 형식 차원 · 명제 / 기준: 진위 판단 가능성 여부)",
-      "strategyTag": "글쓴이 논증 전략 역할 (예: 양보·한계 인정 / 반증 / 대안 차원 제시 / 정반합 통합)",
+      "syntaxRelation": "문장 내부 구조 & 핵심 단어 간 관계망 (한정어·주체·객체·핵심 어휘 모두 살려 구조화)",
+      "sentenceDelta": "앞 문장(및 원거리 문장)과의 차이 & 왜 하필 이 단어를 썼는지 어휘 선택 이유 1~2문장",
+      "coreQuestion": "이 문장에서 던져야 할 핵심 질문 (왜? / 어떻게? / 어떤 이유로? / 어떤 식으로?)",
+      "dimCoord": "어느 차원 · 대상 · 판단 기준 (지문 고유의 엄밀한 개념 층위와 판단 잣대)",
+      "strategyTag": "글쓴이 논증 전략 역할",
       "litWords": [ { "word": "핵심 단어", "note": "이유" } ],
       "pacing": "HOLD | MARK | SKIM",
       "pacingReason": "붙잡기/위치표지/압축흘리기 이유 1줄",
@@ -9361,6 +9475,9 @@ ${paraBlock}
           merged = normalizeAiAnalysis(merged, app.passage);
         }
 
+        app.state._userSubmitted = true;
+        merged._rawAiScore = Number(merged.score) || 0;
+        merged.score = computeObjectiveScore(merged, app.passage, app.state).finalScore;
         app.state.aiAnalysis = merged;
         scheduleSave();
         renderTab2();
@@ -9496,8 +9613,9 @@ ${hasText ? recon.typedText.trim() : '(텍스트 입력 없음 — 첨부된 손
           .map(d => `${d.name}: ${d.leftLabel} vs ${d.rightLabel}`).join(' / ');
         const paraText = app.passage?.paragraphs?.[cur.paraIdx] || '';
 
-        const prompt = `당신은 LEET 언어이해 만점자 수준의 RT독해·실시간 메타사고 코치입니다.
-아래 지문의 특정 문장 하나([${cur.label}] key="${cur.key}")를 읽는 순간, 최상위 독해자가 머릿속에서 수행하는 **실시간 사고 과정**을 입체적으로 분석해 주세요.
+        const prompt = `당신은 교육공학·뇌과학·철학·경제학·법학 융합 전공 학자이자 LEET 공식 출제위원, 정밀 언어 구조 분석 전문가입니다.
+아래 지문의 특정 문장 하나([${cur.label}] key="${cur.key}")를 읽는 순간, 전문가의 눈으로 **문장 내부 단어 관계 구조 · 앞 문장과의 차이 및 어휘 선택 이유 · 능동 질문 · 전개 예측 · 출제 함정**을 해부해 주세요.
+※ 절대 원칙: 통념적 요약 금지! 문장 속 모든 핵심 단어·한정어·주체/객체를 살려 단어 간 관계를 잡고, 앞 문장(또는 앞선 문단의 호응 문장)과 무엇이 왜 달라졌는지 하나하나 짚으세요.
 **반드시 순수 JSON 객체 하나만** 출력하세요.
 
 [지문 기준점·축 (참고)]
@@ -9520,6 +9638,11 @@ ${paraText}
   "sentIdx": ${cur.sentIdx},
   "text": ${JSON.stringify(cur.text)},
   "axisTag": "이 문장에서 작동하는 축·역할 (짧은 태그)",
+  "syntaxRelation": "문장 내부 구조 & 모든 핵심 단어·한정어·주체/객체 간의 관계망",
+  "sentenceDelta": "앞 문장(및 원거리 호응 문장)과의 차이 & 글쓴이가 왜 하필 이 단어를 선택했는지 이유",
+  "coreQuestion": "이 문장에서 던져야 할 능동적 핵심 질문 (왜? / 어떻게? / 어떤 이유로? / 어떤 식으로?)",
+  "dimCoord": "어느 차원 · 어떤 대상 · 무슨 판단 기준",
+  "strategyTag": "글쓴이의 논증 전략 역할",
   "litWords": [
     { "word": "문장 내 핵심 단어 1", "note": "이 단어에 불이 켜져야 하는 구체적 이유" },
     { "word": "문장 내 핵심 단어 2", "note": "이유" }
@@ -9776,8 +9899,17 @@ ${paraText}
         const md = ai.multiDimAnalysis || {};
         html += `<div class="pdf-section">
           <h2 style="font-size:14px;font-weight:800;color:#0f766e;border-left:4px solid #0f766e;padding-left:8px;margin:0 0 10px;">2부. 입체 다층 축 · 핵심 쟁점 &amp; 문장별 흐름·AI 사고</h2>`;
+        if (md.macroFlow || (Array.isArray(md.structuralFeatures) && md.structuralFeatures.length) || md.examStrategy) {
+          html += `<div class="pdf-avoid-break" style="background:#0f172a;color:#ffffff;border-radius:10px;padding:12px 14px;font-size:11.5px;margin-bottom:10px;line-height:1.55;">
+            <div style="font-size:10px;color:#5eead4;font-weight:800;margin-bottom:4px;">🧭 글 전체 거시 흐름 · 구조적 특징 &amp; 출제자 독해 전략</div>
+            ${md.macroFlow ? `<div style="margin-bottom:5px;"><b>🌊 큰 흐름:</b> ${escHtml(md.macroFlow)}</div>` : ''}
+            ${Array.isArray(md.structuralFeatures) && md.structuralFeatures.length ? `<div style="margin-bottom:5px;"><b>🧬 구조적 특징:</b> ${md.structuralFeatures.map(x => escHtml(x)).join(' / ')}</div>` : ''}
+            ${md.examStrategy?.readingStrategy ? `<div style="margin-bottom:3px;color:#ccfbf1;"><b>▶ 독해 전략:</b> ${escHtml(md.examStrategy.readingStrategy)}</div>` : ''}
+            ${md.examStrategy?.examHotspots ? `<div style="color:#fde68a;"><b>▶ 출제 집중 구간:</b> ${escHtml(md.examStrategy.examHotspots)}</div>` : ''}
+          </div>`;
+        }
         if (md.coreIssue) {
-          html += `<div class="pdf-avoid-break" style="background:#0f172a;color:#ffffff;border-radius:10px;padding:12px;font-size:12px;margin-bottom:10px;">
+          html += `<div class="pdf-avoid-break" style="background:#1e293b;color:#ffffff;border-radius:10px;padding:12px;font-size:12px;margin-bottom:10px;">
             <div style="font-size:10px;color:#5eead4;font-weight:800;">CORE ISSUE · 핵심 쟁점</div>
             <div style="font-weight:800;margin-top:2px;">${escHtml(md.coreIssue)}</div>
           </div>`;
@@ -9798,6 +9930,9 @@ ${paraText}
             <div style="background:#f8fafc;padding:7px 9px;border-radius:6px;margin-bottom:5px;">${escHtml(sf.text)}</div>
             <div style="margin-bottom:4px;"><b style="color:#b45309;">💡 불 켜진 단어:</b> ${(sf.litWords || []).map(lw => `<b>${escHtml(lw.word)}</b>(${escHtml(lw.note)})`).join(' / ')}</div>
             ${sf.pacing ? `<div style="margin-bottom:3px;font-size:10.5px;color:#be123c;font-weight:700;">⚡ 강약: ${sf.pacing === 'HOLD' ? '🎯 붙잡기' : sf.pacing === 'MARK' ? '📌 위치만 찍기' : '💨 압축 흘리기'}${sf.pacingReason ? ' — ' + escHtml(sf.pacingReason) : ''}</div>` : ''}
+            ${sf.syntaxRelation ? `<div style="margin-bottom:3px;color:#0f172a;"><b>🧩 문장 구조·단어 관계:</b> ${escHtml(sf.syntaxRelation)}</div>` : ''}
+            ${sf.sentenceDelta ? `<div style="margin-bottom:3px;color:#3730a3;"><b>🔀 문장 간 차이·어휘 이유:</b> ${escHtml(sf.sentenceDelta)}</div>` : ''}
+            ${sf.coreQuestion ? `<div style="margin-bottom:3px;color:#92400e;"><b>❓ 핵심 질문:</b> ${escHtml(sf.coreQuestion)}</div>` : ''}
             <div style="color:#115e59;"><b>🧠 AI 사고:</b> ${escHtml(sf.aiThought || '')}</div>
             ${sf.trapAlert ? `<div style="margin-top:3px;color:#9f1239;"><b>⚠️ 출제 함정 예고:</b> ${escHtml(sf.trapAlert)}</div>` : ''}
             ${sf.flowToNext ? `<div style="margin-top:4px;padding-top:4px;border-top:1px dashed #cbd5e1;color:#334155;"><b>──▶ 다음 흐름 [${escHtml(sf.flowToNext.relation || '')}]:</b> ${escHtml(sf.flowToNext.explanation || '')}</div>` : ''}
@@ -9878,7 +10013,7 @@ ${paraText}
         }
         html += `</div>`;
       }
-      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.8.3 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
+      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.8.5 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
       return html;
     }
 
@@ -10694,7 +10829,11 @@ ${paraText}
       $('applyJsonBtn').addEventListener('click', () => {
         try {
           const parsed = extractJsonFromText($('pasteJsonTextarea').value);
-          app.state.aiAnalysis = normalizeAiAnalysis(parsed, app.passage);
+          app.state._userSubmitted = true;
+          const normP = normalizeAiAnalysis(parsed, app.passage);
+          normP._rawAiScore = Number(normP.score) || 0;
+          normP.score = computeObjectiveScore(normP, app.passage, app.state).finalScore;
+          app.state.aiAnalysis = normP;
           scheduleSave();
           renderTab2();
           renderTab3();
