@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.8.9</title>
+  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.9.0</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -383,7 +383,7 @@
           <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg tracking-tight">RT</div>
           <div>
             <h1 class="text-lg font-extrabold tracking-tight">LEET RT독해 AI 코칭 스튜디오</h1>
-            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.8.9</p>
+            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.9.0</p>
           </div>
         </div>
       </div>
@@ -427,7 +427,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="font-extrabold text-sm text-slate-900 tracking-tight shrink-0">LEET RT독해</span>
-            <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.8.9</span>
+            <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.9.0</span>
             <button id="saveIndicator" type="button" title="클릭하여 클라우드 동기화 또는 연결 설정" style="contain: layout style;" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-2 py-0.5 rounded-full inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition">💾 자동저장됨</button>
           </div>
           <p id="headerPassageTitle" class="text-[11.5px] text-slate-500 truncate max-w-[180px] sm:max-w-md">2024학년도 [16~18] 시적 진실</p>
@@ -871,10 +871,11 @@
 
           <!-- ========== TAB 3: 입체·문장 ========== -->
           <div id="tab3MultiDim" class="right-tab-panel hidden space-y-3">
-            <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
-              <button data-t3sub="dims" type="button" class="t3-sub-btn py-1.5 rounded-lg text-[11px] font-extrabold bg-brand-700 text-white shadow-xs">🧭 입체 축·쟁점</button>
-              <button data-t3sub="flows" type="button" class="t3-sub-btn py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white">🌊 문장 흐름·AI사고</button>
-              <button data-t3sub="practice" type="button" class="t3-sub-btn py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white">🧩 문단 복원 훈련</button>
+            <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl">
+              <button data-t3sub="dims" type="button" class="t3-sub-btn py-1.5 px-0.5 rounded-lg text-[10.5px] font-extrabold bg-brand-700 text-white shadow-xs">🧭 입체·도식</button>
+              <button data-t3sub="aiAll" type="button" class="t3-sub-btn py-1.5 px-0.5 rounded-lg text-[10.5px] font-bold text-slate-600 hover:bg-white">👁️ AI 한눈에</button>
+              <button data-t3sub="flows" type="button" class="t3-sub-btn py-1.5 px-0.5 rounded-lg text-[10.5px] font-bold text-slate-600 hover:bg-white">🌊 필기·흐름</button>
+              <button data-t3sub="practice" type="button" class="t3-sub-btn py-1.5 px-0.5 rounded-lg text-[10.5px] font-bold text-slate-600 hover:bg-white">🧩 복원훈련</button>
             </div>
             <div id="t3Content" class="space-y-3"></div>
           </div>
@@ -2556,7 +2557,7 @@
     async function loadMetaFromDB(key) {
       const scoped = await loadMetaRaw(scopedMetaKey(key));
       if (scoped !== null && scoped !== undefined) return scoped;
-      // Seamless 1-time fallback for legacy pre-v4.8.9 unscoped keys on this device
+      // Seamless 1-time fallback for legacy pre-v4.9.0 unscoped keys on this device
       return await loadMetaRaw(key);
     }
 
@@ -2692,7 +2693,7 @@
           const req = store.get(sk);
           req.onsuccess = () => {
             if (req.result) return resolve(req.result);
-            // Seamless fallback to legacy pre-v4.8.9 unscoped passage record on this device
+            // Seamless fallback to legacy pre-v4.9.0 unscoped passage record on this device
             const legReq = store.get(passageId);
             legReq.onsuccess = () => resolve(legReq.result || readLocalFallback());
             legReq.onerror = () => resolve(readLocalFallback());
@@ -3166,6 +3167,9 @@ function doPost(e) {
       leftMode: 'digital',
       rightTab: 'tab1Submit',
       t3Sub: 'dims',
+      t3AiAllFilter: 'all',
+      t2OpenOptEv: {},
+      t2OpenTableQ: {},
       t4Sub: 'paraMap',
       hlMode: 'criteria',
       zoom: 100,
@@ -3481,6 +3485,8 @@ function doPost(e) {
       app.t3RevealDims = false;
       app.t3RevealSent = {};
       app._revealUnansweredKey = false;
+      app.t2OpenOptEv = {};
+      app.t2OpenTableQ = {};
       app.t3RevealPara = {};
       app.reconParaIdx = 0;
       setBlindPassageMode(false);
@@ -4719,7 +4725,111 @@ function doPost(e) {
       }).join('');
     }
 
-    function jumpToParagraph(pIdx, highlightSentenceText) {
+    function locateOptionEvidence(o, passageObj) {
+      const pIdx = Math.max(0, Number(o?.paraIdx ?? 0));
+      const allSents = getNumberedPassageSentences(passageObj || app.passage);
+      const paraSents = allSents.filter(s => s.paraIdx === pIdx);
+      let matched = null;
+      const rawSIdx = Number(o?.sentIdx || 0);
+      if (rawSIdx >= 1) {
+        matched = paraSents.find(s => s.sentIdx === rawSIdx) || null;
+      }
+      const quote = String(o?.sourceQuote || '').trim();
+      if (!matched && quote) {
+        const qNorm = normalizeMatchText(quote);
+        const searchPool = paraSents.length ? paraSents : allSents;
+        // 1) Direct normalized inclusion
+        matched = searchPool.find(s => {
+          const sn = normalizeMatchText(s.text);
+          return sn && qNorm && (sn.includes(qNorm.slice(0, 22)) || qNorm.includes(sn.slice(0, 22)));
+        }) || null;
+        // 2) Best token overlap score
+        if (!matched && qNorm.length >= 6) {
+          const toks = quote.split(/\s+/).map(w => normalizeMatchText(w)).filter(w => w.length >= 2);
+          let best = null, bestScore = 0;
+          searchPool.forEach(s => {
+            const sn = normalizeMatchText(s.text);
+            let sc = 0;
+            toks.forEach(tk => { if (sn.includes(tk)) sc += tk.length; });
+            if (sc > bestScore) { bestScore = sc; best = s; }
+          });
+          if (bestScore >= 4) matched = best;
+        }
+      }
+      const finalPIdx = matched ? matched.paraIdx : pIdx;
+      const finalSIdx = matched ? matched.sentIdx : (rawSIdx >= 1 ? rawSIdx : 0);
+      const locLabel = o?.sourceLoc
+        ? String(o.sourceLoc).trim()
+        : (finalSIdx ? `${finalPIdx + 1}문단 ${finalSIdx}문장` : `${finalPIdx + 1}문단`);
+      return {
+        paraIdx: finalPIdx,
+        sentIdx: finalSIdx,
+        locLabel,
+        quoteText: quote || (matched ? matched.text : ''),
+        targetSentence: matched ? matched.text : quote
+      };
+    }
+
+    function flashTextInsideParaEl(pEl, targetText) {
+      if (!pEl || !targetText) return false;
+      const fullText = pEl.textContent || '';
+      if (!fullText) return false;
+      let startIdx = fullText.indexOf(targetText);
+      let matchLen = targetText.length;
+      if (startIdx < 0) {
+        const probe = targetText.trim().slice(0, 24);
+        if (probe.length >= 6) {
+          startIdx = fullText.indexOf(probe);
+          if (startIdx >= 0) matchLen = Math.min(fullText.length - startIdx, targetText.trim().length);
+        }
+      }
+      if (startIdx < 0) {
+        const words = targetText.split(/\s+/).filter(w => w.length >= 3);
+        for (const w of words) {
+          const i = fullText.indexOf(w);
+          if (i >= 0) {
+            // Expand to sentence bounds around matched word
+            const before = fullText.lastIndexOf('.', i);
+            const after = fullText.indexOf('.', i + w.length);
+            startIdx = before >= 0 ? before + 1 : 0;
+            matchLen = (after >= 0 ? after + 1 : fullText.length) - startIdx;
+            break;
+          }
+        }
+      }
+      if (startIdx < 0) return false;
+      const endIdx = Math.min(fullText.length, startIdx + matchLen);
+      // Highlight safely using TreeWalker over text nodes so existing rt-marks don't break
+      const walker = document.createTreeWalker(pEl, NodeFilter.SHOW_TEXT, null);
+      const nodes = [];
+      let acc = 0, nd;
+      while ((nd = walker.nextNode())) {
+        const len = nd.nodeValue.length;
+        if (acc + len > startIdx && acc < endIdx) {
+          nodes.push({ node: nd, s: Math.max(0, startIdx - acc), e: Math.min(len, endIdx - acc) });
+        }
+        acc += len;
+      }
+      if (!nodes.length) return false;
+      nodes.reverse().forEach(({ node, s, e }) => {
+        const txt = node.nodeValue;
+        const frag = document.createDocumentFragment();
+        if (s > 0) frag.appendChild(document.createTextNode(txt.slice(0, s)));
+        const sp = document.createElement('span');
+        sp.className = 'sent-flash';
+        sp.textContent = txt.slice(s, e);
+        frag.appendChild(sp);
+        if (e < txt.length) frag.appendChild(document.createTextNode(txt.slice(e)));
+        node.parentNode.replaceChild(frag, node);
+      });
+      const firstFlash = pEl.querySelector('.sent-flash');
+      if (firstFlash) firstFlash.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      clearTimeout(app._sentFlashTimer);
+      app._sentFlashTimer = setTimeout(() => renderParagraphs(), 3400);
+      return true;
+    }
+
+    function jumpToParagraph(pIdx, highlightSentenceText, sentIdx) {
       switchLeftMode('digital');
       const wrap = document.querySelector(`.passage-para-wrap[data-pidx="${pIdx}"]`);
       if (!wrap) return;
@@ -4728,17 +4838,15 @@ function doPost(e) {
       void wrap.offsetWidth;
       wrap.classList.add('para-flash');
 
-      if (highlightSentenceText) {
+      let targetText = String(highlightSentenceText || '').trim();
+      const sNum = Number(sentIdx || 0);
+      if (sNum >= 1) {
+        const foundSent = getNumberedPassageSentences(app.passage).find(s => s.paraIdx === Number(pIdx) && s.sentIdx === sNum);
+        if (foundSent && foundSent.text) targetText = foundSent.text;
+      }
+      if (targetText) {
         const pEl = wrap.querySelector('.passage-para-text');
-        const snippet = highlightSentenceText.slice(0, 26);
-        if (pEl && pEl.textContent.includes(snippet)) {
-          const origHtml = pEl.innerHTML;
-          const safe = escHtml(highlightSentenceText);
-          if (origHtml.includes(safe)) {
-            pEl.innerHTML = origHtml.replace(safe, `<span class="sent-flash">${safe}</span>`);
-            setTimeout(() => renderParagraphs(), 2200);
-          }
-        }
+        flashTextInsideParaEl(pEl, targetText);
       }
     }
 
@@ -7576,6 +7684,143 @@ ${JSON.stringify(payload)}`;
       };
     }
 
+    function buildFallbackDiagram(ai, passage) {
+      if (!ai) return null;
+      const md = ai.multiDimAnalysis || {};
+      const pbs = Array.isArray(ai.paragraphBacktrack) ? ai.paragraphBacktrack : [];
+      const dims = Array.isArray(md.dimensions) ? md.dimensions : [];
+
+      const steps = [];
+      if (md.macroFlow && /→|->/.test(md.macroFlow)) {
+        const parts = md.macroFlow.split(/\s*(?:→|->)\s*/).filter(Boolean).slice(0, 6);
+        parts.forEach((pt, idx) => {
+          const pMatch = pt.match(/(\d+)\s*문단/);
+          steps.push({
+            step: String(idx + 1),
+            label: pt.length > 26 ? pt.slice(0, 26) + '…' : pt,
+            detail: pt.length > 26 ? pt : '',
+            tag: idx === 0 ? '출발' : idx === parts.length - 1 ? '결론' : '전개',
+            paraIdx: pMatch ? Math.max(0, Number(pMatch[1]) - 1) : Math.min(idx, Math.max(0, (passage?.paragraphs?.length || 1) - 1))
+          });
+        });
+      } else if (pbs.length) {
+        pbs.slice(0, 6).forEach((pb, idx) => {
+          steps.push({
+            step: `${(pb.paraIdx ?? idx) + 1}¶`,
+            label: pb.role || `${(pb.paraIdx ?? idx) + 1}문단`,
+            detail: pb.criteriaFocus || pb.summary || '',
+            tag: idx === 0 ? '기준' : idx === pbs.length - 1 ? '귀결' : '전개',
+            paraIdx: pb.paraIdx ?? idx
+          });
+        });
+      }
+
+      let matrix = null;
+      if (dims.length >= 2) {
+        matrix = {
+          headers: ['비교 차원(층위)', '핵심 판단 기준', '주요 대립·전개'],
+          rows: dims.slice(0, 5).map(d => [
+            d.name || d.layerTag || '',
+            d.criterion || '',
+            Array.isArray(d.sides) ? d.sides.map(s => `${s.label || ''}: ${s.core || ''}`).join('  ↔  ') : (d.summary || '')
+          ])
+        };
+      }
+      if (!steps.length && !matrix) return null;
+      return {
+        type: steps.length && matrix ? 'mixed' : steps.length ? 'causal_flow' : 'contrast_matrix',
+        title: (md.coreIssue || passage?.title || '지문 핵심 구조 도식'),
+        formula: ai.criteriaCompare?.ai || '',
+        steps,
+        matrix,
+        _autoSynthesized: true
+      };
+    }
+
+    function renderVisualDiagramHtml(ai, passage, compact) {
+      const rawD = ai?.visualDiagram;
+      const hasRaw = rawD && ((Array.isArray(rawD.steps) && rawD.steps.length) || (rawD.matrix && Array.isArray(rawD.matrix.rows) && rawD.matrix.rows.length));
+      const d = hasRaw ? rawD : buildFallbackDiagram(ai, passage);
+      if (!d) return '';
+
+      const tagClsMap = {
+        '기준': 'bg-brand-100 text-brand-900 border-brand-300',
+        '원인': 'bg-blue-100 text-blue-900 border-blue-300',
+        '출발': 'bg-blue-100 text-blue-900 border-blue-300',
+        '전환': 'bg-amber-100 text-amber-900 border-amber-300',
+        '대립': 'bg-amber-100 text-amber-900 border-amber-300',
+        '전개': 'bg-slate-100 text-slate-800 border-slate-300',
+        '결과': 'bg-crimson-100 text-crimson-900 border-crimson-300',
+        '결론': 'bg-crimson-100 text-crimson-900 border-crimson-300',
+        '귀결': 'bg-crimson-100 text-crimson-900 border-crimson-300',
+        '함정': 'bg-rose-100 text-rose-900 border-rose-300'
+      };
+      const borderMap = {
+        '기준': 'border-l-brand-600',
+        '원인': 'border-l-blue-600',
+        '출발': 'border-l-blue-600',
+        '전환': 'border-l-amber-500',
+        '대립': 'border-l-amber-500',
+        '결과': 'border-l-crimson-600',
+        '결론': 'border-l-crimson-600',
+        '귀결': 'border-l-crimson-600',
+        '함정': 'border-l-rose-600'
+      };
+
+      const stepsHtml = (Array.isArray(d.steps) && d.steps.length) ? `
+        <div class="space-y-1">
+          ${d.steps.map((st, idx) => {
+            const tg = String(st.tag || '전개').trim();
+            const tCls = tagClsMap[tg] || 'bg-slate-100 text-slate-700 border-slate-200';
+            const bCls = borderMap[tg] || 'border-l-brand-600';
+            const pIdx = Number(st.paraIdx);
+            const hasP = !Number.isNaN(pIdx) && pIdx >= 0;
+            return `
+              <div class="rounded-xl bg-white border border-slate-200 border-l-4 ${bCls} px-3 py-2 shadow-2xs flex items-start justify-between gap-2">
+                <div class="min-w-0 space-y-0.5">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-1.5 py-0.2 rounded-md border text-[10px] font-extrabold ${tCls}">${escHtml(st.step || String(idx + 1))} · ${escHtml(tg)}</span>
+                    <span class="font-extrabold text-slate-900 text-[11.5px]">${escHtml(st.label || '')}</span>
+                  </div>
+                  ${st.detail ? `<div class="text-[11px] text-slate-600 leading-snug">${escHtml(st.detail)}</div>` : ''}
+                </div>
+                ${hasP ? `<button type="button" data-jump-para="${pIdx}" class="px-1.5 py-0.5 rounded-md bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-800 text-[10px] font-extrabold shrink-0">📍 ${pIdx + 1}문단</button>` : ''}
+              </div>
+              ${idx < d.steps.length - 1 ? `<div class="flex justify-center py-0.5">
+                <svg width="16" height="14" viewBox="0 0 16 14" fill="none" class="text-brand-600"><path d="M8 1V11M8 11L3.5 6.8M8 11L12.5 6.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>` : ''}
+            `;
+          }).join('')}
+        </div>` : '';
+
+      const matrixHtml = (d.matrix && Array.isArray(d.matrix.headers) && d.matrix.headers.length && Array.isArray(d.matrix.rows) && d.matrix.rows.length) ? `
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table class="w-full text-[11px] border-collapse">
+            <thead>
+              <tr class="bg-slate-800 text-white">
+                ${d.matrix.headers.map((h, hi) => `<th class="px-2.5 py-1.5 text-left font-extrabold ${hi === 0 ? 'w-[24%] bg-slate-900' : ''}">${escHtml(h)}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              ${d.matrix.rows.map((row, ri) => `<tr class="${ri % 2 === 1 ? 'bg-slate-50/70' : 'bg-white'}">
+                ${(Array.isArray(row) ? row : []).map((cell, ci) => `<td class="px-2.5 py-1.5 align-top leading-snug ${ci === 0 ? 'font-extrabold text-brand-900 bg-brand-50/40' : 'text-slate-700'}">${escHtml(cell)}</td>`).join('')}
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>` : '';
+
+      return `<div class="rounded-2xl border-2 border-brand-300 bg-gradient-to-b from-brand-50/70 to-white p-3.5 space-y-2.5 text-xs shadow-2xs">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="font-extrabold text-brand-950 text-xs">📊 지문 구조 시각 도식화</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${d._autoSynthesized ? 'bg-slate-200 text-slate-700' : 'bg-brand-700 text-white'}">${d._autoSynthesized ? '기존 분석 자동 도식화' : 'AI 전용 도식'}</span>
+        </div>
+        ${d.title ? `<div class="font-extrabold text-slate-900 text-[12px] leading-snug">${escHtml(d.title)}</div>` : ''}
+        ${d.formula ? `<div class="rounded-xl bg-slate-900 text-teal-100 px-3 py-2 text-[11px] font-bold leading-relaxed">⚡ 핵심 축/관계: ${escHtml(d.formula)}</div>` : ''}
+        ${stepsHtml}
+        ${matrixHtml}
+      </div>`;
+    }
+
     function renderTab2() {
       const box = $('compareContent');
       const ai = app.state?.aiAnalysis;
@@ -7696,6 +7941,85 @@ ${JSON.stringify(payload)}`;
               const overrideWarn = qf._overriddenFrom
                 ? `<div class="rounded-lg bg-crimson-50 border border-crimson-200 px-2.5 py-1.5 text-[11px] font-bold text-crimson-800">⚠️ 이전 AI 오답(${circled[qf._overriddenFrom]})을 공식 확정 정답(${circled[finalCorrect]})으로 교정했습니다. 상단 <b>[🔴 AI 분석 제출]</b>을 다시 누르면 공식 정답 기준으로 해설이 정확히 재생성됩니다.</div>`
                 : '';
+              const qOpts = (ai.optionTransforms || []).filter(o => Number(o.qNum) === Number(qf.num)).sort((a, b) => Number(a.optNum) - Number(b.optNum));
+              const ansOpt = qOpts.find(o => Number(o.optNum) === Number(finalCorrect)) || qOpts.find(o => o.isAnswer);
+              const ansLoc = ansOpt ? locateOptionEvidence(ansOpt, app.passage) : null;
+              const openOptNum = Number(app.t2OpenOptEv[qf.num] || 0);
+              const activeOpt = openOptNum ? qOpts.find(o => Number(o.optNum) === openOptNum) : null;
+              const activeLoc = activeOpt ? locateOptionEvidence(activeOpt, app.passage) : null;
+              const activeTMeta = activeOpt ? (TRANSFORM_TYPES[activeOpt.typeCode] || TRANSFORM_TYPES.PARAPHRASE) : null;
+              const tableOpen = !!app.t2OpenTableQ[qf.num];
+
+              const optButtonsHtml = qOpts.length ? `
+                <div class="pt-1.5 border-t border-slate-200/80 space-y-2">
+                  <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                    <div class="flex items-center gap-1 flex-wrap">
+                      ${ansLoc ? `<button type="button" data-t2-jump-ans="${qf.num}" data-jump-para="${ansLoc.paraIdx}" data-jump-sentidx="${ansLoc.sentIdx}" data-jump-quote="${escHtml(ansLoc.targetSentence)}" class="px-2 py-1 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-[10.5px] font-extrabold shadow-2xs transition">📍 정답(${circled[finalCorrect]}) 근거 · ${escHtml(ansLoc.locLabel)}</button>` : ''}
+                      ${qOpts.map(o => {
+                        const on = Number(o.optNum);
+                        const isSel = openOptNum === on;
+                        const isCor = on === Number(finalCorrect);
+                        const isMyWrong = my && Number(my) === on && !isCor;
+                        const btnCls = isSel
+                          ? 'bg-slate-900 text-white border-slate-900'
+                          : isCor
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
+                          : isMyWrong
+                          ? 'bg-crimson-50 text-crimson-700 border-crimson-300 hover:bg-crimson-100'
+                          : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+                        return `<button type="button" data-t2-ev-q="${qf.num}" data-t2-ev-opt="${on}" class="px-2 py-1 rounded-lg border text-[10.5px] font-extrabold transition ${btnCls}" title="눌러서 지문 근거 위치와 이유 확인">${circled[on] || on}${isCor ? '★' : isMyWrong ? '✗' : ''}</button>`;
+                      }).join('')}
+                    </div>
+                    <button type="button" data-t2-ev-table="${qf.num}" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-[10px] font-extrabold transition">${tableOpen ? '▲ 표 접기' : '📋 5선지 근거표'}</button>
+                  </div>
+                  ${activeOpt && activeLoc ? `<div class="rounded-xl bg-white border-2 ${Number(activeOpt.optNum) === Number(finalCorrect) ? 'border-emerald-400' : 'border-brand-300'} p-2.5 space-y-1.5 text-[11px] shadow-2xs">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="font-extrabold text-slate-900">${qf.num}번 ${circled[activeOpt.optNum] || activeOpt.optNum}</span>
+                        <span class="px-1.5 py-0.5 rounded-md font-extrabold text-[10px] ${activeOpt.truth === 'TRUE' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${activeOpt.truth === 'TRUE' ? '지문 일치(O)' : '지문 위배(X)'}</span>
+                        <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-extrabold ${activeTMeta.color}">${activeTMeta.icon} ${activeTMeta.label}</span>
+                      </div>
+                      <button type="button" data-jump-para="${activeLoc.paraIdx}" data-jump-sentidx="${activeLoc.sentIdx}" data-jump-quote="${escHtml(activeLoc.targetSentence)}" class="px-2 py-0.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-[10.5px] font-extrabold transition">📍 ${escHtml(activeLoc.locLabel)} 바로 이동</button>
+                    </div>
+                    ${activeOpt.optionText ? `<div class="text-slate-600 bg-slate-50 rounded-lg px-2 py-1 border border-slate-100"><b>선지:</b> ${escHtml(activeOpt.optionText)}</div>` : ''}
+                    ${activeLoc.quoteText ? `<div class="text-brand-950 bg-brand-50/70 rounded-lg px-2 py-1.5 border border-brand-200 leading-relaxed"><b>📖 지문 원문 근거 (${escHtml(activeLoc.locLabel)}):</b> “${escHtml(activeLoc.quoteText)}”</div>` : ''}
+                    <div class="text-slate-800 leading-relaxed"><b>💡 판정 이유:</b> ${escHtml(activeOpt.reason || '')}</div>
+                    ${activeOpt.trapTip ? `<div class="text-amber-900 bg-amber-50 rounded-lg px-2 py-1 border border-amber-200"><b>⚠️ 함정 팁:</b> ${escHtml(activeOpt.trapTip)}</div>` : ''}
+                  </div>` : ''}
+                  ${tableOpen ? `<div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                    <table class="w-full text-[10.5px] border-collapse">
+                      <thead>
+                        <tr class="bg-slate-800 text-white">
+                          <th class="px-2 py-1.5 text-center w-10">선지</th>
+                          <th class="px-2 py-1.5 text-left w-24">근거 위치</th>
+                          <th class="px-2 py-1.5 text-left">지문 근거 &amp; 판정 이유</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-200">
+                        ${qOpts.map(o => {
+                          const loc = locateOptionEvidence(o, app.passage);
+                          const tm = TRANSFORM_TYPES[o.typeCode] || TRANSFORM_TYPES.PARAPHRASE;
+                          const isC = Number(o.optNum) === Number(finalCorrect);
+                          return `<tr class="${isC ? 'bg-emerald-50/70' : ''}">
+                            <td class="px-2 py-1.5 text-center font-extrabold align-top">
+                              <div>${circled[o.optNum] || o.optNum}</div>
+                              <div class="text-[9.5px] ${o.truth === 'TRUE' ? 'text-emerald-700' : 'text-crimson-600'}">${o.truth === 'TRUE' ? 'O' : 'X'}${isC ? '★' : ''}</div>
+                            </td>
+                            <td class="px-2 py-1.5 align-top">
+                              <button type="button" data-jump-para="${loc.paraIdx}" data-jump-sentidx="${loc.sentIdx}" data-jump-quote="${escHtml(loc.targetSentence)}" class="text-left font-extrabold text-brand-700 hover:underline">📍 ${escHtml(loc.locLabel)}</button>
+                              <div class="text-[9.5px] text-slate-500 mt-0.5">${tm.icon} ${tm.label}</div>
+                            </td>
+                            <td class="px-2 py-1.5 align-top space-y-0.5 leading-snug">
+                              ${loc.quoteText ? `<div class="text-slate-600">“${escHtml(loc.quoteText)}”</div>` : ''}
+                              <div class="text-slate-900 font-medium">${escHtml(o.reason || '')}</div>
+                            </td>
+                          </tr>`;
+                        }).join('')}
+                      </tbody>
+                    </table>
+                  </div>` : ''}
+                </div>` : '';
+
               return `<div class="p-2.5 rounded-xl bg-slate-50 border ${qf._overriddenFrom ? 'border-crimson-300' : 'border-slate-200'} space-y-1.5">
                 <div class="flex items-center justify-between">
                   <span class="font-extrabold text-slate-900">${qf.num}번 · ${officialAns ? '공식 정답' : 'AI 정답'} <span class="text-brand-700">${circled[finalCorrect] || finalCorrect}</span></span>
@@ -7703,9 +8027,20 @@ ${JSON.stringify(payload)}`;
                 </div>
                 ${overrideWarn}
                 <p class="text-[11.5px] text-slate-700 leading-relaxed">${escHtml(qf.explanation || '')}</p>
+                ${optButtonsHtml}
               </div>`;
             }).join('')}
           </div>`;
+        }
+      }
+
+      if (ai) {
+        const diagHtml = renderVisualDiagramHtml(ai, app.passage, true);
+        if (diagHtml) {
+          html += `<details class="rounded-2xl border border-brand-200 bg-white p-2.5 text-xs">
+            <summary class="font-extrabold text-brand-900 cursor-pointer select-none px-1 py-0.5">📊 지문 구조 시각 도식화 한눈에 보기 (눌러서 펼치기)</summary>
+            <div class="mt-2.5">${diagHtml}</div>
+          </details>`;
         }
       }
 
@@ -8363,6 +8698,7 @@ ${JSON.stringify(payload)}`;
 
           <!-- Spoiler-Protected AI Dimensions Section -->
           <div id="t3DimsAiResultWrap" class="${showDims ? '' : 'hidden'} space-y-3">
+            ${renderVisualDiagramHtml(ai, app.passage, false)}
             <!-- ★ TOP MASTER BLUEPRINT: 글 전체 거시 흐름 · 구조적 특징 · 실전 독해 & 출제 전략 -->
             ${(md.macroFlow || (Array.isArray(md.structuralFeatures) && md.structuralFeatures.length) || md.examStrategy) ? `
             <div class="rounded-2xl border-2 border-brand-700 bg-gradient-to-br from-slate-900 via-brand-900 to-slate-900 text-white p-4 space-y-3 shadow-md text-xs">
@@ -8456,6 +8792,119 @@ ${JSON.stringify(payload)}`;
         return;
       }
 
+      if (app.t3Sub === 'aiAll') {
+        const sents = buildPassageSentences();
+        const paras = app.passage?.paragraphs || [];
+        const pbMap = {};
+        (ai.paragraphBacktrack || []).forEach(pb => { pbMap[pb.paraIdx ?? 0] = pb; });
+        const hasAi = !!(ai && ((ai.sentenceFlows && ai.sentenceFlows.length) || (ai.paragraphBacktrack && ai.paragraphBacktrack.length) || ai.multiDimAnalysis));
+
+        if (!hasAi) {
+          box.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center space-y-2">
+            <div class="text-2xl">👁️</div>
+            <div class="text-xs font-extrabold text-slate-800">아직 AI 문장·문단 분석이 없습니다</div>
+            <p class="text-[11px] text-slate-500">상단 <b>[🔴 AI 분석 제출]</b>을 실행하면 필기 칸 없이 AI의 전 문단·전 문장 분석과 도식화를 한눈에 쭉 보실 수 있습니다.</p>
+          </div>`;
+          return;
+        }
+
+        const flt = app.t3AiAllFilter || 'all';
+        const md = ai.multiDimAnalysis || {};
+        const analyzedCount = sents.filter(s => !!s.aiFlow).length;
+        const missingCount = sents.length - analyzedCount;
+        const pacingMeta = {
+          HOLD: { lbl: '🔴 정독', cls: 'bg-crimson-100 text-crimson-800 border-crimson-200' },
+          MARK: { lbl: '🟡 체크', cls: 'bg-amber-100 text-amber-800 border-amber-200' },
+          SKIM: { lbl: '⚪ 스킵', cls: 'bg-slate-100 text-slate-600 border-slate-200' }
+        };
+
+        let html = `
+          <div class="rounded-2xl bg-slate-900 text-white p-3 space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <div class="font-extrabold text-teal-200">👁️ AI 문단·문장 한눈에 보기 (필기 칸 제외)</div>
+                <div class="text-[10.5px] text-slate-300 mt-0.5">전 문단 ${paras.length}개 · AI 분석 ${analyzedCount}/${sents.length}문장 · 문장을 탭하면 왼쪽 지문으로 바로 이동합니다.</div>
+              </div>
+              ${missingCount > 0 ? `<button type="button" id="backfillAllSentsBtn" class="px-2.5 py-1 rounded-lg bg-crimson-600 hover:bg-crimson-700 text-white text-[10.5px] font-extrabold">🧠 빠진 ${missingCount}문장 채우기</button>` : ''}
+            </div>
+            <div class="flex items-center gap-1 flex-wrap">
+              <button type="button" data-aiall-filter="all" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${flt === 'all' ? 'bg-brand-500 text-white' : 'bg-white/10 text-slate-200 hover:bg-white/20'}">📚 문단 + 전 문장</button>
+              <button type="button" data-aiall-filter="para" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${flt === 'para' ? 'bg-brand-500 text-white' : 'bg-white/10 text-slate-200 hover:bg-white/20'}">🗂️ 문단 요약만</button>
+              <button type="button" data-aiall-filter="key" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${flt === 'key' ? 'bg-crimson-500 text-white' : 'bg-white/10 text-slate-200 hover:bg-white/20'}">🔥 핵심·함정 문장만</button>
+            </div>
+          </div>
+        `;
+
+        // Collapsible visual diagram right on top
+        const diagHtml = renderVisualDiagramHtml(ai, app.passage, true);
+        if (diagHtml) {
+          html += `<details open class="rounded-2xl border border-brand-200 bg-white p-2.5 text-xs">
+            <summary class="font-extrabold text-brand-900 cursor-pointer select-none px-1 py-0.5">📊 지문 구조 도식화 (접기/펼치기)</summary>
+            <div class="mt-2">${diagHtml}</div>
+          </details>`;
+        }
+
+        if (md.macroFlow || ai.criteriaCompare?.ai) {
+          html += `<div class="rounded-2xl border border-brand-200 bg-brand-50/50 p-3 space-y-1.5 text-[11.5px]">
+            ${ai.criteriaCompare?.ai ? `<div><b class="text-brand-900">🎯 기준점:</b> <span class="text-slate-800">${escHtml(ai.criteriaCompare.ai)}</span></div>` : ''}
+            ${md.macroFlow ? `<div><b class="text-brand-900">🌊 거시 흐름:</b> <span class="text-slate-800">${escHtml(md.macroFlow)}</span></div>` : ''}
+          </div>`;
+        }
+
+        for (let pIdx = 0; pIdx < paras.length; pIdx++) {
+          const pb = pbMap[pIdx];
+          const pSents = sents.filter(s => s.paraIdx === pIdx);
+          const shownSents = flt === 'para'
+            ? []
+            : flt === 'key'
+            ? pSents.filter(s => s.aiFlow && (String(s.aiFlow.pacing || '').toUpperCase() === 'HOLD' || (s.aiFlow.trapAlert && s.aiFlow.trapAlert.trim())))
+            : pSents;
+
+          html += `<div class="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-2xs text-xs">
+            <div class="bg-slate-800 text-white px-3 py-2 flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                <span class="px-2 py-0.5 rounded-md bg-brand-500 text-white text-[10.5px] font-extrabold shrink-0">${pIdx + 1}문단</span>
+                <span class="font-extrabold text-white text-[11.5px] truncate">${escHtml(pb?.role || `${pIdx + 1}문단 핵심`)}</span>
+              </div>
+              <button type="button" data-jump-para="${pIdx}" class="px-2 py-0.5 rounded-md bg-white/15 hover:bg-white/25 text-teal-100 text-[10.5px] font-bold shrink-0">📍 원문</button>
+            </div>
+            <div class="p-3 space-y-2">
+              ${pb ? `<div class="rounded-xl bg-brand-50/60 border border-brand-200/80 p-2.5 space-y-1 text-[11px]">
+                ${pb.summary ? `<div class="text-slate-900 font-semibold leading-relaxed"><b>요약:</b> ${escHtml(pb.summary)}</div>` : ''}
+                ${pb.criteriaFocus ? `<div class="text-brand-900"><b>🎯 기준점:</b> ${escHtml(pb.criteriaFocus)}</div>` : ''}
+                ${pb.authorMove ? `<div class="text-indigo-900"><b>♟️ 논증 전략:</b> ${escHtml(pb.authorMove)}</div>` : ''}
+                ${Array.isArray(pb.keyPoints) && pb.keyPoints.length ? `<div class="flex flex-wrap gap-1 pt-0.5">${pb.keyPoints.map(kp => `<span class="px-1.5 py-0.5 rounded bg-white border border-brand-200 text-[10px] font-bold text-slate-700">• ${escHtml(kp)}</span>`).join('')}</div>` : ''}
+              </div>` : `<div class="text-[11px] text-slate-400">문단 요약 데이터 없음</div>`}
+
+              ${shownSents.length ? `<div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                ${shownSents.map(s => {
+                  const sf = s.aiFlow;
+                  const pm = pacingMeta[String(sf?.pacing || 'MARK').toUpperCase()] || pacingMeta.MARK;
+                  return `<div class="p-2.5 hover:bg-slate-50/80 transition space-y-1 text-[11px]">
+                    <div class="flex items-start justify-between gap-2">
+                      <button type="button" data-jump-para="${s.paraIdx}" data-jump-sentidx="${s.sentIdx}" data-jump-quote="${escHtml(s.text)}" class="text-left group flex-1 min-w-0">
+                        <span class="inline-block px-1.5 py-0.2 rounded bg-slate-200 text-slate-800 text-[10px] font-extrabold mr-1">${s.paraIdx + 1}-${s.sentIdx}</span>
+                        <span class="inline-block px-1.5 py-0.2 rounded border text-[9.5px] font-extrabold mr-1 ${pm.cls}">${pm.lbl}</span>
+                        <span class="text-slate-800 font-semibold group-hover:text-brand-700 leading-snug">${escHtml(s.text)}</span>
+                      </button>
+                    </div>
+                    ${sf ? `<div class="pl-1 space-y-0.5 text-[10.5px] leading-relaxed">
+                      ${sf.aiThought ? `<div class="text-brand-950"><b>🧠 AI 사고:</b> ${escHtml(sf.aiThought)}</div>` : ''}
+                      ${sf.sentenceDelta ? `<div class="text-indigo-900"><b>🔀 앞 문장과 차이:</b> ${escHtml(sf.sentenceDelta)}</div>` : ''}
+                      ${sf.syntaxRelation ? `<div class="text-slate-700"><b>🔗 단어 구조:</b> ${escHtml(sf.syntaxRelation)}</div>` : ''}
+                      ${sf.trapAlert ? `<div class="text-crimson-800 bg-crimson-50/70 px-2 py-0.5 rounded-md border border-crimson-100"><b>⚠️ 출제·함정:</b> ${escHtml(sf.trapAlert)}</div>` : ''}
+                    </div>` : `<div class="pl-1 text-[10.5px] text-slate-400">아직 분석되지 않은 문장</div>`}
+                  </div>`;
+                }).join('')}
+              </div>` : (flt === 'key' ? '<div class="text-[10.5px] text-slate-400 px-1">이 문단에 핵심(HOLD)·함정 표시 문장이 없습니다.</div>' : '')}
+            </div>
+          </div>`;
+        }
+
+        box.innerHTML = html;
+        return;
+      }
+
       if (app.t3Sub === 'flows') {
         const sents = buildPassageSentences();
         const paras = app.passage?.paragraphs || [];
@@ -8480,9 +8929,12 @@ ${JSON.stringify(payload)}`;
           <div class="rounded-2xl bg-slate-100 border border-slate-200 p-2.5 text-[11px] text-slate-700 flex flex-wrap items-center justify-between gap-2">
             <div class="space-y-0.5 min-w-0">
               <div class="font-extrabold text-slate-900">🧠 문장별 AI 사고 분석: <span class="${missingCount > 0 ? 'text-crimson-600' : 'text-emerald-700'}">${analyzedCount} / ${sents.length}문장 완료</span></div>
-              <div class="text-[10.5px] text-slate-500">🔒 스포일러 차단 중 — 먼저 필기한 뒤 원하는 문장의 <b>[🔍 AI 사고 보기]</b>를 눌러 확인하세요.</div>
+              <div class="text-[10.5px] text-slate-500">🔒 필기 훈련 모드 — 내 필기 빼고 AI 분석만 쭉 보려면 <b>[👁️ AI 한눈에]</b>를 누르세요.</div>
             </div>
-            ${fillBtnHtml}
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" data-open-aiall="1" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold transition shrink-0">👁️ AI만 한눈에 →</button>
+              ${fillBtnHtml}
+            </div>
           </div>
         `;
 
@@ -8874,6 +9326,7 @@ ${JSON.stringify(payload)}`;
           <div class="space-y-2.5">
             ${filtered.map(o => {
               const tMeta = TRANSFORM_TYPES[o.typeCode] || TRANSFORM_TYPES.PARAPHRASE;
+              const loc = locateOptionEvidence(o, app.passage);
               return `<div class="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs space-y-2 text-xs">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                   <div class="flex items-center gap-1.5 flex-wrap">
@@ -8882,7 +9335,7 @@ ${JSON.stringify(payload)}`;
                     ${o.isAnswer ? '<span class="px-1.5 py-0.5 rounded bg-crimson-600 text-white text-[10px] font-extrabold">★ 정답</span>' : ''}
                     <span class="px-2 py-0.5 rounded-lg border text-[10.5px] font-extrabold ${tMeta.color}">${tMeta.icon} ${tMeta.label}</span>
                   </div>
-                  <button type="button" data-jump-para="${o.paraIdx ?? 0}" class="text-[11px] font-bold text-brand-700 hover:underline">📍 ${(o.paraIdx ?? 0) + 1}문단 보기</button>
+                  <button type="button" data-jump-para="${loc.paraIdx}" data-jump-sentidx="${loc.sentIdx}" data-jump-quote="${escHtml(loc.targetSentence)}" class="px-2 py-0.5 rounded-lg bg-brand-50 hover:bg-brand-100 border border-brand-200 text-[11px] font-extrabold text-brand-800 transition">📍 ${escHtml(loc.locLabel)} 바로 이동</button>
                 </div>
                 <div class="grid grid-cols-1 gap-1.5">
                   <div class="p-2 rounded-xl bg-slate-50 border border-slate-200"><span class="text-[10px] font-extrabold text-slate-400 block">지문 원문 근거</span><span class="text-slate-700">${escHtml(o.sourceQuote || '')}</span></div>
@@ -9335,10 +9788,24 @@ ${optMarksSummary || '  (미표시)'}
       "linkedOptions": ["1-①", "2-②"]
     }
   ],
+  "visualDiagram": {
+    "type": "causal_flow | contrast_matrix | mixed",
+    "title": "지문 전체 메커니즘/대립 구조 한눈에 도식 제목",
+    "formula": "핵심 인과·대비 관계식 1줄 (예: 온실기체↑ → 유효방출중심 높이↑ → 지표·대류권 온도↑)",
+    "steps": [
+      { "step": "1", "label": "핵심 단계(15자 내외)", "detail": "구체 변화/조건 1줄", "tag": "기준 | 원인 | 전환 | 대립 | 결과", "paraIdx": 0 }
+    ],
+    "matrix": {
+      "headers": ["비교 기준", "대상/입장 A", "대상/입장 B"],
+      "rows": [
+        ["핵심 기준 1", "A의 특성", "B의 특성"]
+      ]
+    }
+  },
   "optionTransforms": [
     {
       "qNum": ${(p.questions?.[0]?.num) || 1}, "optNum": 1, "truth": "TRUE | FALSE", "isAnswer": false,
-      "optionText": "선지 원문", "paraIdx": 0, "sourceQuote": "지문 원문 근거 문장",
+      "optionText": "선지 원문", "paraIdx": 0, "sentIdx": 1, "sourceLoc": "1문단 1문장", "sourceQuote": "지문 원문 근거 문장 그대로 인용",
       "typeCode": "PARAPHRASE | CAUSE_FLIP | TIME_FLIP | HIERARCHY | SYNONYM_SHIFT | SUBJECT_COND | INFERENCE",
       "reason": "변환 유형 및 지문 대비 참/거짓 논리 해부",
       "trapTip": "실전 헷갈림 방지 팁"
@@ -10271,7 +10738,7 @@ ${paraText}
         }
         html += `</div>`;
       }
-      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.8.9 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
+      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.9.0 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
       return html;
     }
 
@@ -11688,9 +12155,68 @@ ${paraText}
           showToast(`🔊 ${Number(tp.dataset.ttsPara) + 1}문단부터 음성으로 읽습니다.`);
           return;
         }
-        // Jump to paragraph
+        // Tab 2: Jump directly to correct answer evidence + open its evidence box
+        const t2JumpAns = t.closest('[data-t2-jump-ans]');
+        if (t2JumpAns) {
+          const qn = Number(t2JumpAns.dataset.t2JumpAns);
+          const ai = app.state?.aiAnalysis;
+          const qf = (ai?.questionFeedback || []).find(x => Number(x.num) === qn);
+          const off = getOfficialAnswer(app.passage?.year, qn, app.passage?.id);
+          const cor = off || Number(qf?.correct || 0);
+          if (cor) app.t2OpenOptEv[qn] = cor;
+          renderTab2();
+          jumpToParagraph(Number(t2JumpAns.dataset.jumpPara), t2JumpAns.dataset.jumpQuote || '', Number(t2JumpAns.dataset.jumpSentidx || 0));
+          return;
+        }
+
+        // Tab 2: Toggle specific option ①~⑤ evidence drawer + jump to passage sentence
+        const t2EvBtn = t.closest('[data-t2-ev-q]');
+        if (t2EvBtn) {
+          const qn = Number(t2EvBtn.dataset.t2EvQ);
+          const on = Number(t2EvBtn.dataset.t2EvOpt);
+          const wasSame = Number(app.t2OpenOptEv[qn] || 0) === on;
+          app.t2OpenOptEv[qn] = wasSame ? 0 : on;
+          renderTab2();
+          if (!wasSame) {
+            const optObj = (app.state?.aiAnalysis?.optionTransforms || []).find(o => Number(o.qNum) === qn && Number(o.optNum) === on);
+            if (optObj) {
+              const loc = locateOptionEvidence(optObj, app.passage);
+              jumpToParagraph(loc.paraIdx, loc.targetSentence, loc.sentIdx);
+            }
+          }
+          return;
+        }
+
+        // Tab 2: Toggle 5-option evidence table
+        const t2TblBtn = t.closest('[data-t2-ev-table]');
+        if (t2TblBtn) {
+          const qn = Number(t2TblBtn.dataset.t2EvTable);
+          app.t2OpenTableQ[qn] = !app.t2OpenTableQ[qn];
+          renderTab2();
+          return;
+        }
+
+        // Tab 3: Switch AI-All sub-filter (all / para / key)
+        const aiAllFlt = t.closest('[data-aiall-filter]');
+        if (aiAllFlt) {
+          app.t3AiAllFilter = aiAllFlt.dataset.aiallFilter || 'all';
+          renderTab3();
+          return;
+        }
+
+        // Tab 3: Shortcut to AI 한눈에
+        if (t.closest('[data-open-aiall]')) {
+          app.t3Sub = 'aiAll';
+          renderTab3();
+          return;
+        }
+
+        // Jump to paragraph (with optional exact sentence highlight!)
         const jp = t.closest('[data-jump-para]');
-        if (jp) { jumpToParagraph(Number(jp.dataset.jumpPara)); return; }
+        if (jp) {
+          jumpToParagraph(Number(jp.dataset.jumpPara), jp.dataset.jumpQuote || '', Number(jp.dataset.jumpSentidx || 0));
+          return;
+        }
 
         // Jump to specific sentence
         const js = t.closest('.jump-sent-btn');
