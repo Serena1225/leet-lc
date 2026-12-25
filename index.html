@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.9.1</title>
+  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.9.2</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -383,7 +383,7 @@
           <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg tracking-tight">RT</div>
           <div>
             <h1 class="text-lg font-extrabold tracking-tight">LEET RT독해 AI 코칭 스튜디오</h1>
-            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.9.1</p>
+            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.9.2</p>
           </div>
         </div>
       </div>
@@ -427,7 +427,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="font-extrabold text-sm text-slate-900 tracking-tight shrink-0">LEET RT독해</span>
-            <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.9.1</span>
+            <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.9.2</span>
             <button id="saveIndicator" type="button" title="클릭하여 클라우드 동기화 또는 연결 설정" style="contain: layout style;" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-2 py-0.5 rounded-full inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition">💾 자동저장됨</button>
           </div>
           <p id="headerPassageTitle" class="text-[11.5px] text-slate-500 truncate max-w-[180px] sm:max-w-md">2024학년도 [16~18] 시적 진실</p>
@@ -799,7 +799,8 @@
             <!-- Quick Jump Strip -->
             <div class="flex items-center justify-between gap-2 bg-slate-100/90 border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px]">
               <span class="font-bold text-slate-600">빠른 이동</span>
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" data-openpdf-preset="worksheet" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold transition" title="한 문장씩 + 아래 널널한 빈칸이 있는 직접 필기용 문장분석지 PDF">✍️ 빈칸 분석지 PDF</button>
                 <button type="button" id="jumpQuestionsBtn" class="px-2.5 py-1 rounded-lg bg-brand-700 text-white font-bold">📝 문항 풀이로 바로 이동 ↓</button>
               </div>
             </div>
@@ -1119,8 +1120,9 @@
           <div class="space-y-1.5">
             <div class="text-[11px] font-extrabold text-slate-600">⚡ 원하는 분석만 빠르게 고르기</div>
             <div class="flex flex-wrap gap-1">
+              <button type="button" data-pdf-preset="worksheet" class="px-2 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[10.5px] font-extrabold shadow-2xs transition">✍️ 빈칸 문장분석지</button>
               <button type="button" data-pdf-preset="all" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10.5px] font-extrabold transition">✨ 전체</button>
-              <button type="button" data-pdf-preset="sentences" class="px-2 py-1 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-[10.5px] font-extrabold transition">🌊 문장분석만</button>
+              <button type="button" data-pdf-preset="sentences" class="px-2 py-1 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-[10.5px] font-extrabold transition">🌊 AI 문장분석</button>
               <button type="button" data-pdf-preset="sentences_starred" class="px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10.5px] font-extrabold transition">⭐ 찜한 문장</button>
               <button type="button" data-pdf-preset="dims_diagram" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10.5px] font-extrabold transition">📊 도식·입체</button>
               <button type="button" data-pdf-preset="compare_evidence" class="px-2 py-1 rounded-lg bg-crimson-600 hover:bg-crimson-700 text-white text-[10.5px] font-extrabold transition">🔍 선지근거표</button>
@@ -1130,6 +1132,16 @@
 
           <div class="space-y-1.5 text-xs">
             <div class="font-extrabold text-slate-700">포함할 분석 개별 선택 (실시간 반영)</div>
+            <div class="rounded-xl bg-emerald-50/70 border-2 border-emerald-400 p-2 space-y-2">
+              <label class="flex items-start gap-2 cursor-pointer">
+                <input id="pdfSecWorksheet" type="checkbox" class="pdf-sec-chk mt-0.5 rounded text-emerald-700" />
+                <div>
+                  <div class="font-extrabold text-emerald-950">✍️ 문장분석 빈칸 워크시트 (필기 출력용)</div>
+                  <div class="text-[10.5px] text-emerald-800/85">한 문장씩 + 아래 널널한 필기 빈칸 (AI 스포일러 없음)</div>
+                </div>
+              </label>
+              <div id="pdfWsOptionsBox" class="pl-5 space-y-2 text-[10.5px]"></div>
+            </div>
             <label class="flex items-start gap-2 p-2 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-brand-300">
               <input id="pdfSecPassage" type="checkbox" checked class="pdf-sec-chk mt-0.5 rounded text-brand-700" />
               <div><div class="font-bold text-slate-800">📄 지문 원문 &amp; 내 형광펜</div><div class="text-[10.5px] text-slate-400">기준점·1~3축 형광펜 컬러 반영</div></div>
@@ -2589,7 +2601,7 @@
     async function loadMetaFromDB(key) {
       const scoped = await loadMetaRaw(scopedMetaKey(key));
       if (scoped !== null && scoped !== undefined) return scoped;
-      // Seamless 1-time fallback for legacy pre-v4.9.1 unscoped keys on this device
+      // Seamless 1-time fallback for legacy pre-v4.9.2 unscoped keys on this device
       return await loadMetaRaw(key);
     }
 
@@ -2725,7 +2737,7 @@
           const req = store.get(sk);
           req.onsuccess = () => {
             if (req.result) return resolve(req.result);
-            // Seamless fallback to legacy pre-v4.9.1 unscoped passage record on this device
+            // Seamless fallback to legacy pre-v4.9.2 unscoped passage record on this device
             const legReq = store.get(passageId);
             legReq.onsuccess = () => resolve(legReq.result || readLocalFallback());
             legReq.onerror = () => resolve(readLocalFallback());
@@ -3204,6 +3216,11 @@ function doPost(e) {
       t2OpenTableQ: {},
       pdfSentScope: 'all',
       pdfCustomSents: {},
+      pdfWsHeight: 170,       // 115 (보통) | 170 (널널, default) | 230 (아주 넓게)
+      pdfWsStyle: 'ruled',    // 'ruled' (연한 줄) | 'dot' (도트) | 'blank' (무지)
+      pdfWsParaSum: true,     // 문단별 요약 빈칸 포함
+      pdfWsMacroBox: true,    // 상단 기준점·대립축·흐름 빈칸 포함
+      pdfWsSelectedParas: null, // null = 전체 문단, or { 0: true, ... }
       t4Sub: 'paraMap',
       hlMode: 'criteria',
       zoom: 100,
@@ -3523,6 +3540,7 @@ function doPost(e) {
       app.t2OpenTableQ = {};
       app.pdfSentScope = 'all';
       app.pdfCustomSents = {};
+      app.pdfWsSelectedParas = null;
       app.t3RevealPara = {};
       app.reconParaIdx = 0;
       setBlindPassageMode(false);
@@ -8871,6 +8889,7 @@ ${JSON.stringify(payload)}`;
                 <div class="text-[10.5px] text-slate-300 mt-0.5">전 문단 ${paras.length}개 · AI 분석 ${analyzedCount}/${sents.length}문장 · 문장을 탭하면 왼쪽 지문으로 바로 이동합니다.</div>
               </div>
               <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" data-openpdf-preset="worksheet" class="px-2.5 py-1 rounded-lg bg-teal-500 hover:bg-teal-600 text-white text-[10.5px] font-extrabold shadow-xs transition" title="한 문장씩 + 아래 널널한 빈칸 워크시트 PDF">✍️ 빈칸 분석지</button>
                 <button type="button" data-openpdf-preset="${curPdfPreset}" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-[10.5px] font-extrabold shadow-xs transition">🖨️ 문장분석 PDF</button>
                 ${starredCnt > 0 ? `<button type="button" data-openpdf-preset="sentences_starred" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10.5px] font-extrabold shadow-xs transition">⭐ 찜(${starredCnt}) PDF</button>` : ''}
                 ${missingCount > 0 ? `<button type="button" id="backfillAllSentsBtn" class="px-2.5 py-1 rounded-lg bg-crimson-600 hover:bg-crimson-700 text-white text-[10.5px] font-extrabold">🧠 빠진 ${missingCount}문장 채우기</button>` : ''}
@@ -8986,6 +9005,7 @@ ${JSON.stringify(payload)}`;
               <div class="text-[10.5px] text-slate-500">🔒 필기 훈련 모드 — 내 필기 빼고 AI 분석만 쭉 보려면 <b>[👁️ AI 한눈에]</b>를 누르세요.</div>
             </div>
             <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" data-openpdf-preset="worksheet" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold transition shrink-0" title="한 문장씩 + 아래 널널한 빈칸 워크시트 PDF 출력">✍️ 빈칸 분석지 PDF</button>
               <button type="button" data-open-aiall="1" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold transition shrink-0">👁️ AI만 한눈에 →</button>
               ${fillBtnHtml}
             </div>
@@ -10602,6 +10622,150 @@ ${paraText}
       </div>`;
     }
 
+    function renderPdfWorksheetControls() {
+      const box = $('pdfWsOptionsBox');
+      if (!box) return;
+      const wsChecked = !!$('pdfSecWorksheet')?.checked;
+      box.classList.toggle('opacity-45', !wsChecked);
+      box.classList.toggle('pointer-events-none', !wsChecked);
+
+      const paras = app.passage?.paragraphs || [];
+      const heights = [
+        { v: 115, lbl: '보통' },
+        { v: 170, lbl: '널널 (추천)' },
+        { v: 230, lbl: '아주 넓게' }
+      ];
+      const styles = [
+        { id: 'ruled', lbl: '연한 줄' },
+        { id: 'dot', lbl: '도트' },
+        { id: 'blank', lbl: '완전 무지' }
+      ];
+      const selMap = app.pdfWsSelectedParas;
+      const allParasSelected = !selMap;
+
+      box.innerHTML = `
+        <div class="space-y-1">
+          <div class="font-bold text-emerald-900">빈칸 크기</div>
+          <div class="flex flex-wrap gap-1">
+            ${heights.map(h => `<button type="button" data-ws-height="${h.v}" class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold transition ${Number(app.pdfWsHeight) === h.v ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-slate-700 border-emerald-200 hover:bg-emerald-100'}">${h.lbl}</button>`).join('')}
+          </div>
+        </div>
+        <div class="space-y-1">
+          <div class="font-bold text-emerald-900">빈칸 속지</div>
+          <div class="flex flex-wrap gap-1">
+            ${styles.map(st => `<button type="button" data-ws-style="${st.id}" class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold transition ${app.pdfWsStyle === st.id ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-emerald-200 hover:bg-emerald-100'}">${st.lbl}</button>`).join('')}
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-0.5">
+          <label class="inline-flex items-center gap-1 cursor-pointer text-slate-700 font-bold">
+            <input type="checkbox" data-ws-toggle="paraSum" ${app.pdfWsParaSum ? 'checked' : ''} class="rounded text-emerald-700" />
+            <span>문단 요약 빈칸</span>
+          </label>
+          <label class="inline-flex items-center gap-1 cursor-pointer text-slate-700 font-bold">
+            <input type="checkbox" data-ws-toggle="macroBox" ${app.pdfWsMacroBox ? 'checked' : ''} class="rounded text-emerald-700" />
+            <span>상단 구조 빈칸</span>
+          </label>
+        </div>
+        ${paras.length > 1 ? `<div class="space-y-1 pt-0.5">
+          <div class="font-bold text-emerald-900">출력 문단 선택</div>
+          <div class="flex flex-wrap gap-1">
+            <button type="button" data-ws-para="ALL" class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold transition ${allParasSelected ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-slate-600 border-slate-300'}">전체 (${paras.length})</button>
+            ${paras.map((_, pi) => {
+              const on = allParasSelected || !!(selMap && selMap[pi]);
+              return `<button type="button" data-ws-para="${pi}" class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold transition ${!allParasSelected && on ? 'bg-brand-700 text-white border-brand-700' : allParasSelected ? 'bg-white text-emerald-800 border-emerald-200 hover:bg-emerald-100' : 'bg-white text-slate-400 border-slate-200'}">${pi + 1}문단</button>`;
+            }).join('')}
+          </div>
+        </div>` : ''}
+      `;
+    }
+
+    function getWorksheetBgStyle(styleId) {
+      if (styleId === 'ruled') {
+        return 'background-color:#ffffff;background-image:repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, #e2e8f0 27px, #e2e8f0 28px);background-position:0 6px;';
+      }
+      if (styleId === 'dot') {
+        return 'background-color:#ffffff;background-image:radial-gradient(#cbd5e1 1px, transparent 1px);background-size:18px 18px;';
+      }
+      return 'background-color:#ffffff;';
+    }
+
+    function renderBlankSentenceWorksheetPdfHtml(passage) {
+      const p = passage || app.passage;
+      const allSents = getNumberedPassageSentences(p);
+      const paras = p?.paragraphs || [];
+      const selMap = app.pdfWsSelectedParas;
+      const wsH = Math.max(90, Number(app.pdfWsHeight) || 170);
+      const bgCss = getWorksheetBgStyle(app.pdfWsStyle || 'ruled');
+
+      const activeParaIdxs = [];
+      for (let i = 0; i < paras.length; i++) {
+        if (!selMap || selMap[i]) activeParaIdxs.push(i);
+      }
+
+      if (!activeParaIdxs.length) {
+        return `<div class="pdf-section" style="border:1px dashed #cbd5e1;border-radius:10px;padding:18px;text-align:center;color:#64748b;font-size:12px;">출력할 문단을 1개 이상 선택해 주세요.</div>`;
+      }
+
+      let html = `<div class="pdf-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;border-left:4px solid #047857;padding-left:8px;margin-bottom:10px;">
+          <h2 style="font-size:14.5px;font-weight:800;color:#065f46;margin:0;">✍️ 한 문장씩 정밀 문장분석 워크시트</h2>
+          <span style="font-size:10.5px;color:#64748b;font-weight:700;">총 ${activeParaIdxs.length}문단 · ${allSents.filter(s => activeParaIdxs.includes(s.paraIdx)).length}문장 · 빈칸 ${wsH}px</span>
+        </div>`;
+
+      if (app.pdfWsMacroBox) {
+        html += `<div class="pdf-avoid-break" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;">
+          <div style="border:1.5px solid #99f6e4;border-radius:9px;overflow:hidden;">
+            <div style="background:#f0fdfa;padding:4px 8px;font-size:10.5px;font-weight:800;color:#115e59;border-bottom:1px solid #ccfbf1;">🎯 기준점 (판단 잣대)</div>
+            <div style="height:78px;${bgCss}"></div>
+          </div>
+          <div style="border:1.5px solid #fecdd3;border-radius:9px;overflow:hidden;">
+            <div style="background:#fff1f2;padding:4px 8px;font-size:10.5px;font-weight:800;color:#9f1239;border-bottom:1px solid #ffe4e6;">⚖️ 핵심 대립축 (1축 ↔ 2축)</div>
+            <div style="height:78px;${bgCss}"></div>
+          </div>
+          <div style="border:1.5px solid #cbd5e1;border-radius:9px;overflow:hidden;">
+            <div style="background:#f8fafc;padding:4px 8px;font-size:10.5px;font-weight:800;color:#334155;border-bottom:1px solid #e2e8f0;">🌊 글 전체 거시 흐름</div>
+            <div style="height:78px;${bgCss}"></div>
+          </div>
+        </div>`;
+      }
+
+      activeParaIdxs.forEach(pIdx => {
+        const pSents = allSents.filter(s => s.paraIdx === pIdx);
+        html += `<div style="background:#0f172a;color:#ffffff;border-radius:8px;padding:6px 12px;margin:14px 0 8px;display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:12px;font-weight:800;">${pIdx + 1}문단 (${pSents.length}문장)</span>
+          <span style="font-size:10px;color:#99f6e4;font-weight:700;">핵심어 표시 · 앞 문장과의 차이 · 단어 관계 · 출제 예상</span>
+        </div>`;
+
+        pSents.forEach(s => {
+          html += `<div class="pdf-avoid-break" style="border:1.5px solid #cbd5e1;border-radius:10px;overflow:hidden;margin-bottom:10px;background:#ffffff;">
+            <div style="background:#f8fafc;border-bottom:1px solid #e2e8f0;padding:8px 12px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+                <span style="display:inline-block;background:#0f766e;color:#ffffff;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:5px;">${s.paraIdx + 1}-${s.sentIdx}</span>
+                <span style="font-size:9.5px;color:#94a3b8;font-weight:700;">□ 핵심어 &nbsp;&nbsp; □ 앞 문장 차이(Δ) &nbsp;&nbsp; □ 주체·범위 &nbsp;&nbsp; □ 함정 예상</span>
+              </div>
+              <div style="font-size:13px;line-height:1.9;color:#0f172a;font-weight:600;letter-spacing:-0.01em;padding:2px 0;">${escHtml(s.text)}</div>
+            </div>
+            <div style="position:relative;height:${wsH}px;${bgCss}padding:6px 11px;">
+              <div style="font-size:9.5px;color:#cbd5e1;font-weight:700;">✍️ 내 문장 분석</div>
+            </div>
+          </div>`;
+        });
+
+        if (app.pdfWsParaSum) {
+          html += `<div class="pdf-avoid-break" style="border:1.5px solid #5eead4;border-radius:10px;overflow:hidden;margin:6px 0 14px;background:#ffffff;">
+            <div style="background:#f0fdfa;border-bottom:1px solid #ccfbf1;padding:5px 11px;display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:11px;font-weight:800;color:#115e59;">🧩 ${pIdx + 1}문단 역할 · 기준점 · 한 줄 요약</span>
+              <span style="font-size:9.5px;color:#0f766e;font-weight:700;">다음 문단 전개 예측</span>
+            </div>
+            <div style="height:112px;${bgCss}"></div>
+          </div>`;
+        }
+      });
+
+      html += `</div>`;
+      return html;
+    }
+
     function renderPdfSentFilterControls() {
       const box = $('pdfSentFilterBox');
       const btnsEl = $('pdfSentScopeBtns');
@@ -10672,14 +10836,16 @@ ${paraText}
 
     function applyPdfPreset(preset) {
       const setMap = (obj) => {
-        const ids = ['pdfSecPassage','pdfSecDiagram','pdfSecCompare','pdfSecDims','pdfSecParaSummary','pdfSecSentences','pdfSecBacktrack','pdfSecNotes','pdfSecCheat'];
+        const ids = ['pdfSecWorksheet','pdfSecPassage','pdfSecDiagram','pdfSecCompare','pdfSecDims','pdfSecParaSummary','pdfSecSentences','pdfSecBacktrack','pdfSecNotes','pdfSecCheat'];
         ids.forEach(id => {
           const el = $(id);
           if (el) el.checked = !!obj[id];
         });
       };
-      if (preset === 'all') {
-        setMap({ pdfSecPassage: 1, pdfSecDiagram: 1, pdfSecCompare: 1, pdfSecDims: 1, pdfSecParaSummary: 1, pdfSecSentences: 1, pdfSecBacktrack: 1, pdfSecNotes: 1, pdfSecCheat: 0 });
+      if (preset === 'worksheet') {
+        setMap({ pdfSecWorksheet: 1 });
+      } else if (preset === 'all') {
+        setMap({ pdfSecWorksheet: 0, pdfSecPassage: 1, pdfSecDiagram: 1, pdfSecCompare: 1, pdfSecDims: 1, pdfSecParaSummary: 1, pdfSecSentences: 1, pdfSecBacktrack: 1, pdfSecNotes: 1, pdfSecCheat: 0 });
         app.pdfSentScope = 'all';
       } else if (preset === 'none') {
         setMap({});
@@ -10701,6 +10867,7 @@ ${paraText}
       } else if (preset === 'backtrack') {
         setMap({ pdfSecParaSummary: 1, pdfSecBacktrack: 1 });
       }
+      renderPdfWorksheetControls();
       renderPdfSentFilterControls();
       refreshPdfPreview();
     }
@@ -10714,6 +10881,7 @@ ${paraText}
       const p = app.passage;
       const st = app.state;
       const ai = st.aiAnalysis;
+      const incWorksheet = !!$('pdfSecWorksheet')?.checked;
       const incPassage = !!$('pdfSecPassage')?.checked;
       const incDiagram = !!$('pdfSecDiagram')?.checked;
       const incCompare = !!$('pdfSecCompare')?.checked;
@@ -10725,17 +10893,19 @@ ${paraText}
       const incCheat = !!$('pdfSecCheat')?.checked;
       const circled = ['', '①', '②', '③', '④', '⑤'];
 
-      const anyChecked = incPassage || incDiagram || incCompare || incDims || incParaSum || incSentences || incBack || incNotes || incCheat;
+      const anyChecked = incWorksheet || incPassage || incDiagram || incCompare || incDims || incParaSum || incSentences || incBack || incNotes || incCheat;
       if (!anyChecked) {
         return `<div style="padding:48px 20px;text-align:center;color:#64748b;font-size:13px;">
           <div style="font-size:28px;margin-bottom:8px;">☑️</div>
           <div style="font-weight:800;color:#0f172a;margin-bottom:4px;">출력할 분석 항목을 선택해 주세요</div>
-          <div>왼쪽 체크박스 또는 상단 빠른 프리셋(🌊 문장분석만 · ⭐ 찜한 문장 · 📊 도식·입체 · 🔍 선지근거표)을 눌러 원하는 부분만 골라 PDF로 출력할 수 있습니다.</div>
+          <div>왼쪽 체크박스 또는 상단 빠른 프리셋(✍️ 빈칸 문장분석지 · 🌊 AI 문장분석 · ⭐ 찜한 문장 · 📊 도식·입체 · 🔍 선지근거표)을 눌러 원하는 부분만 골라 PDF로 출력할 수 있습니다.</div>
         </div>`;
       }
 
+      const isWorksheetOnly = incWorksheet && !incCompare && !incDims && !incParaSum && !incSentences && !incBack && !incDiagram;
       const nowStr = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
       const selectedTags = [
+        incWorksheet ? '✍️ 빈칸 문장분석지' : '',
         incPassage ? '지문 원문' : '',
         incDiagram ? '시각 도식화' : '',
         incCompare ? '사고 비교·채점' : '',
@@ -10750,16 +10920,20 @@ ${paraText}
       let html = `
         <div class="pdf-section border-b-2 border-teal-700 pb-4 mb-5 flex items-end justify-between">
           <div>
-            <div style="font-size:11px;font-weight:800;color:#0f766e;letter-spacing:0.06em;">LEET RT독해 · 맞춤 선택 분석 리포트</div>
+            <div style="font-size:11px;font-weight:800;color:#0f766e;letter-spacing:0.06em;">${isWorksheetOnly ? 'LEET RT독해 · 직접 필기용 문장분석 워크시트' : 'LEET RT독해 · 맞춤 선택 분석 리포트'}</div>
             <h1 style="font-size:20px;font-weight:800;margin:4px 0 3px;color:#0f172a;">${escHtml(p.year)}학년도 [${escHtml(p.qRange)}] ${escHtml(p.title)}</h1>
             <div style="font-size:11px;color:#64748b;">영역: ${escHtml(p.field || '언어이해')} · 작성일: ${nowStr} · 학습자: ${escHtml(app.user?.name || '최지현')}</div>
             <div style="font-size:10.5px;color:#0f766e;font-weight:700;margin-top:4px;">포함 항목: ${escHtml(selectedTags.join(' · '))}</div>
           </div>
           <div style="text-align:right;font-size:11px;color:#64748b;">
-            ${ai?.score != null ? `<div style="font-size:20px;font-weight:900;color:#be123c;">${escHtml(ai.score)}점</div>` : ''}
-            <div>소요시간 ${$('timerDisplay').textContent}</div>
+            ${isWorksheetOnly ? '<div style="font-size:11.5px;font-weight:800;color:#0f172a;">소요시간: ____분 ____초</div><div style="margin-top:2px;">복기일: ____ / ____</div>' : `${ai?.score != null ? `<div style="font-size:20px;font-weight:900;color:#be123c;">${escHtml(ai.score)}점</div>` : ''}<div>소요시간 ${$('timerDisplay').textContent}</div>`}
           </div>
         </div>`;
+
+      // Section 0: ✍️ Blank Sentence-by-Sentence Writing Worksheet
+      if (incWorksheet) {
+        html += renderBlankSentenceWorksheetPdfHtml(p);
+      }
 
       // Section 1: Passage + User Highlights
       if (incPassage) {
@@ -11049,7 +11223,7 @@ ${escHtml(st.memo)}</div>`;
         </div>`;
       }
 
-      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.9.1 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
+      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.9.2 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
       return html;
     }
 
@@ -11057,6 +11231,7 @@ ${escHtml(st.memo)}</div>`;
       if (typeof preset === 'string' && preset) {
         applyPdfPreset(preset);
       } else {
+        renderPdfWorksheetControls();
         renderPdfSentFilterControls();
         refreshPdfPreview();
       }
@@ -11074,7 +11249,10 @@ ${escHtml(st.memo)}</div>`;
       btn.textContent = '⏳ PDF 생성 중...';
       const el = $('pdfPreviewContainer');
       const safeTitle = (app.passage.title || '분석리포트').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 28);
-      const filename = `LEET_RT독해_${app.passage.year}_${safeTitle}.pdf`;
+      const wsOnly = !!$('pdfSecWorksheet')?.checked && !$('pdfSecSentences')?.checked && !$('pdfSecCompare')?.checked;
+      const filename = wsOnly
+        ? `LEET_RT독해_${app.passage.year}_문장분석지_${safeTitle}.pdf`
+        : `LEET_RT독해_${app.passage.year}_${safeTitle}.pdf`;
       window.html2pdf().set({
         margin: [10, 10, 10, 10],
         filename,
@@ -12145,9 +12323,20 @@ ${escHtml(st.memo)}</div>`;
       // PDF Modal actions
       document.querySelectorAll('.pdf-sec-chk').forEach(chk => {
         chk.addEventListener('change', () => {
+          if (chk.id === 'pdfSecWorksheet') renderPdfWorksheetControls();
           if (chk.id === 'pdfSecSentences') renderPdfSentFilterControls();
           refreshPdfPreview();
         });
+      });
+      $('pdfWsOptionsBox')?.addEventListener('change', (ev) => {
+        const inp = ev.target;
+        if (inp.dataset.wsToggle === 'paraSum') {
+          app.pdfWsParaSum = !!inp.checked;
+          refreshPdfPreview();
+        } else if (inp.dataset.wsToggle === 'macroBox') {
+          app.pdfWsMacroBox = !!inp.checked;
+          refreshPdfPreview();
+        }
       });
       $('pdfSentCustomPicker')?.addEventListener('change', (ev) => {
         const inp = ev.target;
@@ -12750,6 +12939,41 @@ ${escHtml(st.memo)}</div>`;
         if (openPdfPresetBtn) { openPdfModal(openPdfPresetBtn.dataset.openpdfPreset || ''); return; }
         const pdfPresetBtn = t.closest('[data-pdf-preset]');
         if (pdfPresetBtn) { applyPdfPreset(pdfPresetBtn.dataset.pdfPreset); return; }
+        const wsHBtn = t.closest('[data-ws-height]');
+        if (wsHBtn) {
+          app.pdfWsHeight = Number(wsHBtn.dataset.wsHeight) || 170;
+          renderPdfWorksheetControls();
+          refreshPdfPreview();
+          return;
+        }
+        const wsSBtn = t.closest('[data-ws-style]');
+        if (wsSBtn) {
+          app.pdfWsStyle = wsSBtn.dataset.wsStyle || 'ruled';
+          renderPdfWorksheetControls();
+          refreshPdfPreview();
+          return;
+        }
+        const wsPBtn = t.closest('[data-ws-para]');
+        if (wsPBtn) {
+          const val = wsPBtn.dataset.wsPara;
+          const totalP = (app.passage?.paragraphs || []).length;
+          if (val === 'ALL') {
+            app.pdfWsSelectedParas = null;
+          } else {
+            const idx = Number(val);
+            if (!app.pdfWsSelectedParas) {
+              app.pdfWsSelectedParas = { [idx]: true };
+            } else {
+              app.pdfWsSelectedParas[idx] = !app.pdfWsSelectedParas[idx];
+              if (!app.pdfWsSelectedParas[idx]) delete app.pdfWsSelectedParas[idx];
+              const cnt = Object.keys(app.pdfWsSelectedParas).length;
+              if (cnt === 0 || cnt === totalP) app.pdfWsSelectedParas = null;
+            }
+          }
+          renderPdfWorksheetControls();
+          refreshPdfPreview();
+          return;
+        }
         const pdfScopeBtn = t.closest('[data-pdf-sentscope]');
         if (pdfScopeBtn) {
           const sc = pdfScopeBtn.dataset.pdfSentscope || 'all';
