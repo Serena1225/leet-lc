@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.9.0</title>
+  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.9.1</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -383,7 +383,7 @@
           <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg tracking-tight">RT</div>
           <div>
             <h1 class="text-lg font-extrabold tracking-tight">LEET RT독해 AI 코칭 스튜디오</h1>
-            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.9.0</p>
+            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.9.1</p>
           </div>
         </div>
       </div>
@@ -427,7 +427,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="font-extrabold text-sm text-slate-900 tracking-tight shrink-0">LEET RT독해</span>
-            <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.9.0</span>
+            <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.9.1</span>
             <button id="saveIndicator" type="button" title="클릭하여 클라우드 동기화 또는 연결 설정" style="contain: layout style;" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-2 py-0.5 rounded-full inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition">💾 자동저장됨</button>
           </div>
           <p id="headerPassageTitle" class="text-[11.5px] text-slate-500 truncate max-w-[180px] sm:max-w-md">2024학년도 [16~18] 시적 진실</p>
@@ -780,6 +780,7 @@
             <button id="submitAiBtn" type="button" class="flex-1 py-1.5 px-3.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 active:scale-[0.99] text-white text-xs font-extrabold shadow-sm shadow-crimson-600/25 transition flex items-center justify-center gap-1.5">
               <span>🔴 AI 분석 제출</span>
             </button>
+            <button id="openPdfQuickBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-xs transition shrink-0" title="원하는 분석만 골라 A4 PDF로 출력">🖨️ PDF</button>
             <div class="relative shrink-0">
               <button id="rightMoreBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold transition" title="JSON 붙여넣기 · 채팅창용 복사 · PDF">⋯</button>
               <div id="rightMoreMenu" class="hidden absolute right-0 mt-1.5 w-44 bg-white rounded-2xl shadow-xl border border-slate-200 p-1.5 space-y-1 z-50 text-xs">
@@ -1113,32 +1114,63 @@
       </div>
       <div class="flex-1 flex flex-col md:flex-row overflow-hidden min-h-0">
         <!-- Left Checkboxes & Export Buttons -->
-        <div class="md:w-72 shrink-0 border-b md:border-b-0 md:border-r border-slate-200 bg-slate-50 p-4 overflow-y-auto space-y-4">
-          <div class="space-y-2 text-xs">
-            <div class="font-extrabold text-slate-700">포함할 섹션 선택 (실시간 반영)</div>
-            <label class="flex items-start gap-2 p-2 rounded-xl bg-white border border-slate-200 cursor-pointer">
+        <div class="md:w-80 shrink-0 border-b md:border-b-0 md:border-r border-slate-200 bg-slate-50 p-4 overflow-y-auto space-y-3.5">
+          <!-- Quick One-Tap Presets -->
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-extrabold text-slate-600">⚡ 원하는 분석만 빠르게 고르기</div>
+            <div class="flex flex-wrap gap-1">
+              <button type="button" data-pdf-preset="all" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10.5px] font-extrabold transition">✨ 전체</button>
+              <button type="button" data-pdf-preset="sentences" class="px-2 py-1 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-[10.5px] font-extrabold transition">🌊 문장분석만</button>
+              <button type="button" data-pdf-preset="sentences_starred" class="px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10.5px] font-extrabold transition">⭐ 찜한 문장</button>
+              <button type="button" data-pdf-preset="dims_diagram" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10.5px] font-extrabold transition">📊 도식·입체</button>
+              <button type="button" data-pdf-preset="compare_evidence" class="px-2 py-1 rounded-lg bg-crimson-600 hover:bg-crimson-700 text-white text-[10.5px] font-extrabold transition">🔍 선지근거표</button>
+              <button type="button" data-pdf-preset="none" class="px-2 py-1 rounded-lg bg-white hover:bg-slate-200 border border-slate-300 text-slate-600 text-[10.5px] font-bold transition">⬜ 모두 해제</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 text-xs">
+            <div class="font-extrabold text-slate-700">포함할 분석 개별 선택 (실시간 반영)</div>
+            <label class="flex items-start gap-2 p-2 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-brand-300">
               <input id="pdfSecPassage" type="checkbox" checked class="pdf-sec-chk mt-0.5 rounded text-brand-700" />
-              <div><div class="font-bold text-slate-800">표지 · 지문 원문 &amp; 내 형광펜</div><div class="text-[11px] text-slate-400">기준점·1~3축 형광펜 컬러 반영</div></div>
+              <div><div class="font-bold text-slate-800">📄 지문 원문 &amp; 내 형광펜</div><div class="text-[10.5px] text-slate-400">기준점·1~3축 형광펜 컬러 반영</div></div>
             </label>
-            <label class="flex items-start gap-2 p-2 rounded-xl bg-white border border-slate-200 cursor-pointer">
-              <input id="pdfSecNotes" type="checkbox" checked class="pdf-sec-chk mt-0.5 rounded text-brand-700" />
-              <div><div class="font-bold text-slate-800">손글씨 노트 &amp; 오프라인 사진</div><div class="text-[11px] text-slate-400">필기/첨부 사진 스냅샷 포함</div></div>
+            <label class="flex items-start gap-2 p-2 rounded-xl bg-white border border-brand-200 cursor-pointer hover:border-brand-400">
+              <input id="pdfSecDiagram" type="checkbox" checked class="pdf-sec-chk mt-0.5 rounded text-brand-700" />
+              <div><div class="font-bold text-brand-900">📊 지문 구조 시각 도식화</div><div class="text-[10.5px] text-slate-400">핵심 관계식·흐름도·비교 매트릭스</div></div>
             </label>
-            <label class="flex items-start gap-2 p-2 rounded-xl bg-white border border-slate-200 cursor-pointer">
+            <label class="flex items-start gap-2 p-2 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-brand-300">
               <input id="pdfSecCompare" type="checkbox" checked class="pdf-sec-chk mt-0.5 rounded text-brand-700" />
-              <div><div class="font-bold text-slate-800">1부. 내 사고 vs AI 뼈대 비교</div><div class="text-[11px] text-slate-400">점수·기준점·3대 축 비교·문항 해설</div></div>
+              <div><div class="font-bold text-slate-800">📝 내 사고 vs AI 뼈대 &amp; 채점</div><div class="text-[10.5px] text-slate-400">점수·기준점·3대 축 비교·문항 해설</div></div>
             </label>
-            <label class="flex items-start gap-2 p-2 rounded-xl bg-white border border-slate-200 cursor-pointer">
-              <input id="pdfSecMultiDim" type="checkbox" checked class="pdf-sec-chk mt-0.5 rounded text-brand-700" />
-              <div><div class="font-bold text-slate-800">2부. 입체 다층 축 · 문장 흐름</div><div class="text-[11px] text-slate-400">핵심 쟁점·차원 ①②·불 켜진 단어·AI 사고</div></div>
+            <label class="flex items-start gap-2 p-2 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-brand-300">
+              <input id="pdfSecDims" type="checkbox" checked class="pdf-sec-chk mt-0.5 rounded text-brand-700" />
+              <div><div class="font-bold text-slate-800">🧭 입체 다층 축 · 거시 흐름</div><div class="text-[10.5px] text-slate-400">핵심 쟁점·차원 ①②·출제자 전략</div></div>
             </label>
-            <label class="flex items-start gap-2 p-2 rounded-xl bg-white border border-slate-200 cursor-pointer">
+            <label class="flex items-start gap-2 p-2 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-brand-300">
+              <input id="pdfSecParaSummary" type="checkbox" checked class="pdf-sec-chk mt-0.5 rounded text-brand-700" />
+              <div><div class="font-bold text-slate-800">🗂️ 문단별 역할 · 핵심 요약</div><div class="text-[10.5px] text-slate-400">문단별 요약·기준점·논증 전략·출제 포인트</div></div>
+            </label>
+            <div class="rounded-xl bg-white border-2 border-brand-300 p-2 space-y-2">
+              <label class="flex items-start gap-2 cursor-pointer">
+                <input id="pdfSecSentences" type="checkbox" checked class="pdf-sec-chk mt-0.5 rounded text-brand-700" />
+                <div><div class="font-extrabold text-brand-950">🌊 문장별 정밀 분석 (AI 사고·차이)</div><div class="text-[10.5px] text-slate-500">전체 / 핵심·함정만 / ⭐ 찜한 문장 / 직접 고르기</div></div>
+              </label>
+              <div id="pdfSentFilterBox" class="pl-5 space-y-1.5">
+                <div id="pdfSentScopeBtns" class="flex flex-wrap gap-1"></div>
+                <div id="pdfSentCustomPicker" class="hidden max-h-40 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50 p-2 space-y-1.5 text-[10.5px]"></div>
+              </div>
+            </div>
+            <label class="flex items-start gap-2 p-2 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-brand-300">
               <input id="pdfSecBacktrack" type="checkbox" checked class="pdf-sec-chk mt-0.5 rounded text-brand-700" />
-              <div><div class="font-bold text-slate-800">3부. 문단 역추적 &amp; 7대 선지 유형</div><div class="text-[11px] text-slate-400">문단별 출제 포인트·원문↔선지 1:1 대조</div></div>
+              <div><div class="font-bold text-slate-800">🔍 5선지 근거표 &amp; 7대 선지 유형</div><div class="text-[10.5px] text-slate-400">문단·문장 근거 위치 + 원문↔선지 대조표</div></div>
             </label>
-            <label class="flex items-start gap-2 p-2 rounded-xl bg-white border border-slate-200 cursor-pointer">
-              <input id="pdfSecCheat" type="checkbox" checked class="pdf-sec-chk mt-0.5 rounded text-brand-700" />
-              <div><div class="font-bold text-slate-800">부록. 7대 선지 유형 5초 치트시트</div><div class="text-[11px] text-slate-400">패러프레이징·인과·선후·상하위 판별표</div></div>
+            <label class="flex items-start gap-2 p-2 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-brand-300">
+              <input id="pdfSecNotes" type="checkbox" checked class="pdf-sec-chk mt-0.5 rounded text-brand-700" />
+              <div><div class="font-bold text-slate-800">✍️ 내 손글씨 · 직접 필기 · 사진</div><div class="text-[10.5px] text-slate-400">손글씨 노트·문장/문단 필기·첨부 사진</div></div>
+            </label>
+            <label class="flex items-start gap-2 p-2 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-brand-300">
+              <input id="pdfSecCheat" type="checkbox" class="pdf-sec-chk mt-0.5 rounded text-brand-700" />
+              <div><div class="font-bold text-slate-800">📖 부록. 7대 선지 유형 5초 치트시트</div><div class="text-[10.5px] text-slate-400">필요할 때만 체크해서 함께 출력</div></div>
             </label>
           </div>
 
@@ -2557,7 +2589,7 @@
     async function loadMetaFromDB(key) {
       const scoped = await loadMetaRaw(scopedMetaKey(key));
       if (scoped !== null && scoped !== undefined) return scoped;
-      // Seamless 1-time fallback for legacy pre-v4.9.0 unscoped keys on this device
+      // Seamless 1-time fallback for legacy pre-v4.9.1 unscoped keys on this device
       return await loadMetaRaw(key);
     }
 
@@ -2693,7 +2725,7 @@
           const req = store.get(sk);
           req.onsuccess = () => {
             if (req.result) return resolve(req.result);
-            // Seamless fallback to legacy pre-v4.9.0 unscoped passage record on this device
+            // Seamless fallback to legacy pre-v4.9.1 unscoped passage record on this device
             const legReq = store.get(passageId);
             legReq.onsuccess = () => resolve(legReq.result || readLocalFallback());
             legReq.onerror = () => resolve(readLocalFallback());
@@ -3170,6 +3202,8 @@ function doPost(e) {
       t3AiAllFilter: 'all',
       t2OpenOptEv: {},
       t2OpenTableQ: {},
+      pdfSentScope: 'all',
+      pdfCustomSents: {},
       t4Sub: 'paraMap',
       hlMode: 'criteria',
       zoom: 100,
@@ -3487,6 +3521,8 @@ function doPost(e) {
       app._revealUnansweredKey = false;
       app.t2OpenOptEv = {};
       app.t2OpenTableQ = {};
+      app.pdfSentScope = 'all';
+      app.pdfCustomSents = {};
       app.t3RevealPara = {};
       app.reconParaIdx = 0;
       setBlindPassageMode(false);
@@ -7812,7 +7848,10 @@ ${JSON.stringify(payload)}`;
       return `<div class="rounded-2xl border-2 border-brand-300 bg-gradient-to-b from-brand-50/70 to-white p-3.5 space-y-2.5 text-xs shadow-2xs">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <span class="font-extrabold text-brand-950 text-xs">📊 지문 구조 시각 도식화</span>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${d._autoSynthesized ? 'bg-slate-200 text-slate-700' : 'bg-brand-700 text-white'}">${d._autoSynthesized ? '기존 분석 자동 도식화' : 'AI 전용 도식'}</span>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${d._autoSynthesized ? 'bg-slate-200 text-slate-700' : 'bg-brand-700 text-white'}">${d._autoSynthesized ? '기존 분석 자동 도식화' : 'AI 전용 도식'}</span>
+            <button type="button" data-openpdf-preset="dims_diagram" class="px-2 py-0.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-extrabold transition">🖨️ 도식 PDF</button>
+          </div>
         </div>
         ${d.title ? `<div class="font-extrabold text-slate-900 text-[12px] leading-snug">${escHtml(d.title)}</div>` : ''}
         ${d.formula ? `<div class="rounded-xl bg-slate-900 text-teal-100 px-3 py-2 text-[11px] font-bold leading-relaxed">⚡ 핵심 축/관계: ${escHtml(d.formula)}</div>` : ''}
@@ -7922,7 +7961,10 @@ ${JSON.stringify(payload)}`;
           html += `<div class="rounded-2xl border border-slate-200 bg-white p-3.5 space-y-2 text-xs">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <div class="font-extrabold text-slate-800">📝 문항별 채점 &amp; 해설</div>
-              ${verifyChip}
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${verifyChip}
+                <button type="button" data-openpdf-preset="compare_evidence" class="px-2 py-0.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-extrabold transition">🖨️ 채점·근거표 PDF</button>
+              </div>
             </div>
             ${hideSpoiler ? `<div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-center space-y-2 text-xs">
               <div class="font-extrabold text-amber-950">🔒 아직 문항을 풀지 않아 정답·해설을 가려 두었습니다</div>
@@ -8810,8 +8852,11 @@ ${JSON.stringify(payload)}`;
 
         const flt = app.t3AiAllFilter || 'all';
         const md = ai.multiDimAnalysis || {};
+        const starredMap = app.state.starredSentences || (app.state.starredSentences = {});
+        const starredCnt = Object.keys(starredMap).filter(k => starredMap[k]).length;
         const analyzedCount = sents.filter(s => !!s.aiFlow).length;
         const missingCount = sents.length - analyzedCount;
+        const curPdfPreset = flt === 'para' ? 'paras' : flt === 'key' ? 'sentences_key' : flt === 'starred' ? 'sentences_starred' : 'sentences';
         const pacingMeta = {
           HOLD: { lbl: '🔴 정독', cls: 'bg-crimson-100 text-crimson-800 border-crimson-200' },
           MARK: { lbl: '🟡 체크', cls: 'bg-amber-100 text-amber-800 border-amber-200' },
@@ -8825,12 +8870,17 @@ ${JSON.stringify(payload)}`;
                 <div class="font-extrabold text-teal-200">👁️ AI 문단·문장 한눈에 보기 (필기 칸 제외)</div>
                 <div class="text-[10.5px] text-slate-300 mt-0.5">전 문단 ${paras.length}개 · AI 분석 ${analyzedCount}/${sents.length}문장 · 문장을 탭하면 왼쪽 지문으로 바로 이동합니다.</div>
               </div>
-              ${missingCount > 0 ? `<button type="button" id="backfillAllSentsBtn" class="px-2.5 py-1 rounded-lg bg-crimson-600 hover:bg-crimson-700 text-white text-[10.5px] font-extrabold">🧠 빠진 ${missingCount}문장 채우기</button>` : ''}
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" data-openpdf-preset="${curPdfPreset}" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-[10.5px] font-extrabold shadow-xs transition">🖨️ 문장분석 PDF</button>
+                ${starredCnt > 0 ? `<button type="button" data-openpdf-preset="sentences_starred" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10.5px] font-extrabold shadow-xs transition">⭐ 찜(${starredCnt}) PDF</button>` : ''}
+                ${missingCount > 0 ? `<button type="button" id="backfillAllSentsBtn" class="px-2.5 py-1 rounded-lg bg-crimson-600 hover:bg-crimson-700 text-white text-[10.5px] font-extrabold">🧠 빠진 ${missingCount}문장 채우기</button>` : ''}
+              </div>
             </div>
             <div class="flex items-center gap-1 flex-wrap">
               <button type="button" data-aiall-filter="all" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${flt === 'all' ? 'bg-brand-500 text-white' : 'bg-white/10 text-slate-200 hover:bg-white/20'}">📚 문단 + 전 문장</button>
               <button type="button" data-aiall-filter="para" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${flt === 'para' ? 'bg-brand-500 text-white' : 'bg-white/10 text-slate-200 hover:bg-white/20'}">🗂️ 문단 요약만</button>
               <button type="button" data-aiall-filter="key" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${flt === 'key' ? 'bg-crimson-500 text-white' : 'bg-white/10 text-slate-200 hover:bg-white/20'}">🔥 핵심·함정 문장만</button>
+              <button type="button" data-aiall-filter="starred" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${flt === 'starred' ? 'bg-amber-500 text-white' : 'bg-white/10 text-amber-200 hover:bg-white/20'}">⭐ 찜한 문장만 (${starredCnt})</button>
             </div>
           </div>
         `;
@@ -8858,6 +8908,8 @@ ${JSON.stringify(payload)}`;
             ? []
             : flt === 'key'
             ? pSents.filter(s => s.aiFlow && (String(s.aiFlow.pacing || '').toUpperCase() === 'HOLD' || (s.aiFlow.trapAlert && s.aiFlow.trapAlert.trim())))
+            : flt === 'starred'
+            ? pSents.filter(s => !!starredMap[s.key])
             : pSents;
 
           html += `<div class="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-2xs text-xs">
@@ -8880,13 +8932,15 @@ ${JSON.stringify(payload)}`;
                 ${shownSents.map(s => {
                   const sf = s.aiFlow;
                   const pm = pacingMeta[String(sf?.pacing || 'MARK').toUpperCase()] || pacingMeta.MARK;
-                  return `<div class="p-2.5 hover:bg-slate-50/80 transition space-y-1 text-[11px]">
+                  const isStarred = !!starredMap[s.key];
+                  return `<div class="p-2.5 ${isStarred ? 'bg-amber-50/50' : 'hover:bg-slate-50/80'} transition space-y-1 text-[11px]">
                     <div class="flex items-start justify-between gap-2">
                       <button type="button" data-jump-para="${s.paraIdx}" data-jump-sentidx="${s.sentIdx}" data-jump-quote="${escHtml(s.text)}" class="text-left group flex-1 min-w-0">
                         <span class="inline-block px-1.5 py-0.2 rounded bg-slate-200 text-slate-800 text-[10px] font-extrabold mr-1">${s.paraIdx + 1}-${s.sentIdx}</span>
                         <span class="inline-block px-1.5 py-0.2 rounded border text-[9.5px] font-extrabold mr-1 ${pm.cls}">${pm.lbl}</span>
                         <span class="text-slate-800 font-semibold group-hover:text-brand-700 leading-snug">${escHtml(s.text)}</span>
                       </button>
+                      <button type="button" data-star-sent="${s.key}" class="px-1.5 py-0.5 rounded-md border text-[10.5px] font-extrabold shrink-0 transition ${isStarred ? 'bg-amber-400 text-slate-950 border-amber-500' : 'bg-white text-slate-400 border-slate-200 hover:border-amber-400 hover:text-amber-600'}" title="PDF 출력 찜하기">${isStarred ? '⭐ 찜' : '☆'}</button>
                     </div>
                     ${sf ? `<div class="pl-1 space-y-0.5 text-[10.5px] leading-relaxed">
                       ${sf.aiThought ? `<div class="text-brand-950"><b>🧠 AI 사고:</b> ${escHtml(sf.aiThought)}</div>` : ''}
@@ -8896,7 +8950,7 @@ ${JSON.stringify(payload)}`;
                     </div>` : `<div class="pl-1 text-[10.5px] text-slate-400">아직 분석되지 않은 문장</div>`}
                   </div>`;
                 }).join('')}
-              </div>` : (flt === 'key' ? '<div class="text-[10.5px] text-slate-400 px-1">이 문단에 핵심(HOLD)·함정 표시 문장이 없습니다.</div>' : '')}
+              </div>` : (flt === 'key' ? '<div class="text-[10.5px] text-slate-400 px-1">이 문단에 핵심(HOLD)·함정 표시 문장이 없습니다.</div>' : flt === 'starred' ? '<div class="text-[10.5px] text-slate-400 px-1">이 문단에 찜한 문장이 없습니다. (☆를 눌러 찜해 보세요)</div>' : '')}
             </div>
           </div>`;
         }
@@ -9049,6 +9103,7 @@ ${JSON.stringify(payload)}`;
                     </span>
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-star-sent="${s.key}" class="px-1.5 py-0.5 rounded-md border text-[10.5px] font-extrabold transition ${(app.state.starredSentences || {})[s.key] ? 'bg-amber-400 text-slate-950 border-amber-500' : 'bg-white text-slate-400 border-slate-200 hover:border-amber-400 hover:text-amber-600'}" title="PDF 출력 찜하기">${(app.state.starredSentences || {})[s.key] ? '⭐' : '☆'}</button>
                     <button type="button" data-toggle-sent-ai="${s.key}" data-has-ai="${af ? '1' : '0'}" class="px-2 py-0.5 rounded-md border text-[10.5px] font-extrabold transition ${sentBtnCls}">${sentBtnLabel}</button>
                     <button type="button" data-loc-para="${pIdx}" data-loc-sent="${escHtml(s.text)}" class="jump-sent-btn text-[11px] font-bold text-brand-700 hover:underline">📍 위치</button>
                   </div>
@@ -9272,7 +9327,10 @@ ${JSON.stringify(payload)}`;
 
       if (app.t4Sub === 'paraMap') {
         const list = ai.paragraphBacktrack || [];
-        box.innerHTML = list.map(pb => `
+        box.innerHTML = `<div class="flex items-center justify-between gap-2 bg-slate-100 rounded-xl px-3 py-1.5 text-[11px]">
+          <span class="font-bold text-slate-600">문단별 출제 포인트 (${list.length}문단)</span>
+          <button type="button" data-openpdf-preset="backtrack" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10.5px] font-extrabold transition">🖨️ 역추적·근거표 PDF</button>
+        </div>` + list.map(pb => `
           <div class="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs space-y-2 text-xs">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 flex-wrap">
@@ -9320,8 +9378,11 @@ ${JSON.stringify(payload)}`;
 
         box.innerHTML = `
           <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex flex-wrap gap-1">${qPills}</div>
+              <button type="button" data-openpdf-preset="backtrack" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10.5px] font-extrabold transition shrink-0">🖨️ 5선지 근거표 PDF</button>
+            </div>
             <div class="flex flex-wrap gap-1">${typePills}</div>
-            <div class="flex flex-wrap gap-1">${qPills}</div>
           </div>
           <div class="space-y-2.5">
             ${filtered.map(o => {
@@ -10513,28 +10574,189 @@ ${paraText}
     /* =====================================================================
        16. A4 INTEGRATED PDF REPORT GENERATOR (Live Preview + html2pdf + Print)
        ===================================================================== */
+    function renderVisualDiagramPdfHtml(ai, passage) {
+      const rawD = ai?.visualDiagram;
+      const hasRaw = rawD && ((Array.isArray(rawD.steps) && rawD.steps.length) || (rawD.matrix && Array.isArray(rawD.matrix.rows) && rawD.matrix.rows.length));
+      const d = hasRaw ? rawD : buildFallbackDiagram(ai, passage);
+      if (!d) return '';
+      const stepsHtml = (Array.isArray(d.steps) && d.steps.length) ? d.steps.map((st, idx) => `
+        <div class="pdf-avoid-break" style="border:1px solid #cbd5e1;border-left:4px solid #0f766e;background:#ffffff;border-radius:8px;padding:7px 10px;font-size:11.5px;">
+          <div><span style="display:inline-block;background:#f0fdfa;border:1px solid #99f6e4;color:#115e59;border-radius:4px;padding:1px 6px;font-size:10px;font-weight:800;margin-right:5px;">${escHtml(st.step || String(idx + 1))} · ${escHtml(st.tag || '전개')}</span><b style="color:#0f172a;">${escHtml(st.label || '')}</b>${st.paraIdx != null && !Number.isNaN(Number(st.paraIdx)) ? ` <span style="color:#0f766e;font-size:10px;font-weight:700;">(${Number(st.paraIdx) + 1}문단)</span>` : ''}</div>
+          ${st.detail ? `<div style="color:#475569;margin-top:3px;font-size:11px;">${escHtml(st.detail)}</div>` : ''}
+        </div>
+        ${idx < d.steps.length - 1 ? '<div style="text-align:center;color:#0f766e;font-size:12px;font-weight:900;line-height:1.1;margin:2px 0;">↓</div>' : ''}
+      `).join('') : '';
+
+      const matrixHtml = (d.matrix && Array.isArray(d.matrix.headers) && d.matrix.headers.length && Array.isArray(d.matrix.rows) && d.matrix.rows.length) ? `
+        <table style="width:100%;border-collapse:collapse;font-size:11px;margin-top:10px;">
+          <thead><tr style="background:#1e293b;color:#ffffff;">${d.matrix.headers.map(h => `<th style="border:1px solid #334155;padding:6px;text-align:left;font-weight:800;">${escHtml(h)}</th>`).join('')}</tr></thead>
+          <tbody>${d.matrix.rows.map((row, ri) => `<tr style="background:${ri % 2 === 1 ? '#f8fafc' : '#ffffff'};">${(Array.isArray(row) ? row : []).map((cell, ci) => `<td style="border:1px solid #cbd5e1;padding:6px;vertical-align:top;${ci === 0 ? 'font-weight:800;color:#115e59;background:#f0fdfa;' : 'color:#334155;'}">${escHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>` : '';
+
+      return `<div class="pdf-section">
+        <h2 style="font-size:14px;font-weight:800;color:#0f766e;border-left:4px solid #0f766e;padding-left:8px;margin:0 0 8px;">📊 지문 구조 시각 도식화</h2>
+        ${d.title ? `<div style="font-size:12.5px;font-weight:800;color:#0f172a;margin-bottom:6px;">${escHtml(d.title)}</div>` : ''}
+        ${d.formula ? `<div class="pdf-avoid-break" style="background:#0f172a;color:#ccfbf1;border-radius:8px;padding:8px 12px;font-size:11.5px;font-weight:700;margin-bottom:8px;">⚡ 핵심 축·관계식: ${escHtml(d.formula)}</div>` : ''}
+        ${stepsHtml}
+        ${matrixHtml}
+      </div>`;
+    }
+
+    function renderPdfSentFilterControls() {
+      const box = $('pdfSentFilterBox');
+      const btnsEl = $('pdfSentScopeBtns');
+      const pickerEl = $('pdfSentCustomPicker');
+      if (!box || !btnsEl || !pickerEl) return;
+
+      const sentChecked = !!$('pdfSecSentences')?.checked;
+      box.classList.toggle('opacity-45', !sentChecked);
+      box.classList.toggle('pointer-events-none', !sentChecked);
+
+      const p = app.passage;
+      const ai = app.state?.aiAnalysis || {};
+      const allSents = getNumberedPassageSentences(p);
+      const starredMap = app.state?.starredSentences || {};
+      const starredCnt = allSents.filter(s => !!starredMap[s.key]).length;
+      const keyCnt = allSents.filter(s => {
+        const sf = findAiSentenceFlow(ai.sentenceFlows || [], s);
+        return sf && (String(sf.pacing || '').toUpperCase() === 'HOLD' || (sf.trapAlert && sf.trapAlert.trim()));
+      }).length;
+      const customCnt = allSents.filter(s => !!app.pdfCustomSents[s.key]).length;
+      const sc = app.pdfSentScope || 'all';
+
+      const scopes = [
+        { id: 'all', lbl: `전체 (${allSents.length})` },
+        { id: 'key', lbl: `🔥 핵심·함정 (${keyCnt})` },
+        { id: 'starred', lbl: `⭐ 찜만 (${starredCnt})` },
+        { id: 'custom', lbl: `☑️ 직접 고르기${customCnt ? ' (' + customCnt + ')' : ''}` }
+      ];
+      btnsEl.innerHTML = scopes.map(item => `
+        <button type="button" data-pdf-sentscope="${item.id}" class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold transition ${sc === item.id ? 'bg-brand-700 text-white border-brand-700' : 'bg-slate-50 text-slate-600 border-slate-300 hover:bg-brand-50'}">${item.lbl}</button>
+      `).join('');
+
+      if (sc === 'custom') {
+        pickerEl.classList.remove('hidden');
+        const paras = p?.paragraphs || [];
+        let pHtml = `<div class="flex items-center justify-between pb-1 border-b border-slate-200">
+          <span class="font-extrabold text-slate-700">출력할 문단·문장 체크</span>
+          <div class="flex items-center gap-1">
+            <button type="button" data-pdf-custom-bulk="all" class="text-[10px] font-bold text-brand-700 hover:underline">전체</button>
+            <span class="text-slate-300">|</span>
+            <button type="button" data-pdf-custom-bulk="none" class="text-[10px] font-bold text-crimson-600 hover:underline">해제</button>
+          </div>
+        </div>`;
+        for (let pIdx = 0; pIdx < paras.length; pIdx++) {
+          const pSents = allSents.filter(s => s.paraIdx === pIdx);
+          const allPChecked = pSents.length > 0 && pSents.every(s => !!app.pdfCustomSents[s.key]);
+          pHtml += `<div class="space-y-1">
+            <label class="inline-flex items-center gap-1.5 font-extrabold text-brand-900 cursor-pointer">
+              <input type="checkbox" data-pdf-custom-para="${pIdx}" ${allPChecked ? 'checked' : ''} class="rounded text-brand-700" />
+              <span>${pIdx + 1}문단 전체 (${pSents.length}문장)</span>
+            </label>
+            <div class="flex flex-wrap gap-1 pl-4">
+              ${pSents.map(s => {
+                const ck = !!app.pdfCustomSents[s.key];
+                return `<label class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border cursor-pointer ${ck ? 'bg-brand-50 border-brand-400 text-brand-900 font-extrabold' : 'bg-white border-slate-200 text-slate-500'}">
+                  <input type="checkbox" data-pdf-custom-sent="${s.key}" ${ck ? 'checked' : ''} class="hidden" />
+                  <span>${s.paraIdx + 1}-${s.sentIdx}</span>
+                </label>`;
+              }).join('')}
+            </div>
+          </div>`;
+        }
+        pickerEl.innerHTML = pHtml;
+      } else {
+        pickerEl.classList.add('hidden');
+      }
+    }
+
+    function applyPdfPreset(preset) {
+      const setMap = (obj) => {
+        const ids = ['pdfSecPassage','pdfSecDiagram','pdfSecCompare','pdfSecDims','pdfSecParaSummary','pdfSecSentences','pdfSecBacktrack','pdfSecNotes','pdfSecCheat'];
+        ids.forEach(id => {
+          const el = $(id);
+          if (el) el.checked = !!obj[id];
+        });
+      };
+      if (preset === 'all') {
+        setMap({ pdfSecPassage: 1, pdfSecDiagram: 1, pdfSecCompare: 1, pdfSecDims: 1, pdfSecParaSummary: 1, pdfSecSentences: 1, pdfSecBacktrack: 1, pdfSecNotes: 1, pdfSecCheat: 0 });
+        app.pdfSentScope = 'all';
+      } else if (preset === 'none') {
+        setMap({});
+      } else if (preset === 'sentences') {
+        setMap({ pdfSecDiagram: 1, pdfSecParaSummary: 1, pdfSecSentences: 1 });
+        app.pdfSentScope = 'all';
+      } else if (preset === 'sentences_key') {
+        setMap({ pdfSecDiagram: 1, pdfSecParaSummary: 1, pdfSecSentences: 1 });
+        app.pdfSentScope = 'key';
+      } else if (preset === 'sentences_starred') {
+        setMap({ pdfSecSentences: 1 });
+        app.pdfSentScope = 'starred';
+      } else if (preset === 'paras') {
+        setMap({ pdfSecDiagram: 1, pdfSecParaSummary: 1 });
+      } else if (preset === 'dims_diagram') {
+        setMap({ pdfSecDiagram: 1, pdfSecDims: 1 });
+      } else if (preset === 'compare_evidence') {
+        setMap({ pdfSecCompare: 1, pdfSecBacktrack: 1 });
+      } else if (preset === 'backtrack') {
+        setMap({ pdfSecParaSummary: 1, pdfSecBacktrack: 1 });
+      }
+      renderPdfSentFilterControls();
+      refreshPdfPreview();
+    }
+
+    function refreshPdfPreview() {
+      const el = $('pdfPreviewContainer');
+      if (el) el.innerHTML = buildPdfReportHtml();
+    }
+
     function buildPdfReportHtml() {
       const p = app.passage;
       const st = app.state;
       const ai = st.aiAnalysis;
-      const incPassage = $('pdfSecPassage').checked;
-      const incNotes = $('pdfSecNotes').checked;
-      const incCompare = $('pdfSecCompare').checked;
-      const incMulti = $('pdfSecMultiDim').checked;
-      const incBack = $('pdfSecBacktrack').checked;
-      const incCheat = $('pdfSecCheat').checked;
+      const incPassage = !!$('pdfSecPassage')?.checked;
+      const incDiagram = !!$('pdfSecDiagram')?.checked;
+      const incCompare = !!$('pdfSecCompare')?.checked;
+      const incDims = !!$('pdfSecDims')?.checked;
+      const incParaSum = !!$('pdfSecParaSummary')?.checked;
+      const incSentences = !!$('pdfSecSentences')?.checked;
+      const incBack = !!$('pdfSecBacktrack')?.checked;
+      const incNotes = !!$('pdfSecNotes')?.checked;
+      const incCheat = !!$('pdfSecCheat')?.checked;
       const circled = ['', '①', '②', '③', '④', '⑤'];
 
+      const anyChecked = incPassage || incDiagram || incCompare || incDims || incParaSum || incSentences || incBack || incNotes || incCheat;
+      if (!anyChecked) {
+        return `<div style="padding:48px 20px;text-align:center;color:#64748b;font-size:13px;">
+          <div style="font-size:28px;margin-bottom:8px;">☑️</div>
+          <div style="font-weight:800;color:#0f172a;margin-bottom:4px;">출력할 분석 항목을 선택해 주세요</div>
+          <div>왼쪽 체크박스 또는 상단 빠른 프리셋(🌊 문장분석만 · ⭐ 찜한 문장 · 📊 도식·입체 · 🔍 선지근거표)을 눌러 원하는 부분만 골라 PDF로 출력할 수 있습니다.</div>
+        </div>`;
+      }
+
       const nowStr = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
+      const selectedTags = [
+        incPassage ? '지문 원문' : '',
+        incDiagram ? '시각 도식화' : '',
+        incCompare ? '사고 비교·채점' : '',
+        incDims ? '입체 다층 축' : '',
+        incParaSum ? '문단 요약' : '',
+        incSentences ? (app.pdfSentScope === 'starred' ? '⭐ 찜한 문장분석' : app.pdfSentScope === 'key' ? '🔥 핵심·함정 문장분석' : app.pdfSentScope === 'custom' ? '☑️ 선택 문장분석' : '전 문장 정밀분석') : '',
+        incBack ? '5선지 근거표' : '',
+        incNotes ? '내 필기·사진' : '',
+        incCheat ? '7대 유형 치트시트' : ''
+      ].filter(Boolean);
+
       let html = `
         <div class="pdf-section border-b-2 border-teal-700 pb-4 mb-5 flex items-end justify-between">
           <div>
-            <div style="font-size:11px;font-weight:800;color:#0f766e;letter-spacing:0.06em;">LEET RT독해 · 20개년 AI 코칭 스튜디오 통합 리포트</div>
-            <h1 style="font-size:20px;font-weight:800;margin:4px 0 2px;color:#0f172a;">${escHtml(p.year)}학년도 [${escHtml(p.qRange)}] ${escHtml(p.title)}</h1>
-            <div style="font-size:11.5px;color:#64748b;">영역: ${escHtml(p.field || '언어이해')} · 작성일: ${nowStr} · 학습자: ${escHtml(app.user?.name || '최지현')}</div>
+            <div style="font-size:11px;font-weight:800;color:#0f766e;letter-spacing:0.06em;">LEET RT독해 · 맞춤 선택 분석 리포트</div>
+            <h1 style="font-size:20px;font-weight:800;margin:4px 0 3px;color:#0f172a;">${escHtml(p.year)}학년도 [${escHtml(p.qRange)}] ${escHtml(p.title)}</h1>
+            <div style="font-size:11px;color:#64748b;">영역: ${escHtml(p.field || '언어이해')} · 작성일: ${nowStr} · 학습자: ${escHtml(app.user?.name || '최지현')}</div>
+            <div style="font-size:10.5px;color:#0f766e;font-weight:700;margin-top:4px;">포함 항목: ${escHtml(selectedTags.join(' · '))}</div>
           </div>
           <div style="text-align:right;font-size:11px;color:#64748b;">
-            ${ai?.score ? `<div style="font-size:20px;font-weight:900;color:#be123c;">${escHtml(ai.score)}점</div>` : ''}
+            ${ai?.score != null ? `<div style="font-size:20px;font-weight:900;color:#be123c;">${escHtml(ai.score)}점</div>` : ''}
             <div>소요시간 ${$('timerDisplay').textContent}</div>
           </div>
         </div>`;
@@ -10562,7 +10784,7 @@ ${paraText}
         }).join('');
 
         html += `<div class="pdf-section">
-          <h2 style="font-size:14px;font-weight:800;color:#0f766e;border-left:4px solid #0f766e;padding-left:8px;margin:0 0 10px;">지문 원문 &amp; 내 형광펜 표시</h2>
+          <h2 style="font-size:14px;font-weight:800;color:#0f766e;border-left:4px solid #0f766e;padding-left:8px;margin:0 0 10px;">📄 지문 원문 &amp; 내 형광펜 표시</h2>
           <div style="font-size:10.5px;margin-bottom:8px;color:#475569;">
             <span class="pdf-hl-criteria">기준점</span> &nbsp;
             <span class="pdf-hl-axis1">1축</span> &nbsp;
@@ -10573,29 +10795,15 @@ ${paraText}
         </div>`;
       }
 
-      // Section 2: Notes & Offline Photos
-      const exportedNotePng = app.surfaces.note?.exportPngDataUrl() || st.noteDataUrl || '';
-      if (incNotes && (st.memo || exportedNotePng || (st.photos && st.photos.length))) {
-        html += `<div class="pdf-section pdf-avoid-break">
-          <h2 style="font-size:14px;font-weight:800;color:#0f766e;border-left:4px solid #0f766e;padding-left:8px;margin:0 0 10px;">내 손글씨 노트 · 메타 메모 &amp; 오프라인 필기 사진</h2>`;
-        if (st.memo) {
-          html += `<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:10px;white-space:pre-line;"><b>✍️ 메타 메모:</b>\n${escHtml(st.memo)}</div>`;
-        }
-        if (exportedNotePng) {
-          html += `<div style="margin-bottom:10px;"><div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;">손글씨 스냅샷</div><img src="${exportedNotePng}" style="max-width:100%;max-height:180px;border:1px solid #cbd5e1;border-radius:8px;" /></div>`;
-        }
-        if (st.photos && st.photos.length) {
-          html += `<div style="display:grid;grid-template-columns:1fr;gap:10px;">` +
-            st.photos.map((ph, idx) => `<div class="pdf-avoid-break"><div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;">📷 오프라인 사진 ${idx + 1}쪽</div><img src="${ph.dataUrl}" style="max-width:100%;max-height:420px;object-fit:contain;border:1px solid #cbd5e1;border-radius:8px;" /></div>`).join('') +
-            `</div>`;
-        }
-        html += `</div>`;
+      // Section 2: Visual Structure Diagram
+      if (incDiagram && ai) {
+        html += renderVisualDiagramPdfHtml(ai, p);
       }
 
-      // Section 3: 1부 사고 비교
+      // Section 3: 1부 사고 비교 & 채점 해설
       if (incCompare && ai) {
         html += `<div class="pdf-section">
-          <h2 style="font-size:14px;font-weight:800;color:#be123c;border-left:4px solid #be123c;padding-left:8px;margin:0 0 10px;">1부. 내 사고 vs AI 뼈대 비교 &amp; 문항 해설</h2>
+          <h2 style="font-size:14px;font-weight:800;color:#be123c;border-left:4px solid #be123c;padding-left:8px;margin:0 0 10px;">📝 내 사고 vs AI 뼈대 비교 &amp; 채점 해설</h2>
           <div class="pdf-avoid-break" style="background:#fff1f2;border:1px solid #fecdd3;border-radius:10px;padding:12px;font-size:12px;margin-bottom:10px;">
             <b>종합 피드백 (${escHtml(ai.score ?? '-')}점):</b> ${escHtml(ai.summary || '')}
           </div>`;
@@ -10612,18 +10820,25 @@ ${paraText}
           </table>`;
         }
         if (Array.isArray(ai.questionFeedback) && ai.questionFeedback.length) {
-          html += ai.questionFeedback.map(qf => `<div class="pdf-avoid-break" style="border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;font-size:11.5px;margin-bottom:6px;">
-            <b>${qf.num}번 (정답 ${circled[qf.correct] || qf.correct})</b>: ${escHtml(qf.explanation || '')}
-          </div>`).join('');
+          const ansMap = st.answers || {};
+          html += ai.questionFeedback.map(qf => {
+            const off = getOfficialAnswer(p?.year, qf.num, p?.id);
+            const cor = off || Number(qf.correct) || 0;
+            const my = ansMap[qf.num] || 0;
+            const myStr = !my ? '미선택' : (Number(my) === cor ? `내 답 ${circled[my]} (정답 ✓)` : `내 답 ${circled[my]} (오답)`);
+            return `<div class="pdf-avoid-break" style="border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;font-size:11.5px;margin-bottom:6px;">
+              <b>${qf.num}번 · 정답 ${circled[cor] || cor}</b> <span style="color:#64748b;font-size:10.5px;">[${myStr}]</span>: ${escHtml(qf.explanation || '')}
+            </div>`;
+          }).join('');
         }
         html += `</div>`;
       }
 
-      // Section 4: 2부 입체 다층 축 · 문장 흐름
-      if (incMulti && ai && (ai.multiDimAnalysis || ai.sentenceFlows)) {
-        const md = ai.multiDimAnalysis || {};
+      // Section 4: 입체 다층 축 · 거시 흐름 · 출제자 전략
+      if (incDims && ai && ai.multiDimAnalysis) {
+        const md = ai.multiDimAnalysis;
         html += `<div class="pdf-section">
-          <h2 style="font-size:14px;font-weight:800;color:#0f766e;border-left:4px solid #0f766e;padding-left:8px;margin:0 0 10px;">2부. 입체 다층 축 · 핵심 쟁점 &amp; 문장별 흐름·AI 사고</h2>`;
+          <h2 style="font-size:14px;font-weight:800;color:#0f766e;border-left:4px solid #0f766e;padding-left:8px;margin:0 0 10px;">🧭 입체 다층 축 · 거시 흐름 &amp; 출제자 전략</h2>`;
         if (md.macroFlow || (Array.isArray(md.structuralFeatures) && md.structuralFeatures.length) || md.examStrategy) {
           html += `<div class="pdf-avoid-break" style="background:#0f172a;color:#ffffff;border-radius:10px;padding:12px 14px;font-size:11.5px;margin-bottom:10px;line-height:1.55;">
             <div style="font-size:10px;color:#5eead4;font-weight:800;margin-bottom:4px;">🧭 글 전체 거시 흐름 · 구조적 특징 &amp; 출제자 독해 전략</div>
@@ -10634,90 +10849,162 @@ ${paraText}
           </div>`;
         }
         if (md.coreIssue) {
-          html += `<div class="pdf-avoid-break" style="background:#1e293b;color:#ffffff;border-radius:10px;padding:12px;font-size:12px;margin-bottom:10px;">
+          html += `<div class="pdf-avoid-break" style="background:#1e293b;color:#ffffff;border-radius:10px;padding:11px 12px;font-size:12px;margin-bottom:10px;">
             <div style="font-size:10px;color:#5eead4;font-weight:800;">CORE ISSUE · 핵심 쟁점</div>
             <div style="font-weight:800;margin-top:2px;">${escHtml(md.coreIssue)}</div>
           </div>`;
         }
         if (Array.isArray(md.dimensions) && md.dimensions.length) {
-          html += md.dimensions.map(d => `<div class="pdf-avoid-break" style="border:${d.isFocus ? '2px solid #e11d48' : '1px solid #cbd5e1'};background:${d.isFocus ? '#fff1f2' : '#ffffff'};border-radius:8px;padding:9px 12px;margin-bottom:7px;font-size:11.5px;">
-            <div style="font-weight:800;">${escHtml(d.name)} ${d.isFocus ? '<span style="color:#be123c;">[★ 근본 초점]</span>' : ''}</div>
-            <div style="margin:4px 0;font-weight:700;color:#0f766e;">${escHtml(d.leftLabel)} &nbsp;◀──▶&nbsp; ${escHtml(d.rightLabel)}</div>
-            <div style="color:#475569;">${escHtml(d.role || '')}</div>
-          </div>`).join('');
+          html += md.dimensions.map(d => {
+            const sidesText = Array.isArray(d.sides) && d.sides.length
+              ? d.sides.map(sd => `<b>${escHtml(sd.label || '')}</b>: ${escHtml(sd.core || '')}`).join(' &nbsp;↔&nbsp; ')
+              : (d.leftLabel || d.rightLabel ? `${escHtml(d.leftLabel || '')} &nbsp;◀──▶&nbsp; ${escHtml(d.rightLabel || '')}` : '');
+            return `<div class="pdf-avoid-break" style="border:${d.isFocus ? '2px solid #e11d48' : '1px solid #cbd5e1'};background:${d.isFocus ? '#fff1f2' : '#ffffff'};border-radius:8px;padding:9px 12px;margin-bottom:7px;font-size:11.5px;">
+              <div style="font-weight:800;">${escHtml(d.name || d.layerTag || '')} ${d.isFocus ? '<span style="color:#be123c;">[★ 근본 초점]</span>' : ''}</div>
+              ${d.criterion ? `<div style="font-size:11px;color:#0f766e;font-weight:700;margin-top:2px;">기준: ${escHtml(d.criterion)}</div>` : ''}
+              ${sidesText ? `<div style="margin:4px 0;color:#0f172a;">${sidesText}</div>` : ''}
+              ${(d.role || d.summary) ? `<div style="color:#475569;">${escHtml(d.role || d.summary || '')}</div>` : ''}
+            </div>`;
+          }).join('');
         }
         if (md.focusReason) {
-          html += `<div class="pdf-avoid-break" style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:9px 12px;font-size:11.5px;margin-bottom:12px;"><b>💡 초점 이유:</b> ${escHtml(md.focusReason)}</div>`;
+          html += `<div class="pdf-avoid-break" style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:9px 12px;font-size:11.5px;margin-bottom:8px;"><b>💡 초점 이유:</b> ${escHtml(md.focusReason)}</div>`;
         }
-        if (Array.isArray(ai.sentenceFlows) && ai.sentenceFlows.length) {
-          html += ai.sentenceFlows.map(sf => `<div class="pdf-avoid-break" style="border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:11.5px;">
-            <div style="font-weight:800;color:#0f172a;margin-bottom:4px;">[${escHtml(sf.id)}] ${escHtml(sf.axisTag || '')}</div>
-            <div style="background:#f8fafc;padding:7px 9px;border-radius:6px;margin-bottom:5px;">${escHtml(sf.text)}</div>
-            <div style="margin-bottom:4px;"><b style="color:#b45309;">💡 불 켜진 단어:</b> ${(sf.litWords || []).map(lw => `<b>${escHtml(lw.word)}</b>(${escHtml(lw.note)})`).join(' / ')}</div>
-            ${sf.pacing ? `<div style="margin-bottom:3px;font-size:10.5px;color:#be123c;font-weight:700;">⚡ 강약: ${sf.pacing === 'HOLD' ? '🎯 붙잡기' : sf.pacing === 'MARK' ? '📌 위치만 찍기' : '💨 압축 흘리기'}${sf.pacingReason ? ' — ' + escHtml(sf.pacingReason) : ''}</div>` : ''}
-            ${sf.syntaxRelation ? `<div style="margin-bottom:3px;color:#0f172a;"><b>🧩 문장 구조·단어 관계:</b> ${escHtml(sf.syntaxRelation)}</div>` : ''}
-            ${sf.sentenceDelta ? `<div style="margin-bottom:3px;color:#3730a3;"><b>🔀 문장 간 차이·어휘 이유:</b> ${escHtml(sf.sentenceDelta)}</div>` : ''}
-            ${sf.coreQuestion ? `<div style="margin-bottom:3px;color:#92400e;"><b>❓ 핵심 질문:</b> ${escHtml(sf.coreQuestion)}</div>` : ''}
-            <div style="color:#115e59;"><b>🧠 AI 사고:</b> ${escHtml(sf.aiThought || '')}</div>
-            ${sf.trapAlert ? `<div style="margin-top:3px;color:#9f1239;"><b>⚠️ 출제 함정 예고:</b> ${escHtml(sf.trapAlert)}</div>` : ''}
-            ${sf.flowToNext ? `<div style="margin-top:4px;padding-top:4px;border-top:1px dashed #cbd5e1;color:#334155;"><b>──▶ 다음 흐름 [${escHtml(sf.flowToNext.relation || '')}]:</b> ${escHtml(sf.flowToNext.explanation || '')}</div>` : ''}
-          </div>`).join('');
+        if (md.authorStrategy && (md.authorStrategy.overall || (Array.isArray(md.authorStrategy.moves) && md.authorStrategy.moves.length))) {
+          html += `<div class="pdf-avoid-break" style="border:1px solid #cbd5e1;border-radius:8px;padding:9px 12px;font-size:11.5px;background:#f8fafc;">
+            <div style="font-weight:800;color:#1e293b;margin-bottom:4px;">♟️ 글쓴이 논증 전략${md.authorStrategy.patternType ? ` (${escHtml(md.authorStrategy.patternType)})` : ''}</div>
+            ${md.authorStrategy.overall ? `<div style="margin-bottom:5px;color:#334155;">${escHtml(md.authorStrategy.overall)}</div>` : ''}
+            ${Array.isArray(md.authorStrategy.moves) ? md.authorStrategy.moves.map(mv => `<div style="margin-top:3px;font-size:11px;"><b>[${escHtml(mv.paraRange || '')} · ${escHtml(mv.strategyType || '')}]</b> ${escHtml(mv.detail || '')}</div>`).join('') : ''}
+          </div>`;
         }
         html += `</div>`;
       }
 
-      // Section 5: 3부 문단 역추적 & 7대 선지 유형
-      if (incBack && ai && (ai.paragraphBacktrack || ai.optionTransforms)) {
+      // Section 5: 문단별 역할 · 핵심 요약
+      if (incParaSum && ai && Array.isArray(ai.paragraphBacktrack) && ai.paragraphBacktrack.length) {
         html += `<div class="pdf-section">
-          <h2 style="font-size:14px;font-weight:800;color:#0f766e;border-left:4px solid #0f766e;padding-left:8px;margin:0 0 10px;">3부. 문단별 선지 역추적 맵 &amp; 7대 선지 변환 유형 분석</h2>`;
-        if (Array.isArray(ai.paragraphBacktrack) && ai.paragraphBacktrack.length) {
-          html += ai.paragraphBacktrack.map(pb => `<div class="pdf-avoid-break" style="border:1px solid #e2e8f0;border-radius:8px;padding:9px 12px;margin-bottom:7px;font-size:11.5px;">
-            <div style="font-weight:800;">${(pb.paraIdx ?? 0) + 1}문단 · ${escHtml(pb.role || '')} (출제 히트 ${pb.hitCount || 0}회 · ${(pb.linkedOptions || []).join(', ')})</div>
-            <div style="margin:3px 0;color:#334155;">${escHtml(pb.summary || '')}</div>
-            <ul style="margin:4px 0 0;padding-left:18px;color:#0f766e;">${(pb.keyPoints || []).map(kp => `<li>${escHtml(kp)}</li>`).join('')}</ul>
-          </div>`).join('');
+          <h2 style="font-size:14px;font-weight:800;color:#0f766e;border-left:4px solid #0f766e;padding-left:8px;margin:0 0 10px;">🗂️ 문단별 역할 · 핵심 요약 &amp; 출제 포인트</h2>`;
+        html += ai.paragraphBacktrack.map(pb => `<div class="pdf-avoid-break" style="border:1px solid #cbd5e1;border-radius:8px;padding:9px 12px;margin-bottom:7px;font-size:11.5px;background:#ffffff;">
+          <div style="font-weight:800;color:#0f172a;">${(pb.paraIdx ?? 0) + 1}문단 · ${escHtml(pb.role || '')} <span style="color:#be123c;font-size:10.5px;">(출제 히트 ${pb.hitCount || 0}회${(pb.linkedOptions && pb.linkedOptions.length) ? ' · ' + pb.linkedOptions.join(', ') : ''})</span></div>
+          ${pb.summary ? `<div style="margin:4px 0;color:#1e293b;line-height:1.55;">${escHtml(pb.summary)}</div>` : ''}
+          ${pb.criteriaFocus ? `<div style="font-size:11px;color:#0f766e;"><b>🎯 기준점:</b> ${escHtml(pb.criteriaFocus)}</div>` : ''}
+          ${pb.authorMove ? `<div style="font-size:11px;color:#3730a3;"><b>♟️ 논증 전략:</b> ${escHtml(pb.authorMove)}</div>` : ''}
+          ${Array.isArray(pb.keyPoints) && pb.keyPoints.length ? `<ul style="margin:4px 0 0;padding-left:18px;color:#0f766e;font-size:11px;">${pb.keyPoints.map(kp => `<li>${escHtml(kp)}</li>`).join('')}</ul>` : ''}
+        </div>`).join('');
+        html += `</div>`;
+      }
+
+      // Section 6: 🌊 문장별 정밀 분석 (Supports All / Key+Trap / Starred / Custom Picker!)
+      if (incSentences) {
+        const allSents = getNumberedPassageSentences(p);
+        const aiFlows = ai?.sentenceFlows || [];
+        const starredMap = st.starredSentences || {};
+        const sc = app.pdfSentScope || 'all';
+        const matchedList = allSents.map(s => ({ s, sf: findAiSentenceFlow(aiFlows, s) })).filter(({ s, sf }) => {
+          if (sc === 'key') return sf && (String(sf.pacing || '').toUpperCase() === 'HOLD' || (sf.trapAlert && sf.trapAlert.trim()));
+          if (sc === 'starred') return !!starredMap[s.key];
+          if (sc === 'custom') return !!app.pdfCustomSents[s.key];
+          return true;
+        });
+
+        const scopeTitleMap = {
+          all: `전 문장 (${matchedList.length}문장)`,
+          key: `🔥 핵심(정독)·함정 문장만 (${matchedList.length}문장)`,
+          starred: `⭐ 내가 찜한 문장만 (${matchedList.length}문장)`,
+          custom: `☑️ 직접 고른 문장 (${matchedList.length}문장)`
+        };
+
+        html += `<div class="pdf-section">
+          <h2 style="font-size:14px;font-weight:800;color:#0f766e;border-left:4px solid #0f766e;padding-left:8px;margin:0 0 10px;">🌊 문장별 정밀 분석 — ${scopeTitleMap[sc] || ''}</h2>`;
+
+        if (!matchedList.length) {
+          html += `<div style="border:1px dashed #cbd5e1;border-radius:8px;padding:14px;text-align:center;color:#64748b;font-size:11.5px;">
+            ${sc === 'starred' ? '아직 ⭐ 찜한 문장이 없습니다. ③ 입체·문장 → [👁️ AI 한눈에]에서 다시 공부하고 싶은 문장 옆의 ☆를 눌러 찜해 보세요!' : sc === 'custom' ? '왼쪽 [☑️ 직접 고르기] 목록에서 출력할 문단·문장을 체크해 주세요.' : '표시할 문장 분석 데이터가 없습니다. 먼저 [🔴 AI 분석 제출]을 실행해 주세요.'}
+          </div>`;
+        } else {
+          const pbMap = {};
+          (ai?.paragraphBacktrack || []).forEach(pb => { pbMap[pb.paraIdx ?? 0] = pb; });
+          const byPara = {};
+          matchedList.forEach(item => {
+            const pi = item.s.paraIdx;
+            if (!byPara[pi]) byPara[pi] = [];
+            byPara[pi].push(item);
+          });
+
+          Object.keys(byPara).sort((a, b) => Number(a) - Number(b)).forEach(pKey => {
+            const pIdx = Number(pKey);
+            const pb = pbMap[pIdx];
+            html += `<div style="background:#1e293b;color:#ffffff;border-radius:7px;padding:5px 10px;font-size:11.5px;font-weight:800;margin:10px 0 6px;">${pIdx + 1}문단${pb?.role ? ' · ' + escHtml(pb.role) : ''}</div>`;
+            html += byPara[pKey].map(({ s, sf }) => {
+              const pac = String(sf?.pacing || '').toUpperCase();
+              const pacBadge = pac === 'HOLD'
+                ? '<span style="background:#ffe4e6;color:#9f1239;padding:1px 5px;border-radius:4px;font-size:9.5px;font-weight:800;">🔴 정독</span>'
+                : pac === 'MARK'
+                ? '<span style="background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:4px;font-size:9.5px;font-weight:800;">🟡 체크</span>'
+                : pac === 'SKIM'
+                ? '<span style="background:#f1f5f9;color:#475569;padding:1px 5px;border-radius:4px;font-size:9.5px;font-weight:800;">⚪ 스킵</span>'
+                : '';
+              const starTag = starredMap[s.key] ? '<span style="color:#d97706;font-weight:800;margin-left:4px;">⭐</span>' : '';
+              return `<div class="pdf-avoid-break" style="border:1px solid #e2e8f0;border-radius:8px;padding:9px 11px;margin-bottom:7px;font-size:11.2px;line-height:1.55;">
+                <div style="margin-bottom:4px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                  <b style="color:#0f172a;">[${s.paraIdx + 1}-${s.sentIdx}]</b>
+                  ${pacBadge}
+                  ${sf?.axisTag ? `<span style="background:#f0fdfa;border:1px solid #99f6e4;color:#115e59;padding:1px 5px;border-radius:4px;font-size:9.5px;font-weight:700;">${escHtml(sf.axisTag)}</span>` : ''}
+                  ${starTag}
+                </div>
+                <div style="background:#f8fafc;border-left:3px solid #94a3b8;padding:6px 9px;border-radius:4px;margin-bottom:5px;color:#0f172a;font-weight:600;">${escHtml(s.text)}</div>
+                ${sf ? `
+                  ${sf.aiThought ? `<div style="color:#115e59;margin-bottom:3px;"><b>🧠 AI 사고:</b> ${escHtml(sf.aiThought)}</div>` : ''}
+                  ${sf.sentenceDelta ? `<div style="color:#3730a3;margin-bottom:3px;"><b>🔀 앞 문장과 차이·어휘 이유:</b> ${escHtml(sf.sentenceDelta)}</div>` : ''}
+                  ${sf.syntaxRelation ? `<div style="color:#0f172a;margin-bottom:3px;"><b>🧩 단어·문장 구조:</b> ${escHtml(sf.syntaxRelation)}</div>` : ''}
+                  ${Array.isArray(sf.litWords) && sf.litWords.length ? `<div style="margin-bottom:3px;"><b style="color:#b45309;">💡 불 켜진 단어:</b> ${sf.litWords.map(lw => `<b>${escHtml(lw.word)}</b>(${escHtml(lw.note)})`).join(' / ')}</div>` : ''}
+                  ${sf.coreQuestion ? `<div style="color:#92400e;margin-bottom:3px;"><b>❓ 핵심 질문:</b> ${escHtml(sf.coreQuestion)}</div>` : ''}
+                  ${sf.trapAlert ? `<div style="background:#fff1f2;border:1px solid #fecdd3;border-radius:5px;padding:4px 7px;margin-top:3px;color:#9f1239;"><b>⚠️ 출제 함정 예고:</b> ${escHtml(sf.trapAlert)}</div>` : ''}
+                  ${sf.flowToNext && (sf.flowToNext.explanation || sf.flowToNext.relation) ? `<div style="margin-top:4px;padding-top:4px;border-top:1px dashed #cbd5e1;color:#334155;"><b>──▶ 다음 흐름${sf.flowToNext.relation ? ' [' + escHtml(sf.flowToNext.relation) + ']' : ''}:</b> ${escHtml(sf.flowToNext.explanation || '')}</div>` : ''}
+                ` : '<div style="color:#94a3b8;">(아직 AI 분석 전 문장)</div>'}
+              </div>`;
+            }).join('');
+          });
         }
-        if (Array.isArray(ai.optionTransforms) && ai.optionTransforms.length) {
-          html += `<table style="width:100%;border-collapse:collapse;font-size:11px;margin-top:8px;">
-            <thead><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:6px;width:12%;">선지/유형</th><th style="border:1px solid #cbd5e1;padding:6px;width:38%;">원문 근거 ↔ 선지</th><th style="border:1px solid #cbd5e1;padding:6px;">논리 해부 &amp; 헷갈림 방지 팁</th></tr></thead>
+        html += `</div>`;
+      }
+
+      // Section 7: 🔍 5선지 지문 근거표 & 7대 선지 변환 유형
+      if (incBack && ai && Array.isArray(ai.optionTransforms) && ai.optionTransforms.length) {
+        html += `<div class="pdf-section">
+          <h2 style="font-size:14px;font-weight:800;color:#0f766e;border-left:4px solid #0f766e;padding-left:8px;margin:0 0 10px;">🔍 5선지 지문 근거표 &amp; 7대 선지 변환 유형</h2>
+          <table style="width:100%;border-collapse:collapse;font-size:10.8px;">
+            <thead><tr style="background:#1e293b;color:#ffffff;"><th style="border:1px solid #334155;padding:6px;width:14%;">문항·선지</th><th style="border:1px solid #334155;padding:6px;width:16%;">근거 위치</th><th style="border:1px solid #334155;padding:6px;width:34%;">지문 원문 근거 ↔ 선지</th><th style="border:1px solid #334155;padding:6px;">판정 이유 &amp; 함정 팁</th></tr></thead>
             <tbody>${ai.optionTransforms.map(o => {
               const tm = TRANSFORM_TYPES[o.typeCode] || TRANSFORM_TYPES.PARAPHRASE;
-              return `<tr class="pdf-avoid-break">
-                <td style="border:1px solid #cbd5e1;padding:6px;vertical-align:top;"><b>${o.qNum}번 ${circled[o.optNum] || o.optNum}</b>${o.isAnswer ? ' ★' : ''}<br/><span style="color:#be123c;font-weight:700;">${tm.icon} ${tm.label}</span></td>
-                <td style="border:1px solid #cbd5e1;padding:6px;vertical-align:top;"><div style="color:#64748b;margin-bottom:4px;">[원문] ${escHtml(o.sourceQuote || '')}</div><div><b>[선지]</b> ${escHtml(o.optionText || '')}</div></td>
+              const loc = locateOptionEvidence(o, p);
+              return `<tr class="pdf-avoid-break" style="background:${o.isAnswer ? '#f0fdf4' : '#ffffff'};">
+                <td style="border:1px solid #cbd5e1;padding:6px;vertical-align:top;"><b>${o.qNum}번 ${circled[o.optNum] || o.optNum}</b>${o.isAnswer ? ' <span style="color:#be123c;">★정답</span>' : ''}<br/><span style="color:${o.truth === 'TRUE' ? '#047857' : '#be123c'};font-weight:800;">${o.truth === 'TRUE' ? '일치(O)' : '위배(X)'}</span><br/><span style="color:#475569;font-size:10px;">${tm.icon} ${tm.label}</span></td>
+                <td style="border:1px solid #cbd5e1;padding:6px;vertical-align:top;font-weight:800;color:#0f766e;">📍 ${escHtml(loc.locLabel)}</td>
+                <td style="border:1px solid #cbd5e1;padding:6px;vertical-align:top;"><div style="color:#475569;margin-bottom:4px;"><b>[원문]</b> ${escHtml(loc.quoteText || '')}</div><div><b>[선지]</b> ${escHtml(o.optionText || '')}</div></td>
                 <td style="border:1px solid #cbd5e1;padding:6px;vertical-align:top;"><div>${escHtml(o.reason || '')}</div>${o.trapTip ? `<div style="margin-top:4px;color:#b45309;"><b>팁:</b> ${escHtml(o.trapTip)}</div>` : ''}</td>
               </tr>`;
             }).join('')}</tbody>
-          </table>`;
-        }
-        html += `</div>`;
-      }
-
-      // Section 6: Appendix Cheat Sheet
-      if (incCheat) {
-        html += `<div class="pdf-section pdf-avoid-break">
-          <h2 style="font-size:14px;font-weight:800;color:#334155;border-left:4px solid #334155;padding-left:8px;margin:0 0 8px;">부록. 헷갈리는 7대 선지 변환 유형 5초 판별표</h2>
-          <table style="width:100%;border-collapse:collapse;font-size:11px;">
-            <tbody>
-              <tr><td style="border:1px solid #cbd5e1;padding:5px;font-weight:800;width:24%;">🔄 패러프레이징</td><td style="border:1px solid #cbd5e1;padding:5px;">표현·어휘만 바꿨을 뿐 핵심 명제·논리 관계·적용 범위가 100% 동일함.</td></tr>
-              <tr><td style="border:1px solid #cbd5e1;padding:5px;font-weight:800;">↔️ 인과 역전</td><td style="border:1px solid #cbd5e1;padding:5px;">원인(A)과 결과(B)를 뒤집거나 단순 상관·대항 관계를 인과·강화로 왜곡함.</td></tr>
-              <tr><td style="border:1px solid #cbd5e1;padding:5px;font-weight:800;">⏱️ 선후·시간 역전</td><td style="border:1px solid #cbd5e1;padding:5px;">사건·단계의 시간 순서를 뒤바꾸거나 과거/현재 시점 조건을 틀어놓음.</td></tr>
-              <tr><td style="border:1px solid #cbd5e1;padding:5px;font-weight:800;">🔺 상하개념 오류</td><td style="border:1px solid #cbd5e1;padding:5px;">일부(하위)를 전체(상위)로 과잉 일반화하거나 상위 속성을 하위에 억지 대입함.</td></tr>
-              <tr><td style="border:1px solid #cbd5e1;padding:5px;font-weight:800;">🔗 유의어·개념 치환</td><td style="border:1px solid #cbd5e1;padding:5px;">비슷해 보이지만 결이 다른 개념(예: 개연↔필연, 사실↔진실, 구분↔부정)으로 치환함.</td></tr>
-              <tr><td style="border:1px solid #cbd5e1;padding:5px;font-weight:800;">🎯 주체·조건 왜곡</td><td style="border:1px solid #cbd5e1;padding:5px;">주체 A와 B의 입장을 맞바꾸거나 '일부/조건부'를 '항상/무관/유일'로 극단화함.</td></tr>
-              <tr><td style="border:1px solid #cbd5e1;padding:5px;font-weight:800;">💡 추론·적용</td><td style="border:1px solid #cbd5e1;padding:5px;">지문의 원리·입체 축을 새로운 사례나 숨은 전제로 정당하게 확장 적용함.</td></tr>
-            </tbody>
           </table>
         </div>`;
       }
 
+      // Section 8: Notes, User Inline Handwriting & Offline Photos
+      const exportedNotePng = app.surfaces.note?.exportPngDataUrl() || st.noteDataUrl || '';
       const uSent = st.userSentenceNotes || {};
       const uPara = st.userParaNotes || {};
       const sentEntries = Object.entries(uSent).filter(([, v]) => v && ((v.meaning || '').trim() || (Array.isArray(v.strokes) && v.strokes.length)));
       const paraEntries = Object.entries(uPara).filter(([, v]) => v && ((v.role || '').trim() || (v.meaning || '').trim() || (Array.isArray(v.strokes) && v.strokes.length)));
-      if (incMulti && (sentEntries.length || paraEntries.length)) {
+      if (incNotes && (st.memo || exportedNotePng || (st.photos && st.photos.length) || sentEntries.length || paraEntries.length)) {
         html += `<div class="pdf-section">
-          <h2 style="font-size:14px;font-weight:800;color:#0f766e;border-left:4px solid #0f766e;padding-left:8px;margin:0 0 8px;">내 문장·문단·기준점 직접 필기 &amp; 분석 기록</h2>`;
+          <h2 style="font-size:14px;font-weight:800;color:#0f766e;border-left:4px solid #0f766e;padding-left:8px;margin:0 0 10px;">✍️ 내 손글씨 노트 · 직접 필기 &amp; 오프라인 사진</h2>`;
+        if (st.memo) {
+          html += `<div class="pdf-avoid-break" style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:10px;white-space:pre-line;"><b>✍️ 메타 메모:</b>
+${escHtml(st.memo)}</div>`;
+        }
+        if (exportedNotePng) {
+          html += `<div class="pdf-avoid-break" style="margin-bottom:10px;"><div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;">뼈대 손글씨 스냅샷</div><img src="${exportedNotePng}" style="max-width:100%;max-height:180px;border:1px solid #cbd5e1;border-radius:8px;" /></div>`;
+        }
         if (paraEntries.length) {
           html += paraEntries.map(([k, v]) => {
             const lbl = k === '__criteria__' ? '🎯 기준점 의미 분석' : `🧩 ${Number(k) + 1}문단 분석${v.role ? ' (' + v.role + ')' : ''}`;
@@ -10736,14 +11023,43 @@ ${paraText}
             return `<div class="pdf-avoid-break" style="border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;margin-bottom:5px;font-size:11.5px;"><b>¶${Number(pS) + 1}·문장${sS}</b>${v.meaning ? ': ' + escHtml(v.meaning) : ''}${svgHtml}</div>`;
           }).join('');
         }
+        if (st.photos && st.photos.length) {
+          html += `<div style="display:grid;grid-template-columns:1fr;gap:10px;margin-top:8px;">` +
+            st.photos.map((ph, idx) => `<div class="pdf-avoid-break"><div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;">📷 오프라인 사진 ${idx + 1}쪽</div><img src="${ph.dataUrl}" style="max-width:100%;max-height:420px;object-fit:contain;border:1px solid #cbd5e1;border-radius:8px;" /></div>`).join('') +
+            `</div>`;
+        }
         html += `</div>`;
       }
-      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.9.0 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
+
+      // Section 9: Appendix Cheat Sheet
+      if (incCheat) {
+        html += `<div class="pdf-section pdf-avoid-break">
+          <h2 style="font-size:14px;font-weight:800;color:#334155;border-left:4px solid #334155;padding-left:8px;margin:0 0 8px;">📖 부록. 헷갈리는 7대 선지 변환 유형 5초 판별표</h2>
+          <table style="width:100%;border-collapse:collapse;font-size:11px;">
+            <tbody>
+              <tr><td style="border:1px solid #cbd5e1;padding:5px;font-weight:800;width:24%;">🔄 패러프레이징</td><td style="border:1px solid #cbd5e1;padding:5px;">표현·어휘만 바꿨을 뿐 핵심 명제·논리 관계·적용 범위가 100% 동일함.</td></tr>
+              <tr><td style="border:1px solid #cbd5e1;padding:5px;font-weight:800;">↔️ 인과 역전</td><td style="border:1px solid #cbd5e1;padding:5px;">원인(A)과 결과(B)를 뒤집거나 단순 상관·대항 관계를 인과·강화로 왜곡함.</td></tr>
+              <tr><td style="border:1px solid #cbd5e1;padding:5px;font-weight:800;">⏱️ 선후·시간 역전</td><td style="border:1px solid #cbd5e1;padding:5px;">사건·단계의 시간 순서를 뒤바꾸거나 과거/현재 시점 조건을 틀어놓음.</td></tr>
+              <tr><td style="border:1px solid #cbd5e1;padding:5px;font-weight:800;">🔺 상하개념 오류</td><td style="border:1px solid #cbd5e1;padding:5px;">일부(하위)를 전체(상위)로 과잉 일반화하거나 상위 속성을 하위에 억지 대입함.</td></tr>
+              <tr><td style="border:1px solid #cbd5e1;padding:5px;font-weight:800;">🔗 유의어·개념 치환</td><td style="border:1px solid #cbd5e1;padding:5px;">비슷해 보이지만 결이 다른 단어(필연↔개연, 사실↔진실)로 슬쩍 바꿔침.</td></tr>
+              <tr><td style="border:1px solid #cbd5e1;padding:5px;font-weight:800;">🎯 주체·조건 왜곡</td><td style="border:1px solid #cbd5e1;padding:5px;">학자 A의 입장을 B에게 붙이거나 일부/조건부 진술을 항상/필수로 바꿈.</td></tr>
+              <tr><td style="border:1px solid #cbd5e1;padding:5px;font-weight:800;">💡 추론·적용</td><td style="border:1px solid #cbd5e1;padding:5px;">지문의 원리·기준을 새 사례나 숨은 전제로 정당하게 확장 적용함.</td></tr>
+            </tbody>
+          </table>
+        </div>`;
+      }
+
+      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.9.1 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
       return html;
     }
 
-    function openPdfModal() {
-      $('pdfPreviewContainer').innerHTML = buildPdfReportHtml();
+    function openPdfModal(preset) {
+      if (typeof preset === 'string' && preset) {
+        applyPdfPreset(preset);
+      } else {
+        renderPdfSentFilterControls();
+        refreshPdfPreview();
+      }
       $('pdfExportModal').classList.remove('hidden');
     }
 
@@ -11565,7 +11881,8 @@ ${paraText}
         }
       });
       $('openPasteJsonBtn').addEventListener('click', () => $('pasteJsonModal').classList.remove('hidden'));
-      $('openPdfModalHeaderBtn').addEventListener('click', openPdfModal);
+      $('openPdfModalHeaderBtn').addEventListener('click', () => openPdfModal());
+      $('openPdfQuickBtn')?.addEventListener('click', () => openPdfModal());
       document.querySelectorAll('[data-closemodal]').forEach(btn => {
         btn.addEventListener('click', () => $(btn.dataset.closemodal).classList.add('hidden'));
       });
@@ -11827,7 +12144,29 @@ ${paraText}
 
       // PDF Modal actions
       document.querySelectorAll('.pdf-sec-chk').forEach(chk => {
-        chk.addEventListener('change', () => { $('pdfPreviewContainer').innerHTML = buildPdfReportHtml(); });
+        chk.addEventListener('change', () => {
+          if (chk.id === 'pdfSecSentences') renderPdfSentFilterControls();
+          refreshPdfPreview();
+        });
+      });
+      $('pdfSentCustomPicker')?.addEventListener('change', (ev) => {
+        const inp = ev.target;
+        if (inp.dataset.pdfCustomPara != null) {
+          const pIdx = Number(inp.dataset.pdfCustomPara);
+          const pSents = getNumberedPassageSentences(app.passage).filter(s => s.paraIdx === pIdx);
+          pSents.forEach(s => {
+            if (inp.checked) app.pdfCustomSents[s.key] = true;
+            else delete app.pdfCustomSents[s.key];
+          });
+          renderPdfSentFilterControls();
+          refreshPdfPreview();
+        } else if (inp.dataset.pdfCustomSent) {
+          const k = inp.dataset.pdfCustomSent;
+          if (inp.checked) app.pdfCustomSents[k] = true;
+          else delete app.pdfCustomSents[k];
+          renderPdfSentFilterControls();
+          refreshPdfPreview();
+        }
       });
       $('downloadPdfFileBtn').addEventListener('click', triggerDirectPdfDownload);
       $('printVectorPdfBtn').addEventListener('click', triggerVectorPrintPdf);
@@ -12405,6 +12744,44 @@ ${paraText}
           renderAnswerKeyManagerUI(String(app.passage?.year || '2027'));
           $('settingsModal').classList.remove('hidden');
           setTimeout(() => $('answerKeyCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+          return;
+        }
+        const openPdfPresetBtn = t.closest('[data-openpdf-preset]');
+        if (openPdfPresetBtn) { openPdfModal(openPdfPresetBtn.dataset.openpdfPreset || ''); return; }
+        const pdfPresetBtn = t.closest('[data-pdf-preset]');
+        if (pdfPresetBtn) { applyPdfPreset(pdfPresetBtn.dataset.pdfPreset); return; }
+        const pdfScopeBtn = t.closest('[data-pdf-sentscope]');
+        if (pdfScopeBtn) {
+          const sc = pdfScopeBtn.dataset.pdfSentscope || 'all';
+          app.pdfSentScope = sc;
+          if (sc === 'custom' && !Object.keys(app.pdfCustomSents || {}).length) {
+            getNumberedPassageSentences(app.passage).forEach(s => { app.pdfCustomSents[s.key] = true; });
+          }
+          renderPdfSentFilterControls();
+          refreshPdfPreview();
+          return;
+        }
+        const pdfCustomBulk = t.closest('[data-pdf-custom-bulk]');
+        if (pdfCustomBulk) {
+          const mode = pdfCustomBulk.dataset.pdfCustomBulk;
+          app.pdfCustomSents = {};
+          if (mode === 'all') {
+            getNumberedPassageSentences(app.passage).forEach(s => { app.pdfCustomSents[s.key] = true; });
+          }
+          renderPdfSentFilterControls();
+          refreshPdfPreview();
+          return;
+        }
+        const starSentBtn = t.closest('[data-star-sent]');
+        if (starSentBtn) {
+          const sk = starSentBtn.dataset.starSent;
+          if (!app.state.starredSentences) app.state.starredSentences = {};
+          app.state.starredSentences[sk] = !app.state.starredSentences[sk];
+          if (!app.state.starredSentences[sk]) delete app.state.starredSentences[sk];
+          const [ps, ss] = sk.split('_');
+          showToast(app.state.starredSentences[sk] ? `⭐ ${Number(ps) + 1}-${ss} 문장을 PDF 출력 찜했습니다.` : `${Number(ps) + 1}-${ss} 문장 찜을 해제했습니다.`);
+          renderTab3();
+          scheduleSave();
           return;
         }
         if (t.closest('[data-openpdf]')) { openPdfModal(); return; }
