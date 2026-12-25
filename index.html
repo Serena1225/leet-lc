@@ -2,8 +2,15 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.9.2</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="LEET RT독해" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f766e'/%3E%3Cstop offset='100%25' stop-color='%23134e4a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ctext x='90' y='112' text-anchor='middle' fill='%23ffffff' font-family='-apple-system,BlinkMacSystemFont,sans-serif' font-size='78' font-weight='900'%3ERT%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f766e'/%3E%3Cstop offset='100%25' stop-color='%23134e4a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ctext x='90' y='112' text-anchor='middle' fill='%23ffffff' font-family='-apple-system,BlinkMacSystemFont,sans-serif' font-size='78' font-weight='900'%3ERT%3C/text%3E%3C/svg%3E" />
+  <title>LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.9.3</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -45,11 +52,35 @@
       padding: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
       background-color: #f4f6f8;
       color: #0f172a;
       overflow: hidden;
       overscroll-behavior: none;
+    }
+    #appShell {
+      height: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+    }
+    .safe-top {
+      padding-top: max(0.5rem, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media (max-width: 767px) {
+      .pdf-a4-sheet {
+        padding: 16px 14px !important;
+      }
+      #toastContainer {
+        bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+        left: 12px !important;
+        right: 12px !important;
+      }
     }
     /* iPadOS Safari & Apple Pencil Scribble freeze/zoom prevention:
        16px min font-size on touch devices prevents Safari auto-zoom & fixed-layer hit-test deadlock */
@@ -383,7 +414,7 @@
           <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg tracking-tight">RT</div>
           <div>
             <h1 class="text-lg font-extrabold tracking-tight">LEET RT독해 AI 코칭 스튜디오</h1>
-            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.9.2</p>
+            <p class="text-xs text-teal-100/90 mt-0.5">계정 클라우드 동기화 · v4.9.3</p>
           </div>
         </div>
       </div>
@@ -420,38 +451,38 @@
   <!-- ==================== 2. MAIN APP SHELL ==================== -->
   <div id="appShell" class="hidden fixed inset-0 flex flex-col overflow-hidden" style="height: 100%; max-height: 100%;">
 
-    <!-- Top Header (Ultra-Clean Slim Bar) -->
-    <header class="shrink-0 bg-white border-b border-slate-200 px-3 sm:px-4 py-2 flex items-center justify-between gap-2 z-40 shadow-xs">
-      <div class="flex items-center gap-2 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-brand-700 text-white font-extrabold text-xs flex items-center justify-center shrink-0">RT</div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <span class="font-extrabold text-sm text-slate-900 tracking-tight shrink-0">LEET RT독해</span>
-            <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.9.2</span>
-            <button id="saveIndicator" type="button" title="클릭하여 클라우드 동기화 또는 연결 설정" style="contain: layout style;" class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-2 py-0.5 rounded-full inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition">💾 자동저장됨</button>
+    <!-- Top Header (Ultra-Clean Slim Bar · iPhone / iPad / Laptop Adaptive) -->
+    <header class="shrink-0 bg-white border-b border-slate-200 px-2.5 sm:px-4 pb-2 safe-top flex items-center justify-between gap-1.5 sm:gap-2 z-40 shadow-xs">
+      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-brand-700 text-white font-extrabold text-[11px] sm:text-xs flex items-center justify-center shrink-0">RT</div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1 sm:gap-1.5">
+            <span class="hidden sm:inline font-extrabold text-sm text-slate-900 tracking-tight shrink-0">LEET RT독해</span>
+            <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">v4.9.3</span>
+            <button id="saveIndicator" type="button" title="클릭하여 클라우드 동기화 또는 연결 설정" style="contain: layout style;" class="text-[10px] sm:text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 px-1.5 sm:px-2 py-0.5 rounded-full inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 max-w-[110px] sm:max-w-none truncate transition">💾 자동저장됨</button>
           </div>
-          <p id="headerPassageTitle" class="text-[11.5px] text-slate-500 truncate max-w-[180px] sm:max-w-md">2024학년도 [16~18] 시적 진실</p>
+          <p id="headerPassageTitle" class="text-[11px] sm:text-[11.5px] text-slate-500 truncate sm:max-w-md">2024학년도 [16~18] 시적 진실</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <!-- Compact Timer + Silent 7:30 Real-Exam Toggle -->
-        <div class="flex items-center gap-0.5 bg-slate-100 border border-slate-200 rounded-xl px-2 py-1 text-xs font-mono font-bold text-slate-700">
+        <div class="flex items-center gap-0.5 bg-slate-100 border border-slate-200 rounded-xl px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs font-mono font-bold text-slate-700">
           <span id="timerDisplay">00:00</span>
           <button id="timerToggleBtn" type="button" title="타이머 시작/일시정지" class="px-1 py-0.5 rounded-lg hover:bg-white text-brand-700">▶</button>
-          <button id="timerResetBtn" type="button" title="타이머 초기화" class="px-1 py-0.5 rounded-lg hover:bg-white text-slate-400">↺</button>
+          <button id="timerResetBtn" type="button" title="타이머 초기화" class="hidden sm:inline-block px-1 py-0.5 rounded-lg hover:bg-white text-slate-400">↺</button>
         </div>
-        <button id="examModeToggleBtn" type="button" title="독서실 무음 실전 7:30 모드 (지문 3:30 → 문항 4:00 강제전환 · 마킹 3개 제한 · 40초 보류)" class="px-2.5 py-1.5 rounded-xl bg-crimson-50 hover:bg-crimson-100 text-crimson-700 border border-crimson-200 text-xs font-extrabold transition shrink-0">
-          ⚡ 7:30
+        <button id="examModeToggleBtn" type="button" title="독서실 무음 실전 7:30 모드 (지문 3:30 → 문항 4:00 강제전환 · 마킹 3개 제한 · 40초 보류)" class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-crimson-50 hover:bg-crimson-100 text-crimson-700 border border-crimson-200 text-xs font-extrabold transition shrink-0">
+          ⚡<span class="hidden sm:inline"> 7:30</span>
         </button>
 
-        <button id="openExamModalBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-xs font-bold transition">
-          📚 기출
+        <button id="openExamModalBtn" type="button" title="기출 · 예상 · MEET 선택" class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-xs font-bold transition shrink-0">
+          📚<span class="hidden sm:inline"> 기출</span>
         </button>
-        <button id="openStudyCardModalBtn" type="button" title="독해 슬라이드 · 온톨로지 사고패턴 공부카드 (study_cards.json)" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-extrabold transition shrink-0">
-          📖 공부카드
+        <button id="openStudyCardModalBtn" type="button" title="독해 슬라이드 · 온톨로지 사고패턴 공부카드 (study_cards.json)" class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-extrabold transition shrink-0">
+          📖<span class="hidden sm:inline"> 공부카드</span>
         </button>
-        <button id="openSettingsBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1" title="API·클라우드·회원 설정">
+        <button id="openSettingsBtn" type="button" class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition inline-flex items-center gap-1 shrink-0" title="API·클라우드·회원 설정">
           <span>⚙️</span>
           <span class="hidden sm:inline">설정</span>
           <span id="apiReadyDot" class="hidden w-2 h-2 rounded-full bg-emerald-500" title="Gemini API 키 저장됨"></span>
@@ -459,8 +490,8 @@
 
         <!-- Clean More Menu Popover -->
         <div class="relative">
-          <button id="headerMoreBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition" title="화면 분할·시그널표·PDF·로그아웃">⋯</button>
-          <div id="headerMoreMenu" class="hidden absolute right-0 mt-1.5 w-56 bg-white rounded-2xl shadow-2xl border border-slate-200 p-2.5 space-y-2 z-50 text-xs">
+          <button id="headerMoreBtn" type="button" class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition" title="화면 분할·시그널표·PDF·로그아웃">⋯</button>
+          <div id="headerMoreMenu" class="hidden absolute right-0 mt-1.5 w-56 max-w-[calc(100vw-20px)] bg-white rounded-2xl shadow-2xl border border-slate-200 p-2.5 space-y-2 z-50 text-xs">
             <div>
               <div class="text-[10px] font-extrabold text-slate-400 px-1 mb-1">화면 보기</div>
               <div class="grid grid-cols-3 gap-1 bg-slate-100 rounded-xl p-0.5 text-[11px] font-bold">
@@ -530,7 +561,7 @@
               <!-- Secondary Reading Tools Popover -->
               <div class="relative">
                 <button id="leftToolsMenuBtn" type="button" class="px-2.5 py-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 transition">🧰 도구 ▾</button>
-                <div id="leftToolsMenu" class="hidden absolute right-0 mt-1.5 w-64 bg-white rounded-2xl shadow-2xl border border-slate-200 p-3 space-y-2.5 z-50 text-xs">
+                <div id="leftToolsMenu" class="hidden absolute right-0 mt-1.5 w-64 max-w-[calc(100vw-20px)] bg-white rounded-2xl shadow-2xl border border-slate-200 p-3 space-y-2.5 z-50 text-xs">
                   <div class="grid grid-cols-2 gap-1.5">
                     <button id="ttsToggleBtn" type="button" class="px-2.5 py-2 rounded-xl border border-brand-200 bg-brand-50 hover:bg-brand-100 text-xs font-bold text-brand-800 transition text-left">🔊 지문 듣기</button>
                     <button id="xrayBtn" type="button" class="px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition text-left">👁️ X-Ray</button>
@@ -554,26 +585,26 @@
             </div>
           </div>
 
-          <!-- Row 2: Contextual Writing Bar (Shows ONLY Highlighter OR Pen controls!) -->
-          <div class="flex items-center justify-between gap-2 flex-wrap">
+          <!-- Row 2: Contextual Writing Bar (Single horizontal scroll row on iPhone; wrapped cleanly on iPad/PC) -->
+          <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar sm:overflow-visible sm:flex-wrap sm:justify-between">
             <div class="inline-flex bg-slate-100 p-0.5 rounded-xl gap-0.5 shrink-0">
-              <button id="hlToolSwitchBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11.5px] font-extrabold bg-white text-brand-800 shadow-2xs transition">🖍️ 형광펜</button>
-              <button id="penModeBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11.5px] font-bold text-slate-600 hover:bg-white transition">✒️ 펜</button>
+              <button id="hlToolSwitchBtn" type="button" class="px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-[11.5px] font-extrabold bg-white text-brand-800 shadow-2xs whitespace-nowrap transition">🖍️ 형광펜</button>
+              <button id="penModeBtn" type="button" class="px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-[11.5px] font-bold text-slate-600 hover:bg-white whitespace-nowrap transition">✒️ 펜</button>
             </div>
 
             <!-- Highlighter Palette (Visible when Highlighter Active) -->
-            <div id="hlControlsGroup" class="flex items-center gap-1 flex-wrap">
-              <button data-hl="criteria" type="button" class="hl-btn px-2.5 py-1 rounded-lg text-xs font-bold border-2 border-brand-600 bg-brand-50 text-brand-800 transition">🎯 기준점</button>
-              <button data-hl="axis1" type="button" class="hl-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-white text-crimson-700 hover:bg-crimson-50 transition">🟥 1축</button>
-              <button data-hl="axis2" type="button" class="hl-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-white text-amber-700 hover:bg-amber-50 transition">🟨 2축</button>
-              <button data-hl="axis3" type="button" class="hl-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-white text-blue-700 hover:bg-blue-50 transition">🟦 3축</button>
+            <div id="hlControlsGroup" class="flex items-center gap-1 flex-nowrap sm:flex-wrap shrink-0">
+              <button data-hl="criteria" type="button" class="hl-btn px-2 sm:px-2.5 py-1 rounded-lg text-[11.5px] sm:text-xs font-bold border-2 border-brand-600 bg-brand-50 text-brand-800 whitespace-nowrap transition">🎯 기준점</button>
+              <button data-hl="axis1" type="button" class="hl-btn px-2 sm:px-2.5 py-1 rounded-lg text-[11.5px] sm:text-xs font-bold border border-slate-200 bg-white text-crimson-700 hover:bg-crimson-50 whitespace-nowrap transition">🟥 1축</button>
+              <button data-hl="axis2" type="button" class="hl-btn px-2 sm:px-2.5 py-1 rounded-lg text-[11.5px] sm:text-xs font-bold border border-slate-200 bg-white text-amber-700 hover:bg-amber-50 whitespace-nowrap transition">🟨 2축</button>
+              <button data-hl="axis3" type="button" class="hl-btn px-2 sm:px-2.5 py-1 rounded-lg text-[11.5px] sm:text-xs font-bold border border-slate-200 bg-white text-blue-700 hover:bg-blue-50 whitespace-nowrap transition">🟦 3축</button>
               <span class="mx-0.5 text-slate-300 select-none">|</span>
-              <button id="hlUndoBtn" type="button" class="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-700 transition" title="마지막 형광펜 취소">↩</button>
-              <button id="clearHighlightsBtn" type="button" class="px-2 py-1 rounded-lg border border-crimson-200 bg-crimson-50/70 hover:bg-crimson-100 text-[11px] font-bold text-crimson-700 transition" title="형광펜 전체 해제">🗑️ 해제</button>
+              <button id="hlUndoBtn" type="button" class="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-700 whitespace-nowrap transition" title="마지막 형광펜 취소">↩</button>
+              <button id="clearHighlightsBtn" type="button" class="px-2 py-1 rounded-lg border border-crimson-200 bg-crimson-50/70 hover:bg-crimson-100 text-[11px] font-bold text-crimson-700 whitespace-nowrap transition" title="형광펜 전체 해제">🗑️ 해제</button>
             </div>
 
             <!-- Pen Controls (Visible ONLY when Pen Active!) -->
-            <div id="penControlsGroup" class="hidden flex items-center gap-1.5 flex-wrap">
+            <div id="penControlsGroup" class="hidden flex items-center gap-1.5 flex-nowrap sm:flex-wrap shrink-0">
               <button data-pencolor="#0f172a" type="button" class="pen-color-btn w-5 h-5 rounded-full bg-slate-900 ring-2 ring-offset-1 ring-brand-600" title="네이비"></button>
               <button data-pencolor="#be123c" type="button" class="pen-color-btn w-5 h-5 rounded-full bg-crimson-700" title="크림슨"></button>
               <button data-pencolor="#0f766e" type="button" class="pen-color-btn w-5 h-5 rounded-full bg-brand-700" title="청록"></button>
@@ -613,7 +644,7 @@
         <div class="flex-1 relative overflow-y-auto overflow-x-hidden smooth-scroll min-h-0 pb-24" id="leftScrollArea">
 
           <!-- VIEW 1: DIGITAL PASSAGE -->
-          <div id="digitalView" class="relative min-h-full p-4 sm:p-6 space-y-3">
+          <div id="digitalView" class="relative min-h-full p-2.5 sm:p-6 space-y-3">
             <!-- Missed Core Signal Spotlight Summary Card (Visible ONLY when 🎯 놓친 핵심 ON) -->
             <div id="missedSignalPanel" class="hidden max-w-3xl mx-auto rounded-2xl bg-white border-2 border-crimson-300 shadow-md p-3.5 space-y-2.5 text-xs">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -631,7 +662,7 @@
               <div id="missedSignalDetailBox" class="hidden rounded-xl bg-crimson-50/90 border border-crimson-200 p-2.5 text-[11.5px] text-crimson-950 leading-relaxed"></div>
             </div>
 
-            <div id="digitalPaper" class="relative max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-8 transition-all">
+            <div id="digitalPaper" class="relative max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-8 transition-all">
               <div id="hlPreviewLayer"></div>
               <canvas id="penCanvas" class="ink-base-canvas"></canvas>
               <canvas id="penLiveCanvas" class="ink-live-canvas"></canvas>
@@ -648,8 +679,14 @@
                 <span>💡 형광펜(기준점·1~3축)을 누르고 텍스트 위를 쓱 그으면 바로 칠해집니다. 칠한 부분을 탭하거나 상단 <b>↩ / 🗑️ 해제</b>로 바로 지울 수 있습니다.</span>
               </div>
             </div>
-            <!-- Floating Selection Bar for iPad Finger Long-Press Selection -->
-            <div id="floatingHlBar" class="hidden sticky bottom-3 z-40 max-w-md mx-auto mt-3 bg-slate-900/95 text-white rounded-2xl shadow-xl px-3 py-2 flex items-center justify-center gap-1.5 backdrop-blur-xs">
+            <!-- iPhone One-Thumb Return Pill (appears when jumping from Explanation/Question -> Passage Sentence) -->
+            <div id="mobileReturnBar" class="hidden md:hidden sticky bottom-3 z-40 flex justify-center pointer-events-none">
+              <button id="mobileReturnTabBtn" type="button" class="pointer-events-auto px-4 py-2 rounded-full bg-slate-900/95 hover:bg-slate-800 active:scale-95 text-white text-xs font-extrabold shadow-xl border border-white/15 flex items-center gap-1.5 backdrop-blur-xs transition">
+                <span>← 방금 보던 해설로 돌아가기</span>
+              </button>
+            </div>
+            <!-- Floating Selection Bar for iPhone/iPad Finger Long-Press Selection -->
+            <div id="floatingHlBar" class="hidden sticky bottom-3 z-40 max-w-md mx-auto mt-3 bg-slate-900/95 text-white rounded-2xl shadow-xl px-2.5 sm:px-3 py-2 flex items-center justify-center gap-1 sm:gap-1.5 flex-wrap backdrop-blur-xs">
               <span class="text-[11px] font-bold text-slate-300 mr-1">선택 영역 칠하기:</span>
               <button type="button" data-floathl="criteria" class="float-hl-btn px-2 py-1 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-[11px] font-bold">🎯 기준점</button>
               <button type="button" data-floathl="axis1" class="float-hl-btn px-2 py-1 rounded-lg bg-crimson-600 hover:bg-crimson-500 text-white text-[11px] font-bold">🟥 1축</button>
@@ -767,9 +804,9 @@
       <!-- ==================== RIGHT PANE: 4-TAB COACHING STUDIO ==================== -->
       <section id="rightPane" class="h-[52%] md:h-auto md:w-[44%] flex flex-col bg-white min-h-0 overflow-hidden">
 
-        <!-- Right 4 Tabs + Action Buttons -->
-        <div class="shrink-0 border-b border-slate-200 bg-slate-50/80 px-3 pt-2.5 pb-2 space-y-2">
-          <div class="grid grid-cols-4 gap-1 bg-slate-200/70 p-1 rounded-xl">
+        <!-- Right 4 Tabs (Desktop/iPad) + Action Buttons -->
+        <div class="shrink-0 border-b border-slate-200 bg-slate-50/80 px-3 py-2 md:pt-2.5 space-y-2">
+          <div class="hidden md:grid grid-cols-4 gap-1 bg-slate-200/70 p-1 rounded-xl">
             <button data-righttab="tab1Submit" type="button" class="right-tab-btn py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-extrabold bg-slate-900 text-white shadow-xs transition">① 표시·제출</button>
             <button data-righttab="tab2Compare" type="button" class="right-tab-btn py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold text-slate-600 hover:bg-white transition">② 사고비교</button>
             <button data-righttab="tab3MultiDim" type="button" class="right-tab-btn py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold text-slate-600 hover:bg-white transition">③ 입체·문장</button>
@@ -910,13 +947,39 @@
         </div>
       </section>
     </main>
+
+    <!-- Native iPhone Bottom Navigation Bar (< 768px ONLY · Hidden on iPad & Laptop!) -->
+    <nav id="mobileBottomNav" aria-label="모바일 하단 탐색" class="md:hidden shrink-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-1.5 pt-1.5 safe-bottom z-40 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
+      <div class="grid grid-cols-5 gap-1">
+        <button type="button" data-mobnav="passage" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-brand-700 bg-brand-50 font-extrabold transition active:scale-95">
+          <span class="text-base leading-none">📄</span>
+          <span class="text-[10.5px] mt-1 leading-none">지문</span>
+        </button>
+        <button type="button" data-mobnav="tab1Submit" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-bold transition active:scale-95">
+          <span class="text-base leading-none">📝</span>
+          <span class="text-[10.5px] mt-1 leading-none">풀이</span>
+        </button>
+        <button type="button" data-mobnav="tab2Compare" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-bold transition active:scale-95">
+          <span class="text-base leading-none">🧠</span>
+          <span class="text-[10.5px] mt-1 leading-none">비교</span>
+        </button>
+        <button type="button" data-mobnav="tab3MultiDim" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-bold transition active:scale-95">
+          <span class="text-base leading-none">🧭</span>
+          <span class="text-[10.5px] mt-1 leading-none">입체</span>
+        </button>
+        <button type="button" data-mobnav="tab4Backtrack" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 font-bold transition active:scale-95">
+          <span class="text-base leading-none">🔍</span>
+          <span class="text-[10.5px] mt-1 leading-none">역추적</span>
+        </button>
+      </div>
+    </nav>
   </div>
 
   <!-- ==================== 3. MODALS ==================== -->
 
   <!-- Modal A: 20-Year Exam Picker -->
-  <div id="examModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
+  <div id="examModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-5">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-3xl h-[92dvh] sm:h-auto sm:max-h-[88vh] flex flex-col overflow-hidden safe-bottom">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <div>
           <h3 class="text-base font-extrabold text-slate-900">📚 기출 · 2028 예상 · MEET/DEET 언어추론 선택</h3>
@@ -965,8 +1028,8 @@
   </div>
 
   <!-- Modal B: Settings (API + Members + Backup) -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-5">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-xl h-[92dvh] sm:h-auto sm:max-h-[88vh] flex flex-col overflow-hidden safe-bottom">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <h3 class="text-base font-extrabold text-slate-900">⚙️ 스튜디오 설정 (API · 회원 잠금 · 데이터)</h3>
         <button data-closemodal="settingsModal" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold">✕</button>
@@ -1083,8 +1146,8 @@
   </div>
 
   <!-- Modal C: Paste AI JSON -->
-  <div id="pasteJsonModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[86vh] flex flex-col overflow-hidden">
+  <div id="pasteJsonModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-5">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-2xl h-[86dvh] sm:h-auto sm:max-h-[86vh] flex flex-col overflow-hidden safe-bottom">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <div>
           <h3 class="text-base font-extrabold text-slate-900">📥 제미나이 분석 JSON 붙여넣기</h3>
@@ -1104,18 +1167,23 @@
   </div>
 
   <!-- Modal D: A4 PDF Export & Live Preview -->
-  <div id="pdfExportModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-6xl h-[92vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between shrink-0">
-        <div>
-          <h3 class="text-base font-extrabold text-slate-900">📄 LEET RT독해 통합 분석 리포트 PDF 저장</h3>
-          <p class="text-xs text-slate-500">지문 원문·형광펜·손글씨·오프라인 사진·사고비교·입체축·문장흐름·선지역추적을 한 번에 A4 PDF로 저장합니다.</p>
+  <div id="pdfExportModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-6xl h-[95dvh] sm:h-[92vh] flex flex-col overflow-hidden safe-bottom">
+      <div class="px-4 sm:px-5 py-3 sm:py-3.5 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">📄 LEET RT독해 통합 분석 리포트 PDF 저장</h3>
+          <p class="hidden sm:block text-xs text-slate-500">지문 원문·형광펜·손글씨·오프라인 사진·사고비교·입체축·문장흐름·선지역추적을 한 번에 A4 PDF로 저장합니다.</p>
         </div>
-        <button data-closemodal="pdfExportModal" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold">✕</button>
+        <button data-closemodal="pdfExportModal" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold shrink-0">✕</button>
+      </div>
+      <!-- iPhone Mobile PDF View Switcher (< 768px ONLY) -->
+      <div id="pdfMobileTabs" class="md:hidden shrink-0 grid grid-cols-2 gap-1.5 bg-slate-100 px-3 py-2 border-b border-slate-200">
+        <button type="button" data-pdf-mobview="options" class="pdf-mob-tab py-1.5 rounded-xl bg-brand-700 text-white text-xs font-extrabold shadow-2xs transition">☑️ 출력 항목 선택</button>
+        <button type="button" data-pdf-mobview="preview" class="pdf-mob-tab py-1.5 rounded-xl bg-white text-slate-700 border border-slate-200 text-xs font-bold transition">👁️ A4 미리보기</button>
       </div>
       <div class="flex-1 flex flex-col md:flex-row overflow-hidden min-h-0">
         <!-- Left Checkboxes & Export Buttons -->
-        <div class="md:w-80 shrink-0 border-b md:border-b-0 md:border-r border-slate-200 bg-slate-50 p-4 overflow-y-auto space-y-3.5">
+        <div id="pdfOptionsCol" class="flex-1 md:flex-none md:w-80 shrink-0 md:border-r border-slate-200 bg-slate-50 p-3.5 sm:p-4 overflow-y-auto smooth-scroll space-y-3.5">
           <!-- Quick One-Tap Presets -->
           <div class="space-y-1.5">
             <div class="text-[11px] font-extrabold text-slate-600">⚡ 원하는 분석만 빠르게 고르기</div>
@@ -1200,16 +1268,21 @@
         </div>
 
         <!-- Right Live A4 Preview -->
-        <div class="flex-1 bg-slate-200/80 p-4 overflow-y-auto">
+        <div id="pdfPreviewCol" class="hidden md:block flex-1 bg-slate-200/80 p-2.5 sm:p-4 overflow-y-auto smooth-scroll">
           <div id="pdfPreviewContainer" class="pdf-a4-sheet rounded-xl shadow-lg"></div>
         </div>
+      </div>
+      <!-- iPhone Sticky Export Action Bar inside PDF Preview Mode (< 768px ONLY) -->
+      <div id="pdfMobileFooterBar" class="hidden md:hidden shrink-0 border-t border-slate-200 bg-white px-3 py-2 flex items-center gap-2">
+        <button type="button" data-pdf-mobaction="download" class="flex-1 py-2 rounded-xl bg-crimson-600 text-white text-xs font-extrabold">⬇️ PDF 다운로드</button>
+        <button type="button" data-pdf-mobaction="print" class="flex-1 py-2 rounded-xl bg-brand-700 text-white text-xs font-extrabold">🖨️ 벡터 PDF 저장</button>
       </div>
     </div>
   </div>
 
   <!-- Modal E: 5-Signal Master Checklist & Passage Detector -->
-  <div id="signalModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl max-h-[89vh] flex flex-col overflow-hidden">
+  <div id="signalModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-5">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-4xl h-[93dvh] sm:h-auto sm:max-h-[89vh] flex flex-col overflow-hidden safe-bottom">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0 bg-gradient-to-r from-slate-900 to-brand-900 text-white">
         <div>
           <h3 class="text-base font-extrabold tracking-tight">📡 리트 독해 5대 시그널 마스터 체크표</h3>
@@ -1256,8 +1329,8 @@
   </div>
 
   <!-- Modal G: Study Cards Viewer (독해 슬라이드 · 온톨로지 사고패턴 공부카드) -->
-  <div id="studyCardModal" class="hidden fixed inset-0 z-[75] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl h-[91vh] flex flex-col overflow-hidden">
+  <div id="studyCardModal" class="hidden fixed inset-0 z-[75] bg-slate-900/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-4xl h-[96dvh] sm:h-[91vh] flex flex-col overflow-hidden safe-bottom">
       <!-- Header -->
       <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0 bg-gradient-to-r from-brand-900 via-brand-800 to-slate-900 text-white">
         <div class="min-w-0">
@@ -2601,7 +2674,7 @@
     async function loadMetaFromDB(key) {
       const scoped = await loadMetaRaw(scopedMetaKey(key));
       if (scoped !== null && scoped !== undefined) return scoped;
-      // Seamless 1-time fallback for legacy pre-v4.9.2 unscoped keys on this device
+      // Seamless 1-time fallback for legacy pre-v4.9.3 unscoped keys on this device
       return await loadMetaRaw(key);
     }
 
@@ -2737,7 +2810,7 @@
           const req = store.get(sk);
           req.onsuccess = () => {
             if (req.result) return resolve(req.result);
-            // Seamless fallback to legacy pre-v4.9.2 unscoped passage record on this device
+            // Seamless fallback to legacy pre-v4.9.3 unscoped passage record on this device
             const legReq = store.get(passageId);
             legReq.onsuccess = () => resolve(legReq.result || readLocalFallback());
             legReq.onerror = () => resolve(readLocalFallback());
@@ -3221,6 +3294,8 @@ function doPost(e) {
       pdfWsParaSum: true,     // 문단별 요약 빈칸 포함
       pdfWsMacroBox: true,    // 상단 기준점·대립축·흐름 빈칸 포함
       pdfWsSelectedParas: null, // null = 전체 문단, or { 0: true, ... }
+      pdfMobileView: 'options',
+      _mobileReturnTab: null,
       t4Sub: 'paraMap',
       hlMode: 'criteria',
       zoom: 100,
@@ -3383,7 +3458,7 @@ function doPost(e) {
       const snap = {
         passageId: app.passage.id,
         passageYear: app.passage.year,
-        layoutMode: app.layoutMode,
+        layoutMode: isPhoneViewport() ? 'split' : app.layoutMode,
         leftMode: app.leftMode,
         rightTab: app.rightTab,
         t3Sub: app.t3Sub,
@@ -4884,24 +4959,34 @@ function doPost(e) {
     }
 
     function jumpToParagraph(pIdx, highlightSentenceText, sentIdx) {
+      const switchedFromRightOnPhone = isPhoneViewport() && app.layoutMode === 'right';
+      const returnTabId = switchedFromRightOnPhone ? app.rightTab : null;
+      if (switchedFromRightOnPhone) {
+        setLayoutMode('left', { skipSave: true });
+      }
       switchLeftMode('digital');
-      const wrap = document.querySelector(`.passage-para-wrap[data-pidx="${pIdx}"]`);
-      if (!wrap) return;
-      wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      wrap.classList.remove('para-flash');
-      void wrap.offsetWidth;
-      wrap.classList.add('para-flash');
+      const doFocus = () => {
+        const wrap = document.querySelector(`.passage-para-wrap[data-pidx="${pIdx}"]`);
+        if (!wrap) return;
+        wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        wrap.classList.remove('para-flash');
+        void wrap.offsetWidth;
+        wrap.classList.add('para-flash');
 
-      let targetText = String(highlightSentenceText || '').trim();
-      const sNum = Number(sentIdx || 0);
-      if (sNum >= 1) {
-        const foundSent = getNumberedPassageSentences(app.passage).find(s => s.paraIdx === Number(pIdx) && s.sentIdx === sNum);
-        if (foundSent && foundSent.text) targetText = foundSent.text;
-      }
-      if (targetText) {
-        const pEl = wrap.querySelector('.passage-para-text');
-        flashTextInsideParaEl(pEl, targetText);
-      }
+        let targetText = String(highlightSentenceText || '').trim();
+        const sNum = Number(sentIdx || 0);
+        if (sNum >= 1) {
+          const foundSent = getNumberedPassageSentences(app.passage).find(s => s.paraIdx === Number(pIdx) && s.sentIdx === sNum);
+          if (foundSent && foundSent.text) targetText = foundSent.text;
+        }
+        if (targetText) {
+          const pEl = wrap.querySelector('.passage-para-text');
+          flashTextInsideParaEl(pEl, targetText);
+        }
+        if (returnTabId) showMobileReturnBar(returnTabId);
+      };
+      if (switchedFromRightOnPhone) setTimeout(doFocus, 60);
+      else doFocus();
     }
 
     function runReplay() {
@@ -5767,7 +5852,68 @@ function doPost(e) {
       updateToolButtonsUI();
     }
 
-    function setLayoutMode(mode) {
+    function isPhoneViewport() {
+      return window.innerWidth < 768;
+    }
+
+    function syncMobileBottomNav() {
+      const nav = $('mobileBottomNav');
+      if (!nav) return;
+      const onPassage = app.layoutMode === 'left';
+      const activeKey = onPassage ? 'passage' : (app.rightTab || 'tab1Submit');
+      nav.querySelectorAll('.mob-nav-btn').forEach(btn => {
+        const isAct = btn.dataset.mobnav === activeKey;
+        btn.className = 'mob-nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition active:scale-95 ' +
+          (isAct ? 'text-brand-700 bg-brand-50 font-extrabold' : 'text-slate-500 font-bold hover:text-slate-800');
+      });
+      if (!onPassage) hideMobileReturnBar();
+    }
+
+    function showMobileReturnBar(tabId) {
+      if (!isPhoneViewport() || !tabId) return;
+      const bar = $('mobileReturnBar');
+      const btn = $('mobileReturnTabBtn');
+      if (!bar || !btn) return;
+      const names = {
+        tab1Submit: '① 풀이·제출',
+        tab2Compare: '② 사고비교',
+        tab3MultiDim: '③ 입체·문장',
+        tab4Backtrack: '④ 역추적·유형'
+      };
+      app._mobileReturnTab = tabId;
+      btn.innerHTML = `<span>← ${names[tabId] || '이전 탭'}으로 돌아가기</span>`;
+      bar.classList.remove('hidden');
+    }
+
+    function hideMobileReturnBar() {
+      app._mobileReturnTab = null;
+      $('mobileReturnBar')?.classList.add('hidden');
+    }
+
+    function setPdfMobileView(view) {
+      app.pdfMobileView = view === 'preview' ? 'preview' : 'options';
+      const optCol = $('pdfOptionsCol');
+      const preCol = $('pdfPreviewCol');
+      const foot = $('pdfMobileFooterBar');
+      if (!optCol || !preCol) return;
+      if (app.pdfMobileView === 'preview') {
+        optCol.classList.add('hidden', 'md:block');
+        preCol.classList.remove('hidden');
+        if (foot) foot.classList.remove('hidden');
+        refreshPdfPreview();
+      } else {
+        optCol.classList.remove('hidden');
+        preCol.classList.add('hidden', 'md:block');
+        if (foot) foot.classList.add('hidden');
+      }
+      document.querySelectorAll('.pdf-mob-tab').forEach(btn => {
+        const on = btn.dataset.pdfMobview === app.pdfMobileView;
+        btn.className = 'pdf-mob-tab py-1.5 rounded-xl text-xs transition ' +
+          (on ? 'bg-brand-700 text-white font-extrabold shadow-2xs' : 'bg-white text-slate-700 border border-slate-200 font-bold');
+      });
+    }
+
+    function setLayoutMode(mode, opts) {
       app.layoutMode = mode;
       const lp = $('leftPane');
       const rp = $('rightPane');
@@ -5790,7 +5936,8 @@ function doPost(e) {
         rp.classList.remove('hidden', 'w-full', 'flex-1', 'h-full');
         rp.classList.add('h-[52%]', 'md:h-auto', 'md:w-[44%]');
       }
-      saveLastViewStateImmediate();
+      syncMobileBottomNav();
+      if (!(opts && opts.skipSave)) saveLastViewStateImmediate();
       setTimeout(() => {
         app.surfaces.digital?.syncSizeAndRedraw();
         app.surfaces.photo?.syncSizeAndRedraw();
@@ -6221,7 +6368,11 @@ function doPost(e) {
 
       // Smoothly bring the user straight to the questions!
       switchRightTab('tab1Submit');
-      if (app.layoutMode === 'left') setLayoutMode('split');
+      if (isPhoneViewport()) {
+        setLayoutMode('right', { skipSave: true });
+      } else if (app.layoutMode === 'left') {
+        setLayoutMode('split');
+      }
       renderQuestions();
       setTimeout(() => $('questionsSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
       updateExamBarUI();
@@ -6306,9 +6457,10 @@ function doPost(e) {
       em.questionsLimit = qLim;
       em.phaseSec = 0;
 
-      // Switch cleanly to Digital Passage + Tab 1
+      // Switch cleanly to Digital Passage + Tab 1 (on iPhone, start full-screen on Passage!)
       switchLeftMode('digital');
       switchRightTab('tab1Submit');
+      if (isPhoneViewport()) setLayoutMode('left', { skipSave: true });
       if (app.signalRadarOn) { app.signalRadarOn = false; } // Keep 1st-read blind!
       renderParagraphs();
       renderQuestions();
@@ -6416,6 +6568,7 @@ function doPost(e) {
       if (tabId === 'tab2Compare') renderTab2();
       if (tabId === 'tab3MultiDim') renderTab3();
       if (tabId === 'tab4Backtrack') renderTab4();
+      syncMobileBottomNav();
       saveLastViewStateImmediate();
     }
 
@@ -10290,6 +10443,7 @@ ${paraBlock}
         renderTab3();
         renderTab4();
         switchRightTab('tab2Compare');
+        if (isPhoneViewport()) setLayoutMode('right', { skipSave: true });
         const coveredCnt = allSents.filter(s => !!findAiSentenceFlow(merged.sentenceFlows || [], s)).length;
         showToast(`✅ ${model} 전 문단(${paraCount}문단 · ${coveredCnt}/${allSents.length}문장) 완전 분석 완료!`);
       } catch (err) {
@@ -11223,7 +11377,7 @@ ${escHtml(st.memo)}</div>`;
         </div>`;
       }
 
-      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.9.2 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
+      html += `<div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:14px;text-align:center;font-size:10px;color:#94a3b8;">LEET RT독해 · 20개년 AI 코칭 스튜디오 v4.9.3 · Designed &amp; Developed by Choi Jeehyun (최지현)</div>`;
       return html;
     }
 
@@ -11235,6 +11389,7 @@ ${escHtml(st.memo)}</div>`;
         renderPdfSentFilterControls();
         refreshPdfPreview();
       }
+      if (isPhoneViewport()) setPdfMobileView('options');
       $('pdfExportModal').classList.remove('hidden');
     }
 
@@ -13008,6 +13163,36 @@ ${escHtml(st.memo)}</div>`;
           scheduleSave();
           return;
         }
+        const mobNav = t.closest('[data-mobnav]');
+        if (mobNav) {
+          const target = mobNav.dataset.mobnav;
+          if (target === 'passage') {
+            setLayoutMode('left', { skipSave: true });
+          } else {
+            hideMobileReturnBar();
+            switchRightTab(target);
+            setLayoutMode('right', { skipSave: true });
+          }
+          return;
+        }
+        if (t.closest('#mobileReturnTabBtn')) {
+          const backTab = app._mobileReturnTab || app.rightTab || 'tab2Compare';
+          hideMobileReturnBar();
+          switchRightTab(backTab);
+          setLayoutMode('right', { skipSave: true });
+          return;
+        }
+        const pdfMobTab = t.closest('[data-pdf-mobview]');
+        if (pdfMobTab) {
+          setPdfMobileView(pdfMobTab.dataset.pdfMobview);
+          return;
+        }
+        const pdfMobAct = t.closest('[data-pdf-mobaction]');
+        if (pdfMobAct) {
+          if (pdfMobAct.dataset.pdfMobaction === 'download') triggerDirectPdfDownload();
+          else triggerVectorPrintPdf();
+          return;
+        }
         if (t.closest('[data-openpdf]')) { openPdfModal(); return; }
         if (t.closest('#revealUnansweredAnswersBtn')) { app._revealUnansweredKey = true; renderTab2(); return; }
         // Add to review queue
@@ -13340,7 +13525,7 @@ ${escHtml(st.memo)}</div>`;
         if (lastView.hlMode && ['criteria', 'axis1', 'axis2', 'axis3'].includes(lastView.hlMode)) {
           app.hlMode = lastView.hlMode;
         }
-        if (lastView.t3Sub && ['dims', 'flows', 'practice'].includes(lastView.t3Sub)) app.t3Sub = lastView.t3Sub;
+        if (lastView.t3Sub && ['dims', 'aiAll', 'flows', 'practice'].includes(lastView.t3Sub)) app.t3Sub = lastView.t3Sub;
         if (lastView.t4Sub && ['paraMap', 'optList', 'typeDrill', 'paraScan'].includes(lastView.t4Sub)) app.t4Sub = lastView.t4Sub;
         if (typeof lastView.practiceSentIdx === 'number') app.practiceSentIdx = Math.max(0, lastView.practiceSentIdx);
         if (typeof lastView.drillIdx === 'number') app.drillIdx = Math.max(0, lastView.drillIdx);
@@ -13348,11 +13533,24 @@ ${escHtml(st.memo)}</div>`;
         if (lastView.optFilterQ) app.optFilterQ = lastView.optFilterQ;
       }
 
+      // iPhone has no Apple Pencil: default finger-friendly drawing on phone screens!
+      if (isPhoneViewport()) {
+        app.stylusOnly = false;
+        if ($('stylusOnlyBtn')) {
+          $('stylusOnlyBtn').textContent = '👆 손가락 허용';
+          $('stylusOnlyBtn').classList.remove('bg-brand-700');
+          $('stylusOnlyBtn').classList.add('bg-slate-600');
+        }
+      }
+
       updatePenCanvasInteraction();
       await loadPassage(initialPassage, { preserveViewIndices: true, skipViewSave: true });
 
       if (lastView) {
-        if (lastView.layoutMode && ['split', 'left', 'right'].includes(lastView.layoutMode)) {
+        if (isPhoneViewport()) {
+          // On iPhone, always open full-screen 1-pane (never cramped vertical split synced from PC/iPad!)
+          setLayoutMode(lastView.layoutMode === 'right' ? 'right' : 'left', { skipSave: true });
+        } else if (lastView.layoutMode && ['split', 'left', 'right'].includes(lastView.layoutMode)) {
           setLayoutMode(lastView.layoutMode);
         }
         if (lastView.leftMode && ['digital', 'pdf', 'photo'].includes(lastView.leftMode)) {
@@ -13374,10 +13572,29 @@ ${escHtml(st.memo)}</div>`;
           saveLastViewStateImmediate();
         }, 120);
       } else {
+        if (isPhoneViewport()) setLayoutMode('left', { skipSave: true });
         app.restoringView = false;
         saveLastViewStateImmediate();
       }
     }
+
+    let _lastWasPhone = isPhoneViewport();
+    window.addEventListener('resize', () => {
+      const nowPhone = isPhoneViewport();
+      if (nowPhone !== _lastWasPhone) {
+        _lastWasPhone = nowPhone;
+        if (nowPhone && app.layoutMode === 'split') {
+          setLayoutMode('left', { skipSave: true });
+        } else if (!nowPhone && app.layoutMode !== 'split') {
+          setLayoutMode('split', { skipSave: true });
+        }
+      }
+      setTimeout(() => {
+        app.surfaces.digital?.syncSizeAndRedraw();
+        app.surfaces.note?.syncSizeAndRedraw();
+        app.surfaces.photo?.syncSizeAndRedraw();
+      }, 80);
+    });
 
     document.addEventListener('DOMContentLoaded', initAuth);
   })();
